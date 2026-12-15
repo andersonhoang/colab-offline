@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blueprint style guide</title>
+<style>
+:root{
+  --paper:#F4F3EE; --panel:#E8E9E1; --white:#FBFBF8; --ink:#141414; --navy:#161616;
+  --mute:#5E5D58; --faint:#9A9992; --line:#D6D5CD;
+  --red:#C9463A; --redlite:#E58F84; --soft:#F3DDD8; --green:#3E8F68; --amber:#D9A43A;
+  --sans:"Inter","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --r:.8em;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.5}
+main{max-width:1040px;margin:0 auto;padding:40px 20px 80px}
+.k{font-size:15px;letter-spacing:.22em;font-weight:700;color:var(--red);text-transform:uppercase}
+h1{font-size:56px;line-height:1;font-weight:900;text-transform:uppercase;margin:10px 0 14px}
+h1 span{color:var(--red)}
+h2{font-size:34px;line-height:1.1;font-weight:800;margin:6px 0 10px}
+h3{font-size:22px;font-weight:800;margin-bottom:6px}
+p{color:var(--mute);max-width:46em}
+section{margin-top:64px}
+.grid{display:grid;gap:14px;margin-top:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.sw{border-radius:var(--r);border:1px solid var(--line);overflow:hidden;background:var(--white)}
+.sw i{display:block;height:74px}
+.sw div{padding:10px 14px;font-size:16px}
+.sw b{display:block;font-weight:800}
+.sw span{color:var(--mute);font-size:15px}
+.type .row{display:flex;align-items:baseline;gap:20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.type .row small{flex:none;width:170px;font-size:15px;color:var(--mute)}
+.stage{background:var(--paper);border:1px solid var(--ink);aspect-ratio:16/9;position:relative;margin-top:18px;max-width:760px}
+.stage .pad{position:absolute;inset:7.2% 6.25% 6.7% 9%;border:1.5px dashed var(--red)}
+.stage .lab{position:absolute;font-size:14px;color:var(--red);font-weight:700}
+.dark{background:var(--navy);color:#fff}
+.mini{aspect-ratio:16/9;border:1px solid var(--line);border-radius:.5em;background:var(--paper);padding:10% 8%;position:relative;overflow:hidden;font-size:12px}
+.mini.dark{background:var(--navy);border-color:#333}
+.mini .l{font-size:9px;letter-spacing:.2em;color:var(--red);font-weight:700;text-transform:uppercase}
+.mini.dark .l{color:var(--redlite)}
+.mini .t{font-weight:800;font-size:15px;margin:4px 0 8px;line-height:1.1}
+.mini .b{background:var(--white);border:1px solid var(--line);border-radius:5px;height:28px}
+.mini .bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mini .bar .b{height:44px}
+.mini .rw{display:grid;gap:5px}.mini .rw .b{height:18px}
+.mini .big{font-weight:900;font-size:22px;line-height:1.05;margin-top:14px}
+.mini .big span{color:var(--redlite)}
+.mini .cl{position:absolute;left:8%;bottom:10%;width:44%;height:18px;border:1.5px solid var(--ink);border-radius:5px}
+.mini .dots{display:grid;gap:7px;margin-top:6px}
+.mini .dots i{display:block;height:10px;border-radius:5px;width:60%}
+.cap{font-size:15px;color:var(--mute);margin-top:6px}
+.dd{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:18px}
+.dd .card.do h3{color:var(--green)}.dd .card.dont h3{color:var(--red)}
+.dd ul{list-style:none;display:grid;gap:8px}
+.dd li{color:var(--ink)}
+.chip{display:inline-block;background:var(--panel);border-radius:var(--r);padding:3px 12px;font-weight:700;font-size:15px;color:var(--mute)}
+code{background:var(--panel);border-radius:6px;padding:1px 6px;font-size:.9em}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;white-space:pre-wrap;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-top:14px;color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<div class="k">Blueprint · Deck style</div>
+<h1>Draw it. <span>Don't</span> decorate it.</h1>
+<p>A deck style for talks and workshops: warm paper, near-black ink, one red, drawn icons, and motion that explains. It runs from one offline HTML file and reads from the back of the room. The exact rules are in <code>DESIGN_RULES.md</code>; the working starter is <code>starter/starter-deck.html</code>.</p>
+
+<section>
+<div class="k">01 · Principles</div><h2>Seven rules that carry the look.</h2>
+<div class="grid g3">
+ <div class="card"><h3>Draw it, don't decorate it</h3><p>Every line explains a step, a link, a duration or a decision.</p></div>
+ <div class="card"><h3>One accent</h3><p>Red is for line art, labels and the one thing to look at.</p></div>
+ <div class="card"><h3>Hairlines over fills</h3><p>1 px borders and quiet fills. No shadow stacks, no top stripes.</p></div>
+ <div class="card"><h3>Back-row readable</h3><p>Big words, few of them. Detail lives in the speaker notes.</p></div>
+ <div class="card"><h3>Motion explains</h3><p>Every reveal is on a click. Motion shows how something flows or changes.</p></div>
+ <div class="card"><h3>The last state stands</h3><p>With motion off, or printed, every slide still reads.</p></div>
+ <div class="card"><h3>One offline file</h3><p>System fonts, no CDN, no external images or scripts.</p></div>
+</div>
+</section>
+
+<section>
+<div class="k">02 · Colour</div><h2>Paper, ink, one red.</h2>
+<p>Greys are free. Green and amber are for status only, and status always carries a word or a shape as well as the colour.</p>
+<div class="grid g3">
+ <div class="sw"><i style="background:#F4F3EE"></i><div><b>Paper</b><span>#F4F3EE · light slide</span></div></div>
+ <div class="sw"><i style="background:#E8E9E1"></i><div><b>Panel</b><span>#E8E9E1 · soft blocks, chips</span></div></div>
+ <div class="sw"><i style="background:#FBFBF8"></i><div><b>White</b><span>#FBFBF8 · cards</span></div></div>
+ <div class="sw"><i style="background:#141414"></i><div><b>Ink</b><span>#141414 · text, badges</span></div></div>
+ <div class="sw"><i style="background:#161616"></i><div><b>Dark slide</b><span>#161616 · near-black</span></div></div>
+ <div class="sw"><i style="background:#5E5D58"></i><div><b>Mute</b><span>#5E5D58 · support text</span></div></div>
+ <div class="sw"><i style="background:#D6D5CD"></i><div><b>Line</b><span>#D6D5CD · hairlines</span></div></div>
+ <div class="sw"><i style="background:#C9463A"></i><div><b>Red</b><span>#C9463A · the one accent</span></div></div>
+ <div class="sw"><i style="background:#E58F84"></i><div><b>Red on dark</b><span>#E58F84</span></div></div>
+ <div class="sw"><i style="background:#3E8F68"></i><div><b>Green</b><span>#3E8F68 · status only</span></div></div>
+ <div class="sw"><i style="background:#D9A43A"></i><div><b>Amber</b><span>#D9A43A · status only</span></div></div>
+</div>
+</section>
+
+<section>
+<div class="k">03 · Type</div><h2>Heavy display, quiet support.</h2>
+<p>One sans family, system fonts only. Sizes are in <code>em</code> of the stage (1em = 1/64 of the slide width).</p>
+<div class="type card" style="margin-top:18px">
+ <div class="row"><small>Title · 6em · 900</small><span style="font-size:48px;font-weight:900;text-transform:uppercase;line-height:1">Deck <span style="color:var(--red)">title</span></span></div>
+ <div class="row"><small>Statement · 4em · 900</small><span style="font-size:34px;font-weight:900;line-height:1.05">One idea per slide.</span></div>
+ <div class="row"><small>Heading · 2.4em · 800</small><span style="font-size:28px;font-weight:800">Rows reveal on each click.</span></div>
+ <div class="row"><small>Card title · 1.6em · 800</small><span style="font-size:22px;font-weight:800">First idea</span></div>
+ <div class="row"><small>Support · 1.25em · 400</small><span style="font-size:18px;color:var(--mute)">One short line of support.</span></div>
+ <div class="row"><small>Label · .85em · 700</small><span class="k">Part 2 · Compare</span></div>
+ <div class="row"><small>Footer · .65em</small><span style="font-size:12px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase">Your deck · Part 2</span></div>
+</div>
+<p class="cap">Nothing a person must read goes below .8em. Smaller text is only for the footer, the rail labels and form field labels.</p>
+</section>
+
+<section>
+<div class="k">04 · The stage</div><h2>64 by 36, in ems.</h2>
+<p>The slide is a 16:9 box and 1em is 1/64 of its width, so the stage is 64em wide and 36em tall and scales to any screen. The dashed box is the safe area.</p>
+<div class="stage">
+ <div class="pad"></div>
+ <span class="lab" style="left:2%;top:2%">top 2.6em</span>
+ <span class="lab" style="left:1%;top:48%;writing-mode:vertical-rl;transform:rotate(180deg)">left 5.8em</span>
+ <span class="lab" style="right:2%;top:48%">right 4em</span>
+ <span class="lab" style="left:40%;bottom:1%">bottom 2.4em</span>
+</div>
+</section>
+
+<section>
+<div class="k">05 · Where am I</div><h2>A label and a rail on every slide.</h2>
+<p>The small label at the top left reads <code>Section · Part</code> and matches the rail. No times in the label. Repeating slides say "Case 2 of 6". The rail at the left shows the sections; the current one is red and named.</p>
+<div class="grid g2">
+ <div class="card"><div class="k">Part 2 · Compare</div><h3 style="font-size:28px;margin-top:8px">Do this. Not that.</h3><p class="cap">Content slide label.</p></div>
+ <div class="card dark" style="background:var(--navy);color:#fff"><div class="k" style="color:var(--redlite)">Your deck · Intro</div><h3 style="font-size:28px;margin-top:8px">Title slide label.</h3><p class="cap" style="color:#aaa">Form: Deck · Section.</p></div>
+</div>
+</section>
+
+<section>
+<div class="k">06 · Slide types</div><h2>Nine slides cover almost everything.</h2>
+<div class="grid g3">
+ <div><div class="mini dark"><div class="l">Your deck · Intro</div><div class="big" style="font-size:26px">DECK <span>TITLE</span></div></div><p class="cap">Title · dark, rail with names and times</p></div>
+ <div><div class="mini"><div class="l">Part 1 · Overview</div><div class="t">Three ideas, one at a time.</div><div class="bar"><div class="b"></div><div class="b"></div><div class="b"></div></div></div><p class="cap">Cards · one per click, icons draw themselves</p></div>
+ <div><div class="mini"><div class="l">Part 1 · Steps</div><div class="t">Rows reveal on each click.</div><div class="rw"><div class="b"></div><div class="b"></div><div class="b"></div></div></div><p class="cap">Rows · numbered, one per click</p></div>
+ <div><div class="mini dark"><div class="l">Part 2 · Question</div><div class="big">One idea. <span>Say it big.</span></div></div><p class="cap">Statement · dark, answer on a click</p></div>
+ <div><div class="mini"><div class="l">Part 2 · Compare</div><div class="t">Do this. Not that.</div><div class="bar" style="grid-template-columns:1fr 1fr"><div class="b"></div><div class="b"></div></div></div><p class="cap">Compare · Do and Don't</p></div>
+ <div><div class="mini"><div class="l">Part 3 · Your turn</div><div class="t">Write it down.</div><div class="rw"><div class="b" style="height:14px"></div><div class="b" style="height:14px"></div></div></div><p class="cap">Form · saved fields that expand</p></div>
+ <div><div class="mini"><div class="l">Part 3 · Action</div><div class="t">Make it. Ten minutes.</div><div class="cl"></div></div><p class="cap">Action · instructions plus the flip clock</p></div>
+ <div><div class="mini dark"><div class="l">Wrap-up · Status</div><div class="t">Show where you are.</div><div class="dots"><i style="background:var(--green)"></i><i style="background:var(--amber)"></i><i style="background:var(--red)"></i></div></div><p class="cap">Status · colour plus a word</p></div>
+ <div><div class="mini dark"><div class="l">Wrap-up · Thank you</div><div class="big" style="font-size:26px">Thank <span>you.</span></div></div><p class="cap">Closing · dark</p></div>
+</div>
+</section>
+
+<section>
+<div class="k">07 · Do and don't</div><h2>The short list.</h2>
+<div class="dd">
+ <div class="card do"><h3>Do</h3><ul><li>Plain words, one point per line</li><li>One red thing to look at</li><li>Icons drawn in one line, one detail</li><li>Colour plus a word for status</li><li>Speaker notes on every slide</li></ul></div>
+ <div class="card dont"><h3>Don't</h3><ul><li>Coloured stripes or left-border accents on cards</li><li>Dot-and-line decoration, gradients, shadows</li><li>Emoji or stock photos as decoration</li><li>CDN fonts or scripts, external images</li><li>Times in the top-left label</li></ul></div>
+</div>
+</section>
+
+<section>
+<div class="k">08 · Use it</div><h2>Three steps.</h2>
+<div class="mono">1  Copy starter/starter-deck.html and change the text, the slides and the rail stations.
+2  Run: python tools/check_deck.py your-deck.html   and fix every ERROR and every WARN you cannot justify.
+3  Step through every slide and click, press P for print view, and try with reduced motion on.</div>
+</section>
+</main>
+</body>
+</html>

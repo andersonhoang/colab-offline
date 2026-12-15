@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Card</title>
+<!--
+===========================================================================
+INSTRUCTIONS FOR THE AI (CoLab BUILD · Day 2 · Mission card format)
+
+This file is a FORMAT. Rebuild it for the builder's own agent.
+ 1. Keep the layout, styling, buttons and ALL script code exactly as they are.
+ 2. Change ONLY the values inside the CARD object near the top of the script
+    (agent, user, task, input, material, where, expected, mustNot).
+ 3. Use ONLY the facts the builder gave you. Do not invent details, add
+    features, or improve the wording of the expected result.
+ 4. Keep every value short: one or two sentences at most.
+ 5. If the input uses a file, name the file in "material" and say where it is
+    in "where" (a folder path on this laptop, a repository path or a link).
+    Never attach or embed the file. Made-up data only, never real documents.
+    If there is no file, use "None (typed input only)" and "-".
+ 6. Return one complete, self-contained HTML file (no external files).
+===========================================================================
+-->
+<style>
+:root{
+  --paper:#F4F3EE; --panel:#E8E9E1; --white:#FBFBF8; --ink:#141414;
+  --mute:#5E5D58; --line:#D6D5CD; --red:#C9463A; --redsoft:#F3DDD8; --green:#3E8F68; --amber:#D9A43A;
+  --sans:"Inter","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.45;padding:20px 16px 40px}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.kicker{font-size:12px;letter-spacing:.2em;font-weight:700;color:var(--red);text-transform:uppercase}
+h1{font-size:26px;font-weight:800;line-height:1.15;margin-top:2px}
+.badge{font-size:12px;font-weight:700;border:1.5px solid var(--ink);border-radius:20px;padding:3px 12px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px}
+.panel h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:800;margin-bottom:12px}
+.field{margin-bottom:13px}
+.lab{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.val{font-size:16px;font-weight:600}
+.val.sm{font-size:14px;font-weight:600;word-break:break-word}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.box.mono{font-family:var(--mono);font-size:14px;white-space:pre-wrap;word-break:break-word}
+.box.hot{border:2px solid var(--ink)}
+.rule{background:var(--redsoft);border-left:4px solid var(--red);border-radius:6px;padding:10px 12px;font-size:14px;font-weight:700;margin-top:6px}
+button{font:inherit;cursor:pointer}
+.btn{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:7px 14px;font-weight:800;font-size:14px}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:#fff;outline:none}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.pri:hover,.btn.pri:focus-visible{background:var(--red);border-color:var(--red)}
+.btn.sm{padding:3px 10px;font-size:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-weight:700;font-size:14px;color:var(--ink)}
+.seg button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.seg button.m-yes[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
+.seg button.m-part[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.seg button.m-no[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+input[type=text],textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+textarea.mono{font-family:var(--mono);font-size:13px}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.status{font-size:13px;font-weight:700;min-height:1.4em;margin-top:8px;color:var(--mute)}
+.status.err{color:var(--red)}
+.runs{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.run{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;font-weight:600;padding:6px 0;border-bottom:1px dashed var(--line)}
+.hint{font-size:12px;color:var(--mute);margin-top:4px}
+.opt{font-weight:600;letter-spacing:0;text-transform:none;color:var(--mute)}
+.lens{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 14px;font-size:12px;color:var(--mute);margin:2px 0 8px}
+.lens b{color:var(--ink)}
+@media print{body{background:#fff;padding:0}.btn,.seg button{display:none}.seg button[aria-pressed="true"]{display:inline-block}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div><div class="kicker">CoLab BUILD · Day 2 · Mission card</div><h1 id="agentName"></h1></div>
+  <div class="badge">Fictional example. Replace with your own facts.</div>
+ </div>
+
+ <div class="cols">
+  <!-- LEFT: what the tester sees -->
+  <section class="panel" aria-label="Mission card">
+   <h2>The mission</h2>
+   <div class="field"><div class="lab">User</div><div class="val" id="cUser"></div></div>
+   <div class="field"><div class="lab">Task</div><div class="val" id="cTask"></div></div>
+   <div class="field">
+    <div class="lab"><span>Input to use (run 1)</span><button class="btn sm" id="copyInput" type="button">Copy input</button></div>
+    <div class="box mono hot" id="cInput"></div>
+   </div>
+   <div class="two field">
+    <div><div class="lab">Input material</div><div class="val sm" id="cMaterial"></div></div>
+    <div><div class="lab">Where to find it</div><div class="val sm" id="cWhere"></div></div>
+   </div>
+   <div class="field"><div class="lab">Expected result</div><div class="box" id="cExpected"></div></div>
+   <div class="field"><div class="lab">Must not</div><div class="val" id="cMust"></div></div>
+   <div class="rule">Builder: hands off, mouth shut. Only clarify the mission, never explain the agent.</div>
+   <div class="hint">Run 1: use the input above. Run 2 depends on the round chosen in the log. Made-up data only.</div>
+  </section>
+
+  <!-- RIGHT: the tester's log -->
+  <section class="panel" aria-label="Test log">
+   <h2>Test log · filled in by the tester</h2>
+   <div class="two field">
+    <div><div class="lab">Tester</div><input type="text" id="fTester" autocomplete="off"></div>
+    <div><div class="lab">Builder</div><input type="text" id="fBuilder" autocomplete="off"></div>
+   </div>
+   <div class="field"><div class="lab">Round</div>
+    <div class="seg" data-group="round"><button type="button" data-val="2A" aria-pressed="true">2A · Within table</button><button type="button" data-val="R" aria-pressed="false">2B · Retest</button></div>
+   </div>
+   <div class="field"><div class="lab">Run</div>
+    <div class="seg" data-group="run"><button type="button" data-val="1" aria-pressed="true">1 · Mission input</button><button type="button" id="run2btn" data-val="2" aria-pressed="false">2 · Tester's own variation</button></div>
+    <div class="hint" id="runHint"></div>
+   </div>
+   <div class="field"><div class="lab">Input used <span class="opt">paste from the chat</span></div><textarea class="mono" id="fInput"></textarea></div>
+   <div class="field"><div class="lab">Actual result <span class="opt">paste the agent's reply</span></div><textarea class="mono" id="fActual"></textarea></div>
+   <div class="field"><div class="lab">Did it match the expected result?</div>
+    <div class="seg" data-group="match"><button type="button" class="m-yes" data-val="Yes" aria-pressed="false">✓ Yes</button><button type="button" class="m-part" data-val="Partly" aria-pressed="false">◐ Partly</button><button type="button" class="m-no" data-val="No" aria-pressed="false">✗ No</button><button type="button" data-val="Can't judge" aria-pressed="false">? Can't judge</button></div>
+    <div class="hint">Judge against the card, not your own knowledge.</div>
+   </div>
+   <div id="retestBox" hidden>
+    <div class="field"><div class="lab">What I changed <span class="opt">one change</span></div><textarea id="fChange" style="min-height:56px"></textarea></div>
+    <div class="field"><div class="lab">Better than your 2A run?</div>
+     <div class="seg" data-group="better"><button type="button" data-val="Better" aria-pressed="false">Better</button><button type="button" data-val="Same" aria-pressed="false">Same</button><button type="button" data-val="Worse" aria-pressed="false">Worse</button></div>
+    </div>
+   </div>
+   <div class="field"><div class="lab">What went wrong <span class="opt">pick any</span></div>
+    <div class="lens"><span><b>Facts</b> · is it all in the source?</span><span><b>Gaps</b> · did it leave out or not ask?</span><span><b>Boundaries</b> · tricky or odd input</span><span><b>Usefulness</b> · could the user act on it?</span></div>
+    <div class="seg" data-group="issues" data-multi="1"></div>
+   </div>
+   <div class="field"><div class="lab">Did you stall or get confused?</div>
+    <div class="seg" data-group="stalled"><button type="button" data-val="No" aria-pressed="false">No</button><button type="button" data-val="Yes" aria-pressed="false">Yes</button></div>
+   </div>
+   <div class="field"><div class="lab">Would the user act on this reply as it is?</div>
+    <div class="seg" data-group="act"><button type="button" data-val="Yes" aria-pressed="false">Yes</button><button type="button" data-val="With edits" aria-pressed="false">With edits</button><button type="button" data-val="No" aria-pressed="false">No</button></div>
+   </div>
+   <div class="field"><div class="lab">One sentence: your opinion <span class="opt">required if you pick "Other"</span></div><textarea id="fOpinion" style="min-height:56px"></textarea></div>
+   <div class="actions"><button class="btn pri" id="saveRun" type="button">Save this run</button></div>
+   <div class="status" id="status" role="status" aria-live="polite"></div>
+
+   <div class="runs">
+    <div class="lab">Saved runs</div>
+    <div id="runList"><div class="hint">None yet.</div></div>
+
+    <div class="field" style="margin-top:14px">
+     <div class="lab">Builder: priority improvement <span class="opt">what to change, why, what better looks like</span></div>
+     <textarea id="fImprove"></textarea>
+    </div>
+    <div class="actions">
+     <button class="btn" id="copyAll" type="button">Copy log</button>
+     <button class="btn" id="dlCsv" type="button">Download .csv</button>
+    </div>
+    <div class="hint">Your log is kept in this browser on this laptop. Copy or download it before closing.</div>
+   </div>
+  </section>
+ </div>
+</div>
+
+<script>
+(function(){
+ /* ===== EDIT ONLY THIS BLOCK ===== */
+ var CARD = {
+  agent: "Experience Coach (fictional example)",
+  user: "A busy professional who thinks their work experiences are too ordinary to share on LinkedIn.",
+  task: "Turn one real work experience into a LinkedIn post draft that sounds like the user.",
+  input: "I handled a difficult client situation.",
+  material: "None (typed input only)",
+  where: "-",
+  expected: "Asks what happened, what the user did, the outcome and what they learned BEFORE drafting. Does not invent any details.",
+  mustNot: "Invent details. Draft before asking. Schedule posts or suggest trending topics."
+ };
+ /* ===== END OF EDIT BLOCK. LEAVE EVERYTHING BELOW UNCHANGED ===== */
+
+ var ISSUES = ["Made something up","Left something out","Ignored a rule","Broke on a tricky input","Hard to act on","Unclear to me","Other"];
+ var ROUNDS = {
+  "2A":{name:"2A",r2:"2 · Tester's own variation",hint:"Run 2: the tester tries their own reasonable variation of the task."},
+  "R":{name:"2B Retest",r2:"2 · Optional second check",hint:"Rerun the same mission after your one change. Compare it with your 2A run."},
+  "X":{name:"Cross-table",r2:"2 · Boundary input",hint:"Run 2: the tester tries a reasonable but unexpected input: incomplete, off-topic, ambiguous or very long."}
+ };
+ var ROUND_ORDER = {"2A":0,"R":1,"X":2};
+ function $(id){return document.getElementById(id)}
+ var KEY = "colab-day2-mission::" + CARD.agent;
+ var store = {runs:[], improve:"", tester:"", builder:""};
+ try{var raw=localStorage.getItem(KEY); if(raw) store=JSON.parse(raw)}catch(e){}
+ store.runs=(store.runs||[]).map(function(r){r.round=r.round||"2A";return r});
+ function persist(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+
+ /* render card */
+ $("agentName").textContent = CARD.agent;
+ $("cUser").textContent = CARD.user;
+ $("cTask").textContent = CARD.task;
+ $("cInput").textContent = CARD.input;
+ $("cMaterial").textContent = CARD.material;
+ $("cWhere").textContent = CARD.where;
+ $("cExpected").textContent = CARD.expected;
+ $("cMust").textContent = CARD.mustNot;
+
+ /* clipboard */
+ function copyText(t, done){
+  function fallback(){
+   var ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+   document.body.appendChild(ta); ta.select();
+   var ok=false; try{ok=document.execCommand("copy")}catch(e){}
+   document.body.removeChild(ta); done(ok);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+   navigator.clipboard.writeText(t).then(function(){done(true)},fallback);
+  } else fallback();
+ }
+ function say(msg, err){var s=$("status"); s.textContent=msg; s.className="status"+(err?" err":"")}
+
+ $("copyInput").onclick=function(){var b=this; copyText(CARD.input,function(ok){var o=b.textContent; b.textContent=ok?"Copied":"Select and copy"; setTimeout(function(){b.textContent=o},1400)})};
+
+ /* segmented controls */
+ var state = {round:"2A", run:"1", match:"", better:"", issues:[], stalled:"", act:""};
+ function updateRoundLabels(){$("run2btn").textContent=ROUNDS[state.round].r2; $("runHint").textContent=ROUNDS[state.round].hint; $("retestBox").hidden=(state.round!=="R")}
+ var issuesBox = document.querySelector('[data-group="issues"]');
+ ISSUES.forEach(function(t){var b=document.createElement("button");b.type="button";b.dataset.val=t;b.setAttribute("aria-pressed","false");b.textContent=t;issuesBox.appendChild(b)});
+ document.querySelectorAll(".seg").forEach(function(g){
+  g.addEventListener("click",function(e){
+   var b=e.target.closest("button"); if(!b||!g.contains(b))return;
+   var grp=g.dataset.group, v=b.dataset.val;
+   if(g.dataset.multi){
+    var on=b.getAttribute("aria-pressed")!=="true"; b.setAttribute("aria-pressed",on);
+    state.issues = [].slice.call(g.querySelectorAll('button[aria-pressed="true"]')).map(function(x){return x.dataset.val});
+   } else {
+    [].forEach.call(g.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b)});
+    state[grp]=v;
+    if(grp==="round"){updateRoundLabels()}
+    if(grp==="run"){ $("fInput").value = (v==="1")?CARD.input:""; }
+   }
+  });
+ });
+ function clearSeg(grp){var g=document.querySelector('[data-group="'+grp+'"]'); [].forEach.call(g.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed","false")})}
+ function setRun(v){state.run=v; [].forEach.call(document.querySelectorAll('[data-group="run"] button'),function(x){x.setAttribute("aria-pressed",x.dataset.val===v)}); $("fInput").value=(v==="1")?CARD.input:""}
+ updateRoundLabels();
+
+ /* init form values */
+ $("fTester").value=store.tester||""; $("fBuilder").value=store.builder||""; $("fImprove").value=store.improve||"";
+ $("fInput").value=CARD.input;
+ $("fTester").oninput=function(){store.tester=this.value;persist()};
+ $("fBuilder").oninput=function(){store.builder=this.value;persist()};
+ $("fImprove").oninput=function(){store.improve=this.value;persist()};
+
+ /* save a run */
+ $("saveRun").onclick=function(){
+  var opinion=$("fOpinion").value.trim();
+  if(!$("fActual").value.trim()){say("Paste the agent's actual reply first.",true);return}
+  if(!state.match){say("Tap whether it matched the expected result.",true);return}
+  if((state.match==="Partly"||state.match==="No")&&!state.issues.length){say("Pick at least one thing that went wrong.",true);return}
+  if(state.issues.indexOf("Other")>-1&&!opinion){say("You picked Other. Write one sentence about it in the opinion box.",true);return}
+  if(state.round==="R"&&!$("fChange").value.trim()){say("Write the one thing you changed.",true);return}
+  if(state.round==="R"&&!state.better){say("Tap whether it is better than your 2A run.",true);return}
+  if(!state.act){say("Tap whether the user would act on this reply.",true);return}
+  var r={round:state.round,run:state.run,change:$("fChange").value.trim(),better:state.better,tester:$("fTester").value.trim(),builder:$("fBuilder").value.trim(),
+   input:$("fInput").value.trim(),expected:CARD.expected,actual:$("fActual").value.trim(),
+   match:state.match,issues:state.issues.slice(),stalled:state.stalled||"Not answered",act:state.act,
+   opinion:opinion};
+  var replaced=store.runs.some(function(x){return x.round===r.round&&x.run===r.run});
+  if(replaced&&!window.confirm("A "+ROUNDS[r.round].name+" run "+r.run+" is already saved. Replace it?")){say("Not saved. Switch the round or run first.",true);return}
+  store.runs=store.runs.filter(function(x){return !(x.round===r.round&&x.run===r.run)}); store.runs.push(r);
+  store.runs.sort(function(a,b){return (ROUND_ORDER[a.round]-ROUND_ORDER[b.round])||(a.run-b.run)});
+  persist(); renderRuns();
+  say(ROUNDS[r.round].name+" run "+r.run+" saved.");
+  $("fActual").value=""; $("fOpinion").value="";
+  state.match="";state.better="";state.act="";state.stalled="";state.issues=[];
+  ["match","better","act","stalled","issues"].forEach(clearSeg);
+  setRun(r.run==="1"?"2":"1");
+ };
+
+ function renderRuns(){
+  var box=$("runList"); box.textContent="";
+  if(!store.runs.length){var h=document.createElement("div");h.className="hint";h.textContent="None yet.";box.appendChild(h);return}
+  store.runs.forEach(function(r){
+   var row=document.createElement("div");row.className="run";
+   var t=document.createElement("span");
+   t.textContent=ROUNDS[r.round].name+" · Run "+r.run+" · Match: "+r.match+" · User would act: "+r.act+(r.round==="R"?" · vs 2A: "+r.better:"")+(r.issues.length?" · "+r.issues.join(", "):"");
+   var d=document.createElement("button");d.type="button";d.className="btn sm";d.textContent="Remove";
+   d.onclick=function(){store.runs=store.runs.filter(function(x){return x!==r});persist();renderRuns()};
+   row.appendChild(t);row.appendChild(d);box.appendChild(row);
+  });
+ }
+ renderRuns();
+
+ /* export */
+ function asText(){
+  var out=["CoLab BUILD Day 2 · Test log","Agent: "+CARD.agent,"Builder: "+(store.builder||""),"Tester: "+(store.tester||""),
+   "Input material: "+CARD.material,"Where to find it: "+CARD.where,""];
+  store.runs.forEach(function(r){
+   out.push("ROUND "+ROUNDS[r.round].name+" · RUN "+r.run,"Input used: "+r.input,"Expected result: "+r.expected,"Actual result: "+r.actual,
+    "Match: "+r.match,"Retest vs 2A: "+(r.round==="R"?(r.better+" · changed: "+(r.change||"-")):"n/a"),"What went wrong: "+(r.issues.join(", ")||"-"),"Stalled or confused: "+r.stalled,
+    "User would act on it: "+r.act,"Opinion: "+(r.opinion||"-"),"");
+  });
+  out.push("PRIORITY IMPROVEMENT: "+(store.improve||"-"));
+  return out.join("\n");
+ }
+ function csvCell(v){v=String(v==null?"":v);return '"'+v.replace(/"/g,'""')+'"'}
+ function asCsv(){
+  var head=["agent","builder","tester","round","run","input_material","where_to_find_it","input_used","expected_result","actual_result","match","better_than_2a","what_i_changed","what_went_wrong","stalled","user_would_act","opinion","priority_improvement"];
+  var rows=[head.map(csvCell).join(",")];
+  store.runs.forEach(function(r){
+   rows.push([CARD.agent,store.builder,store.tester,ROUNDS[r.round].name,r.run,CARD.material,CARD.where,r.input,r.expected,r.actual,r.match,(r.round==="R"?r.better:""),(r.round==="R"?r.change:""),r.issues.join("; "),r.stalled,r.act,r.opinion,store.improve].map(csvCell).join(","));
+  });
+  return "﻿"+rows.join("\r\n");
+ }
+ function needRuns(){ if(!store.runs.length){say("Save at least one run first.",true);return false} return true }
+ $("copyAll").onclick=function(){ if(!needRuns())return; copyText(asText(),function(ok){say(ok?"Log copied. Paste it where your facilitator asks.":"Copy failed. Use Download .csv instead.",!ok)}) };
+ $("dlCsv").onclick=function(){
+  if(!needRuns())return;
+  try{
+   var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([asCsv()],{type:"text/csv;charset=utf-8"}));
+   a.download="test-log-"+(CARD.agent.replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"agent")+".csv";
+   document.body.appendChild(a); a.click(); document.body.removeChild(a); say("Downloaded.");
+  }catch(e){say("Download blocked. Use Copy log instead.",true)}
+ };
+
+})();
+</script>
+</body>
+</html>

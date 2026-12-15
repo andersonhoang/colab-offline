@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoLab Day 2</title>
+<style>
+:root{
+  /* CoLab workshop blueprint (design kit v1) */
+  --paper:#F4F3EE; --panel:#E8E9E1; --white:#FBFBF8; --soft:#FBFBF8;
+  --ink:#141414; --navy:#161616; --navy2:#2A2A28; --night:#161616;
+  --mute:#5E5D58; --faint:#9A9992; --line:#D6D5CD; --hair:#D6D5CD;
+  --red:#C9463A; --redsoft:#F3DDD8; --redlite:#E58F84; --rose:#C9463A;
+  --yellow:#D9A43A; --green:#3E8F68; --teal:#2A2A28;
+  --sans:"Inter","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1); --dur:.6s;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d0d0d;font-family:var(--sans);color:var(--ink);overflow:hidden}
+.stage{position:fixed;inset:0;display:grid;place-items:center}
+.deck{position:relative;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));background:var(--paper);overflow:hidden;font-size:calc(min(100vw,calc(100vh*16/9))/64)}
+.slide{position:absolute;inset:0;background:var(--paper);padding:3.2em 4em 4.2em;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility 0s .5s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .5s var(--ease)}
+.slide.dark{background:var(--navy);color:#fff}
+.kicker{font-size:.8em;letter-spacing:.22em;font-weight:700;color:var(--red);text-transform:uppercase}
+.dark .kicker{color:var(--redlite)}
+h1{font-size:4.2em;line-height:1;font-weight:900;letter-spacing:-.01em;text-transform:uppercase}
+h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .6em}
+.red{color:var(--red)} .mute{color:var(--mute)}
+.f{opacity:0;transform:translateY(.8em);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.f.on{opacity:1;transform:none}
+/* title */
+.title-wrap{margin:auto 0;display:grid;gap:1.2em}
+.title-wrap h1{font-size:6em}
+.goal{font-size:1.6em;font-weight:600;border-left:.25em solid var(--red);padding-left:.7em}
+.sub{font-size:1.05em;color:#CFCFCF;max-width:38em;line-height:1.5}
+.bar-deco{position:absolute;right:-6em;top:-6em;width:26em;height:26em;border-radius:50%;border:2.4em solid rgba(194,65,75,.85);opacity:.9}
+.bar-deco.b{right:4em;top:auto;bottom:-10em;width:16em;height:16em;border-color:rgba(255,255,255,.14);border-width:1.4em}
+/* grid of actions */
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:.9em;flex:1}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:.7em;padding:.8em 1em;display:flex;gap:.9em;align-items:center}
+.card .n{font-weight:900;font-size:1.8em;color:var(--red);min-width:1.2em}
+.card .ic{width:3.2em;height:3.2em;flex:none}
+.card .lab{font-weight:700;font-size:1.05em;line-height:1.2}
+.card .cond{display:block;font-weight:500;font-size:.75em;color:var(--mute);margin-top:.2em}
+.note-strip{margin-top:.9em;font-size:1.05em;font-weight:600;display:flex;gap:.6em;align-items:center}
+.note-strip .pill{background:var(--navy);color:#fff;border-radius:2em;padding:.25em .9em;font-size:.85em}
+/* rail */
+.rail{display:flex;gap:.35em;margin:.2em 0 1em}
+.rail span{flex:1 1 auto;font-size:.7em;text-align:center;font-weight:700;padding:.45em .5em;border-radius:.4em;background:var(--soft);color:#A3A3A3;border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .4s}
+.rail span.seen{color:var(--navy);background:#fff}
+.rail span.now{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* reveal */
+.reveal{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em;flex:1}
+.act{border-radius:.9em;border:1px solid var(--line);background:var(--soft);padding:1.2em 1.2em 1em;display:flex;flex-direction:column;gap:.6em}
+.act .num{font-size:.8em;font-weight:800;letter-spacing:.15em;color:var(--red)}
+.act h3{font-size:1.45em;line-height:1.15;font-weight:800}
+.act p{font-size:.95em;line-height:1.4;color:#3D3D3D}
+.act .viz{height:8.5em;display:grid;place-items:center;background:#fff;border-radius:.6em;border:1px dashed var(--line)}
+.act .viz svg{height:7.5em;width:100%}
+.ask{margin-top:1em;display:flex;align-items:center;gap:.8em;font-weight:700;font-size:1.05em}
+.ask .q{background:var(--redsoft);color:var(--red);padding:.4em .9em;border-radius:.4em}
+.ask .why{color:var(--mute);font-weight:600;font-size:.9em}
+.hint{font-size:.85em;color:var(--mute);margin-top:.5em}
+/* svg anim */
+svg *{vector-effect:non-scaling-stroke}
+.s-ink{stroke:var(--navy);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.s-red{stroke:var(--red);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fill-soft{fill:#E8E9E1}
+.draw{stroke-dasharray:1600;stroke-dashoffset:1600;transition:stroke-dashoffset 1.4s var(--ease) .2s}
+.on .draw{stroke-dashoffset:0}
+.pop{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.4);transition:all .6s var(--ease) .9s}
+.on .pop{opacity:1;transform:none}
+.slidein{opacity:0;transform:translateX(-30px);transition:all .8s var(--ease) .6s}
+.on .slidein{opacity:1;transform:none}
+.on .flow{animation:flow 2.4s linear 1s infinite}
+@keyframes flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.on .pulse{animation:pulse 1.8s ease-in-out 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.on .spin{animation:spin 3s linear 1.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* process */
+.pipe{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center}
+.lane{display:grid;grid-template-columns:repeat(5,1fr);gap:1em;position:relative}
+.node{background:var(--soft);border:2px solid var(--line);border-radius:.8em;padding:1em .6em;text-align:center;transition:all .5s var(--ease)}
+.node b{display:block;font-size:1.05em}
+.node small{font-size:.75em;color:var(--mute)}
+.node svg{height:3em;width:3em;display:block;margin:0 auto .4em}
+.node.hot{border-color:var(--navy);background:#fff;box-shadow:0 .4em 1.2em rgba(26,26,26,.15)}
+.node.gate.hot{border-color:var(--red);background:#FBF1F1}
+.track{position:relative;height:2.6em;margin:.6em 0}
+.track::before{content:"";position:absolute;left:5%;right:5%;top:50%;border-top:3px dashed var(--line)}
+.token{position:absolute;top:50%;left:10%;width:2.2em;height:2.2em;margin:-1.1em 0 0 -1.1em;border-radius:50%;background:var(--red);box-shadow:0 0 0 .4em rgba(194,65,75,.18);transition:left 1s var(--ease),background .4s;opacity:0}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr auto;gap:1.2em;align-items:stretch;margin-top:1em;opacity:0;transition:opacity .6s}
+.cmp .box{border:2px solid var(--line);border-radius:.7em;padding:.8em 1em;background:#fff}
+.cmp .box h4{font-size:.75em;letter-spacing:.15em;color:var(--mute)}
+.cmp .box p{font-size:1em;font-weight:700;margin-top:.3em}
+.cmp .vs{align-self:center;font-weight:900;font-size:1.4em;color:var(--mute)}
+.verdict{align-self:center;font-weight:800;padding:.6em 1em;border-radius:.5em;background:var(--rose);color:#fff;transition:all .5s}
+.loopmsg{text-align:center;font-weight:800;font-size:1.2em;margin-top:1em;opacity:0;transition:opacity .6s}
+.loopmsg .red{font-weight:900}
+.pipe[data-s] .token{opacity:1}
+.pipe[data-s="1"] .token{left:10%}
+.pipe[data-s="2"] .token{left:30%}
+.pipe[data-s="3"] .token{left:50%;background:var(--navy)}
+.pipe[data-s="4"] .token{left:70%}
+.pipe[data-s="5"] .token{left:90%;background:var(--rose)}
+.pipe[data-s="6"] .token{left:30%;background:var(--teal)}
+.pipe[data-s="7"] .token{left:90%;background:var(--green)}
+.pipe[data-s="5"] .cmp,.pipe[data-s="6"] .cmp,.pipe[data-s="7"] .cmp{opacity:1}
+.pipe[data-s="6"] .loopmsg,.pipe[data-s="7"] .loopmsg{opacity:1}
+.pipe[data-s="7"] .verdict{background:var(--green)}
+.pipe[data-s="7"] .actual-bad{display:none}
+.pipe:not([data-s="7"]) .actual-good{display:none}
+.pipe:not([data-s="7"]) .v-good{display:none}
+.pipe[data-s="7"] .v-bad{display:none}
+.cap{min-height:1.6em;font-size:1.1em;font-weight:600;color:var(--navy);margin-bottom:.8em}
+.cap span{display:none}
+.pipe[data-s="1"] .cap .c1,.pipe[data-s="2"] .cap .c2,.pipe[data-s="3"] .cap .c3,.pipe[data-s="4"] .cap .c4,.pipe[data-s="5"] .cap .c5,.pipe[data-s="6"] .cap .c6,.pipe[data-s="7"] .cap .c7{display:inline}
+.pipe:not([data-s]) .cap .c0{display:inline}
+/* next action */
+.center{margin:auto 0;display:grid;gap:1.4em}
+.bigq{font-size:2.6em;font-weight:800;line-height:1.2}
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em}
+.qs div{border-top:.3em solid var(--red);padding-top:.8em;font-size:1.25em;font-weight:700}
+.qs div span{display:block;font-size:.7em;font-weight:500;color:#CFCFCF;margin-top:.4em}
+/* reference */
+.ref{display:grid;grid-template-columns:1.6fr 1fr;gap:2em;flex:1}
+.ref ol{list-style:none;display:grid;gap:.45em}
+.ref li{display:flex;gap:.8em;align-items:center;font-size:1.15em;font-weight:700;padding:.45em .8em;background:var(--soft);border-radius:.5em}
+.ref li i{font-style:normal;color:var(--red);font-weight:900;min-width:1.2em}
+.ref li em{font-style:normal;font-weight:500;font-size:.75em;color:var(--mute)}
+.cycle{background:var(--navy);color:#fff;border-radius:1em;padding:1.4em;display:flex;flex-direction:column;gap:1em}
+.cycle svg{width:100%;height:13em}
+.cycle p{font-size:.95em;line-height:1.45}
+/* check-in */
+.ck{display:grid;grid-template-columns:1fr 1fr;gap:2em;flex:1}
+.timebox{display:flex;flex-direction:column;gap:1em}
+.tb{border-radius:.8em;padding:1em 1.2em;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15)}
+.tb b{font-size:1.4em;color:var(--redlite)}
+.tb p{margin-top:.3em;line-height:1.4}
+.stick{display:grid;gap:.8em}
+.st{display:flex;gap:1em;align-items:center;border-radius:.8em;padding:.9em 1.1em;font-weight:700;font-size:1.1em}
+.st .dot{width:2.4em;height:2.4em;border-radius:50%;flex:none;box-shadow:0 0 0 .25em rgba(255,255,255,.25)}
+.st small{display:block;font-weight:500;font-size:.8em;opacity:.85;margin-top:.2em}
+.st.g{background:rgba(62,154,110,.16)} .st.g .dot{background:var(--green)}
+.st.y{background:rgba(232,184,58,.14)} .st.y .dot{background:var(--yellow)}
+.st.r{background:rgba(194,65,75,.18)} .st.r .dot{background:var(--rose)}
+.ready{margin-top:1em;font-size:.95em;color:#CFCFCF;line-height:1.5}
+.ready b{color:#fff}
+
+/* opening */
+.tl{display:flex;gap:.3em;margin:.1em 0 .8em}
+.tl span{font-size:.66em;font-weight:700;padding:.45em .6em;border-radius:.4em;background:var(--soft);color:#A3A3A3;border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl span.done{color:var(--ink);background:#fff}
+.tl span.now{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tl.dk span{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#8a8a8a}
+.tl.dk span.done{color:#ddd}
+.tl.dk span.now{background:var(--red);border-color:var(--red);color:#fff}
+.ros{display:grid;grid-template-columns:repeat(5,1fr);gap:1em;margin-top:auto;margin-bottom:auto}
+.ros div{border-top:.3em solid var(--red);padding-top:.8em}
+.ros b{font-size:1.5em;font-weight:900}
+.ros h4{font-size:1.2em;margin:.3em 0}
+.ros p{color:var(--mute);line-height:1.4}
+.case{font-size:.95em;line-height:1.4;background:var(--soft);border:1px solid var(--line);border-radius:.6em;padding:.6em 1em;margin-bottom:.9em}
+.case .tag{display:inline-block;font-size:.72em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-right:.8em}
+.trap{display:grid;grid-template-columns:1fr 1.15fr;gap:1.4em;align-items:start}
+.ai{background:var(--navy);color:#fff;border-radius:1em 1em 1em .2em;padding:1.1em 1.3em}
+.ai p{font-size:1.35em;line-height:1.35;font-weight:600;margin-top:.4em}
+.who{font-size:.72em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--redlite)}
+.col{display:grid;gap:.8em}
+.user{border:2px solid var(--red);border-radius:.8em;padding:.8em 1.1em;background:#fff}
+.user .who{color:var(--red)}
+.user p{font-size:1em;line-height:1.45;margin-top:.3em;font-style:italic}
+.choices{display:flex;gap:.6em}
+.choices span{border:2px solid var(--ink);border-radius:2em;padding:.35em 1.1em;font-weight:800;font-size:1em}
+.steps3{display:flex;gap:.5em;align-items:center;font-size:.85em;font-weight:700;color:var(--mute)}
+.steps3 span{background:var(--soft);border:1px solid var(--line);padding:.35em .7em;border-radius:.4em}
+.steps3 i{font-style:normal;color:var(--red)}
+.follow{margin-top:.9em;font-size:1.2em;font-weight:700;border-left:.25em solid var(--red);padding-left:.7em}
+.take{margin-top:.8em;font-size:1.15em;font-weight:800;color:var(--red)}
+.dark .take{color:var(--redlite)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em;margin:.6em 0 1em}
+.opts div{background:var(--soft);border:1px solid var(--line);border-radius:.8em;padding:1.2em;display:flex;align-items:center;gap:.9em;font-size:1.3em}
+.opts .ic,.d1 .ic{width:2.6em;height:2.6em;flex:none}
+.funnel{display:grid;grid-template-columns:1fr 4em 1.5fr;gap:1.2em;align-items:center;flex:1}
+.d1{display:grid;gap:.7em}
+.d1 div{display:flex;align-items:center;gap:.8em;background:var(--soft);border:1px solid var(--line);border-radius:.6em;padding:.6em 1em;font-weight:700;font-size:1.1em}
+.arrow{width:100%;height:8em}
+.fill{background:#fff;border:2px solid var(--ink);border-radius:.9em;padding:1.4em 1.6em;display:grid;gap:1.1em}
+.fill p{font-size:1.3em;font-weight:700;display:flex;gap:.6em;align-items:flex-end}
+.fill span,.sentence span{flex:1;border-bottom:2px dashed var(--mute);min-height:1.2em;display:inline-block;min-width:6em}
+.lens{display:grid;grid-template-columns:repeat(4,1fr);gap:1em;flex:1;align-content:center}
+.lens div{background:var(--soft);border:1px solid var(--line);border-radius:.8em;padding:1.2em;border-top:.35em solid var(--red)}
+.lens b{font-size:1.25em}
+.lens p{margin-top:.6em;line-height:1.4;font-size:1.05em}
+.ar{display:grid;grid-template-columns:1fr 1fr;gap:1.4em;margin:.4em 0 1.4em}
+.ar div{border-radius:.9em;padding:1.4em 1.5em;font-size:1.15em}
+.ar b{font-size:1.4em;display:block;margin-bottom:.4em}
+.ar .acc{background:var(--soft);border:2px solid var(--ink)}
+.ar .rej{background:var(--redsoft);border:2px solid var(--red)}
+.ar .rej b{color:var(--red)}
+.sentence{font-size:1.4em;font-weight:600;display:flex;gap:.5em;align-items:flex-end}
+.share{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4em;flex:1;align-content:center}
+.share div{border-radius:.9em;padding:1.3em;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.share b{font-size:1.4em;color:var(--redlite)}
+.share p{margin-top:.5em;line-height:1.45;font-size:1.05em;color:#ddd}
+.seven{display:flex;flex-wrap:wrap;gap:.8em;margin:auto 0}
+.seven span{font-size:1.35em;font-weight:800;padding:.6em 1.1em;border-radius:.6em;background:var(--soft);border:1px solid var(--line)}
+.seven span::before{content:"✓ ";color:var(--red)}
+.sit{font-size:1.25em;font-weight:600;margin:.4em 0 .6em;color:var(--mute)}
+.qbig{font-size:2em;font-weight:800;line-height:1.2;margin-bottom:.7em}
+.slide .choices+.steps3{margin-top:.8em}
+.bank{display:grid;grid-template-columns:repeat(4,1fr);gap:.8em}
+.bank a{display:block;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:.6em;padding:.8em 1em;font-weight:700;background:rgba(255,255,255,.05)}
+.bank a:hover,.bank a:focus-visible{border-color:var(--redlite);outline:none}
+.bank a small{display:block;color:var(--redlite);font-size:.7em;letter-spacing:.14em;margin-bottom:.3em}
+.chat{display:grid;gap:.6em;flex:1;align-content:center}
+.chat div{max-width:72%;padding:.7em 1.1em;border-radius:.9em;line-height:1.4;font-size:1.05em;display:flex;gap:.8em}
+.chat b{flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;font-size:.85em}
+.chat .a{background:var(--soft);border:1px solid var(--line)}
+.chat .a b{background:var(--ink);color:#fff}
+.chat .b{justify-self:end;background:var(--redsoft)}
+.chat .b b{background:var(--red);color:#fff}
+.slide:has(.tl) h2{margin:.1em 0 .45em}
+.slide:has(.take.on) .follow{display:none}
+.trap .ai p{font-size:1.2em}
+.trap+.follow,.trap~.take{margin-top:.7em}
+.rnd .sit{margin-top:1.4em;font-size:1.35em}
+.rnd .qbig{font-size:2.5em}
+.rnd .follow{font-size:1.35em;margin-top:1.2em}
+
+.why{margin-top:.9em;background:var(--soft);border-left:.35em solid var(--ink);border-radius:.4em;padding:.8em 1.1em;font-size:1.15em;line-height:1.45}
+.why b{font-size:1.1em;margin-right:.3em}
+.why ul{margin:.4em 0 0 1.2em}
+.slide:has(.choices .v-reject) .why{border-left-color:var(--red)} .slide:has(.choices .v-reject) .why b{color:var(--red)}
+.slide:has(.choices .v-accept) .why{border-left-color:var(--green)} .slide:has(.choices .v-accept) .why b{color:var(--green)}
+.choices span{transition:all .4s}
+.slide:has(.why.on) .choices span:not(.pick){opacity:.25}
+.slide:has(.why.on) .choices .v-reject{background:var(--red);border-color:var(--red);color:#fff}
+.slide:has(.why.on) .choices .v-modify{background:var(--ink);color:#fff}
+.slide:has(.why.on) .choices .v-accept{background:var(--green);border-color:var(--green);color:#fff}
+.ai .in{font-size:1.05em!important;font-weight:500!important;opacity:.85;margin-bottom:.6em}
+.known{display:flex;flex-wrap:wrap;gap:.45em;margin-top:.5em}
+.known span{font-size:.92em;font-weight:700;padding:.35em .75em;border-radius:.4em;border:1.5px dashed var(--red);color:var(--red)}
+.known span.ok{border:1.5px solid var(--ink);color:var(--ink)}
+.known span.ok::before{content:"✓ "}
+.prop{display:flex;gap:1em;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:.8em;padding:1em 1.3em;margin-bottom:.8em}
+.prop .ic{width:3em;height:3em;flex:none}
+.prop b{font-size:1.4em}
+.prop p{font-size:1.1em;margin-top:.2em;line-height:1.4;color:#3D3D3D}
+.sc2{display:grid;grid-template-columns:1fr 1fr;gap:1.6em;align-items:start}
+.card-ex{background:#fff;border:2px dashed var(--ink);border-radius:.9em;padding:1.1em 1.3em;display:grid;gap:.8em}
+.card-ex p{font-size:1.05em;line-height:1.4;font-weight:600}
+.card-ex span{display:block;font-size:.78em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:.15em}
+
+.reveal .act{justify-content:space-between}
+.ex{border-top:1px solid var(--line);padding-top:.6em;font-size:.95em;line-height:1.35;font-weight:600}
+.ex small{display:block;font-size:.7em;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:.35em}
+.ex .st{display:inline-block;font-size:.8em;font-weight:800;padding:.2em .6em;border-radius:1em;margin-right:.5em}
+.ex .st.need{background:var(--ink);color:#fff}
+.ex .st.not{border:1.5px dashed var(--mute);color:var(--mute)}
+.ex .st.later{border:1.5px solid var(--red);color:var(--red)}
+.pipe[data-s="5"] .node[data-n="5"]{border-color:var(--rose)}
+.pipe[data-s="7"] .node[data-n="5"]{border-color:var(--green)}
+.pipe .cap{font-size:1.5em;min-height:1.8em;margin-bottom:1.2em}
+.pipe .node{padding:1.8em .8em}
+.pipe .node svg{height:4.2em;width:4.2em}
+.pipe .node b{font-size:1.3em}
+.pipe .node small{font-size:.9em}
+.pipe .track{height:3.4em;margin-top:1.4em}
+
+.jgrid{display:grid;grid-template-columns:repeat(96,1fr);grid-template-rows:auto 2.6em auto auto;row-gap:.3em;margin:.2em 0 1em}
+.stg{grid-row:1;font-size:.78em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-bottom:3px solid var(--ink);padding:0 .3em .25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:2px}
+.seg{grid-row:2;background:#E8E9E1;color:#A3A3A3;display:flex;align-items:center;justify-content:center;font-size:.54em;font-weight:700;overflow:hidden;white-space:nowrap;border-right:2px solid #fff;transition:background .5s,color .5s;opacity:1;transform:none}
+.seg span{overflow:hidden;text-overflow:clip;padding:0 .2em}
+.seg.on{background:var(--ink);color:#fff}
+.seg.pause{background:repeating-linear-gradient(135deg,#E4E4E3 0 6px,#F3F3F2 6px 12px);color:#8A8A8A}
+.seg:first-child{border-radius:.4em 0 0 .4em}
+.plab{grid-row:3;font-size:.6em;font-weight:700;color:#8A8A8A;white-space:nowrap;justify-self:center}
+.tick{grid-row:4;font-size:.62em;font-weight:700;color:var(--mute);border-left:1px solid var(--line);padding-left:.3em}
+.tick.end{border-left:none;justify-self:end;padding:0;color:var(--red)}
+.jcards{display:grid;grid-template-columns:repeat(5,1fr);gap:.8em;flex:1;align-items:start}
+.jc{background:var(--soft);border:1px solid var(--line);border-top:.3em solid var(--ink);border-radius:.6em;padding:.8em .9em;display:flex;flex-direction:column;gap:.4em}
+.jc h4{font-size:1em;line-height:1.15}
+.jc .rng{font-size:.75em;font-weight:700;color:var(--mute)}
+.jc ul{list-style:none;display:grid;gap:.3em;margin:.2em 0}
+.jc li{font-size:.74em;line-height:1.3;display:flex;gap:.5em}
+.jc li time{font-weight:800;min-width:2.9em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.jc li.p{color:#8A8A8A;font-style:italic}
+.jc li.p time{color:#8A8A8A}
+.jc .lw{margin-top:.2em;border-top:1px solid var(--line);padding-top:.45em;font-size:.76em;font-weight:700;line-height:1.3}
+.jc .lw small{display:block;font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:.15em}
+[data-cur="1"] .seg[data-st="1"],[data-cur="2"] .seg[data-st="2"],[data-cur="3"] .seg[data-st="3"],[data-cur="4"] .seg[data-st="4"],[data-cur="5"] .seg[data-st="5"]{background:var(--red)}
+[data-cur="1"] .stg[data-s="1"],[data-cur="2"] .stg[data-s="2"],[data-cur="3"] .stg[data-s="3"],[data-cur="4"] .stg[data-s="4"],[data-cur="5"] .stg[data-s="5"]{color:var(--red);border-color:var(--red)}
+[data-cur="1"] .jc[data-s="1"],[data-cur="2"] .jc[data-s="2"],[data-cur="3"] .jc[data-s="3"],[data-cur="4"] .jc[data-s="4"],[data-cur="5"] .jc[data-s="5"]{border-top-color:var(--red);background:#fff;box-shadow:0 .3em 1em rgba(26,26,26,.08)}
+body.print .seg{background:var(--ink);color:#fff}
+body.print .seg.pause{background:repeating-linear-gradient(135deg,#E4E4E3 0 6px,#F3F3F2 6px 12px);color:#8A8A8A}
+
+/* ===== Sprint 2 ===== */
+.s-wht{stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.s-redl{stroke:var(--redlite);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.draw2{stroke-dasharray:2400;stroke-dashoffset:2400;transition:stroke-dashoffset 1.6s var(--ease) .1s}
+.on .draw2{stroke-dashoffset:0}
+.on .draw2.d2{transition-delay:1.1s}.on .draw2.d3{transition-delay:1.7s}
+.on .spin2{animation:spin 8s linear 1.8s infinite;transform-box:fill-box;transform-origin:center}
+.on .glow{animation:glow 2.4s ease-in-out 3s infinite}
+@keyframes glow{0%,100%{opacity:0}50%{opacity:.35}}
+.artlab{font-size:14px;font-weight:800;fill:#CFCFCF;letter-spacing:.08em}
+.s2title{display:grid;grid-template-columns:1.1fr 1fr;gap:2em;align-items:center;margin:auto 0}
+.s2title .title-wrap{margin:0}
+.s2art{width:100%;height:auto}
+/* glance */
+.mgroups{display:flex;font-size:1.05em;font-weight:800;margin-top:auto}
+.mgroups div{border-bottom:3px solid var(--ink);padding:0 .4em .3em;margin-right:3px}
+.mgroups div.lg{border-color:#CFCFCF;color:#8A8A8A}
+.mgroups em{font-style:normal;color:var(--mute);font-weight:600;margin-left:.4em}
+.mbar{display:flex;height:6em;margin-top:.5em}
+.mseg{position:relative;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.9em;font-weight:700;border-right:3px solid #fff;transform:scaleX(0);transform-origin:left;opacity:1;transition:transform .7s var(--ease)}
+.mseg.on{transform:scaleX(1)}
+.mseg span{white-space:nowrap;overflow:hidden;padding:0 .3em}
+.mseg time{position:absolute;left:0;top:calc(100% + .4em);font-size:.85em;color:var(--mute);font-variant-numeric:tabular-nums}
+.mseg.lunch{background:repeating-linear-gradient(135deg,#E4E4E3 0 6px,#F3F3F2 6px 12px);color:#8A8A8A}
+.mleave{display:grid;grid-template-columns:45fr 39fr;gap:1.2em;margin-top:3.4em;margin-bottom:auto}
+.mleave div{background:var(--soft);border:1px solid var(--line);border-left:.35em solid var(--red);border-radius:.5em;padding:.9em 1.1em;font-size:1.15em;font-weight:700;line-height:1.35}
+.mleave small{display:block;font-size:.62em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:.3em}
+/* exercise */
+.ex2{display:grid;grid-template-columns:1.1fr 1fr;gap:1.6em;flex:1;align-items:start}
+.mission{background:var(--soft);border:1px solid var(--line);border-radius:.9em;padding:1.1em 1.3em}
+.mtag{font-size:.72em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.mtag.sm{margin-top:1em}
+.mq{font-size:1.25em;line-height:1.4;margin-top:.3em}
+.notes4{list-style:none;display:grid;gap:.4em;margin-top:.5em}
+.notes4 li{display:flex;gap:.8em;font-size:1.05em;background:#fff;border:1px solid var(--line);border-radius:.4em;padding:.4em .7em}
+.notes4 time{font-weight:800;font-variant-numeric:tabular-nums;color:var(--mute)}
+.on .notes4 li{animation:lineIn .5s var(--ease) both}
+.on .notes4 li:nth-child(1){animation-delay:.3s}.on .notes4 li:nth-child(2){animation-delay:.6s}.on .notes4 li:nth-child(3){animation-delay:.9s}.on .notes4 li:nth-child(4){animation-delay:1.2s}
+@keyframes lineIn{from{opacity:0;transform:translateX(-1.2em)}to{opacity:1;transform:none}}
+.replycol{display:grid;gap:1.2em}
+.reply{background:var(--navy);color:#fff;border-radius:1em 1em 1em .2em;padding:1.1em 1.3em;position:relative}
+.reply .who{font-size:.72em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--redlite)}
+.reply p{font-size:1.35em;line-height:1.4;font-weight:600;margin-top:.4em}
+.typing{display:none;gap:.35em;position:absolute;left:1.3em;top:2.6em}
+.typing i{width:.6em;height:.6em;border-radius:50%;background:#fff;opacity:.4}
+.on .typing{display:flex;animation:fadeOut .3s ease 1.3s forwards}
+@keyframes fadeOut{to{opacity:0}}
+.on .typing i{animation:dot 1s infinite}
+.on .typing i:nth-child(2){animation-delay:.15s}.on .typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.25;transform:none}50%{opacity:1;transform:translateY(-.25em)}}
+.on .reply p{animation:fadeLate .7s ease 1.4s both}
+@keyframes fadeLate{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+.vote{display:flex;gap:.8em}
+.vote span{flex:1;text-align:center;border:2px solid var(--ink);border-radius:2em;padding:.5em;font-weight:800;font-size:1.15em}
+/* reveal */
+.rgrid{display:grid;gap:.4em}
+.rhead,.rrow{display:grid;grid-template-columns:1.3fr .5fr 1.2fr;gap:1em;align-items:center}
+.rhead span{font-size:.75em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.rrows{display:grid;gap:.5em}
+.rrow{background:var(--soft);border:1px solid var(--line);border-radius:.6em;padding:.6em 1em}
+.fact{font-size:1.15em;font-weight:700}
+.stamp{justify-self:start;width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.1em;color:#fff;background:var(--red)}
+.stamp.part{background:#8A8A8A}
+.on .s2st{animation:stampIn .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes stampIn{from{opacity:0;transform:scale(2.2) rotate(-20deg)}to{opacity:1;transform:none}}
+.why2{color:var(--mute);font-weight:600}
+/* lenses */
+.lensgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:2em;flex:1;align-items:center}
+.doc{position:relative;background:#fff;border:2px solid var(--ink);border-radius:.9em;padding:1.2em;display:grid;gap:.8em}
+.band{border-radius:.5em;padding:.8em 1em;background:var(--soft);border:1px solid var(--line);transition:all .5s var(--ease)}
+.band b{display:block;font-size:1.1em}
+.band span{font-size:.85em;color:var(--mute)}
+.lensring{position:absolute;left:-1.4em;top:.4em;width:5em;height:5em;border-radius:50%;border:.45em solid var(--red);box-shadow:0 0 0 .3em rgba(194,65,75,.15);opacity:0;transition:top .8s var(--ease),left .8s var(--ease),opacity .4s;pointer-events:none}
+.lensring::after{content:"";position:absolute;right:-1.5em;bottom:-1.2em;width:1.8em;height:.5em;background:var(--red);border-radius:.3em;transform:rotate(45deg)}
+[data-cur="1"] .lensring{opacity:1;top:.6em}
+[data-cur="2"] .lensring{opacity:1;top:5.1em}
+[data-cur="3"] .lensring{opacity:1;top:9.6em}
+[data-cur="1"] .b1,[data-cur="2"] .b2,[data-cur="3"] .b3{background:var(--redsoft);border-color:var(--red)}
+[data-cur="4"] .band{background:#fff;border-color:var(--ink)}
+.qlist{display:grid;gap:.9em}
+.qlist div{display:grid;grid-template-columns:2.2em 1fr;column-gap:.8em}
+.qlist i{grid-row:span 2;font-style:normal;width:2em;height:2em;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900}
+.qlist b{font-size:1.35em}
+.qlist p{color:#3D3D3D;line-height:1.4;margin-top:.2em}
+/* peer test */
+.ptgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:1.6em;flex:1;align-items:start}
+.stage2{position:relative;height:16em;background:var(--soft);border:1px solid var(--line);border-radius:.9em}
+.person{position:absolute;top:2em;width:8em;text-align:center}
+.person.bld{left:1.5em}.person.tst{right:1.5em}
+.av{width:5em;height:5em;margin:0 auto .4em;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center}
+.av svg{width:3.4em;height:3.4em}
+.person b{font-size:1.05em}
+.hands{display:flex;align-items:center;justify-content:center;gap:.3em;margin-top:.4em;font-size:.75em;font-weight:800;color:var(--red);opacity:0;transform:scale(.6);transition:all .5s cubic-bezier(.3,1.6,.5,1)}
+.hands svg{width:1.8em;height:1.8em}
+[data-cur="3"] .hands,[data-cur="4"] .hands{opacity:1;transform:none}
+.mini-card{position:absolute;top:3.4em;left:9.5em;width:3.6em;height:4.4em;background:#fff;border:2px solid var(--red);border-radius:.4em;padding:.5em .45em;display:grid;gap:.35em;align-content:start;opacity:0;transition:left 1.1s var(--ease),opacity .4s,transform 1.1s var(--ease)}
+.mini-card span{height:.3em;border-radius:.2em;background:var(--redsoft)}
+[data-cur="1"] .mini-card{opacity:1}
+[data-cur="2"] .mini-card,[data-cur="3"] .mini-card,[data-cur="4"] .mini-card{opacity:1;left:calc(100% - 13em);transform:rotate(-6deg)}
+.tpath{position:absolute;left:1em;right:1em;bottom:1em;display:flex;align-items:center;gap:.4em;font-size:.82em;font-weight:800}
+.tpath span{flex:1;text-align:center;background:#fff;border:1.5px solid var(--ink);border-radius:2em;padding:.4em .3em}
+.tpath i{font-style:normal;color:var(--red)}
+.mcard{background:#fff;border:2px dashed var(--ink);border-radius:.9em;padding:1em 1.3em;display:grid;gap:.55em}
+.mcard p{font-size:1em;line-height:1.35;font-weight:600}
+.mcard small{display:block;font-size:.72em;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.on.mcard p{animation:lineIn .5s var(--ease) both}
+.on.mcard p:nth-of-type(1){animation-delay:.2s}.on.mcard p:nth-of-type(2){animation-delay:.45s}.on.mcard p:nth-of-type(3){animation-delay:.7s}.on.mcard p:nth-of-type(4){animation-delay:.95s}.on.mcard p:nth-of-type(5){animation-delay:1.2s}
+/* challenges */
+.deal{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2em;margin-top:1.4em;perspective:60em}
+.chc{background:#fff;border:2px solid var(--ink);border-radius:.9em;padding:1.5em 1.3em;min-height:15em;font-size:1.12em;display:flex;flex-direction:column;gap:.5em;transition:transform .6s var(--ease),opacity .5s,box-shadow .5s,border-color .5s}
+.chc small{font-size:.7em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.chc b{font-size:1.25em;line-height:1.2}
+.chc p{color:#3D3D3D;line-height:1.4}
+.on .chc{animation:deal .7s var(--ease) both;animation-delay:calc(var(--i) * .15s)}
+@keyframes deal{from{opacity:0;transform:translate(calc((1.5 - var(--i)) * 100%),-40%) rotate(calc((var(--i) - 1.5) * 14deg))}to{opacity:1;transform:none}}
+[data-cur="2"] .chc:not(.pick),[data-cur="3"] .chc:not(.pick){opacity:.3}
+[data-cur="2"] .chc.pick,[data-cur="3"] .chc.pick{transform:translateY(-1em) scale(1.05);border-color:var(--red);box-shadow:0 1em 2em rgba(26,26,26,.15)}
+.because{margin-top:1.6em;font-size:1.45em;font-weight:600;border-left:.25em solid var(--red);padding-left:.8em}
+.because b{color:var(--red)}
+/* one fix */
+.fxgrid{display:grid;grid-template-columns:1fr 1.3fr;gap:2em;flex:1;align-items:center}
+.funnelbox{position:relative;height:21em}
+.fun{position:absolute;left:0;top:4.6em;width:100%;height:10em}
+.ftxt{position:absolute;left:0;right:0;top:6em;display:grid;gap:.5em;text-align:center;font-size:.95em;font-weight:700;color:var(--mute)}
+.flab{font-size:13px;font-weight:700;fill:#5E5D58}
+.sticky{position:absolute;top:0;width:7.2em;padding:.55em .6em;font-weight:800;font-size:.85em;background:var(--redsoft);border:1px solid #E9C3C6;border-radius:.3em;box-shadow:0 .3em .8em rgba(0,0,0,.08);opacity:0;text-align:center;transition:all .9s var(--ease)}
+.n1{left:0}.n2{left:calc(50% - 3.6em)}.n3{left:calc(100% - 7.2em)}
+[data-cur="1"] .sticky,[data-cur="2"] .sticky,[data-cur="3"] .sticky{opacity:1;top:1em}
+[data-cur="1"] .n1{transform:rotate(-6deg)}[data-cur="1"] .n3{transform:rotate(5deg)}
+.on .sticky{}
+[data-cur="2"] .sticky:not(.keep),[data-cur="3"] .sticky:not(.keep){opacity:0;top:4em;transform:scale(.6)}
+[data-cur="2"] .keep,[data-cur="3"] .keep{top:16.3em;background:var(--red);color:#fff;border-color:var(--red);transform:scale(1.05)}
+.logrow{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em}
+.logrow div{background:var(--soft);border:1px solid var(--line);border-top:.3em solid var(--ink);border-radius:.6em;padding:.8em 1em;font-size:1em;line-height:1.4;font-weight:600}
+.logrow div:last-child{border-top-color:var(--red);background:#fff}
+.logrow small{display:block;font-size:.7em;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:.3em}
+.on.logrow div{animation:lineIn .5s var(--ease) both}
+.on.logrow div:nth-child(2){animation-delay:.35s}.on.logrow div:nth-child(3){animation-delay:.7s}
+/* 2B wipe */
+.wipe{position:relative;height:12em;border-radius:.9em;overflow:hidden;border:2px solid var(--ink)}
+.layer{position:absolute;inset:0;padding:1.2em 1.6em}
+.layer small{font-size:.75em;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.before{background:var(--soft)}
+.before small{color:var(--mute)}
+.before p{font-size:1.4em;line-height:1.45;margin-top:.4em;color:#5E5D58;font-style:italic}
+.after{background:var(--navy);color:#fff;clip-path:inset(0 100% 0 0);transition:clip-path 1.4s var(--ease)}
+.after small{color:var(--redlite)}
+.after ul{list-style:none;display:grid;gap:.5em;margin-top:.6em}
+.after li{font-size:1.3em;display:flex;gap:.8em;align-items:baseline}
+.after li b{min-width:3.2em;color:var(--redlite)}
+.after time{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
+.wline{position:absolute;top:0;bottom:0;left:0;width:.35em;background:var(--red);opacity:0;transition:left 1.4s var(--ease),opacity .3s}
+[data-cur="2"] .after,[data-cur="3"] .after{clip-path:inset(0 0 0 0)}
+[data-cur="2"] .wline{left:100%;opacity:1}
+.steps2b{display:grid;grid-template-columns:5fr 15fr 8fr 5fr;gap:.6em;margin-top:1.2em}
+.steps2b div{background:var(--soft);border:1px solid var(--line);border-radius:.5em;padding:.6em .8em;font-weight:700;font-size:.95em;line-height:1.3;position:relative}
+.steps2b time{display:block;font-size:.8em;color:var(--mute);font-variant-numeric:tabular-nums}
+.steps2b em{position:absolute;right:.6em;top:.5em;font-style:normal;font-weight:900;color:var(--red)}
+.steps2b em::after{content:" min";font-size:.7em;font-weight:700}
+/* print: final states */
+body.print .mseg{transform:none}
+body.print .typing{display:none}
+/* chrome */
+.ui{position:fixed;right:0;bottom:0;display:flex;align-items:center;gap:.6em;padding:.5em .8em;z-index:10;opacity:.25;transition:opacity .3s}
+.ui:hover,.ui:focus-within{opacity:1}
+.ui button{background:rgba(26,26,26,.85);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:.4em;padding:.4em .8em;font:600 14px/1 inherit;cursor:pointer}
+.ui button:focus-visible{outline:3px solid var(--redlite)}
+.ui .count{color:#fff;font:600 13px/1 inherit;background:rgba(26,26,26,.85);padding:.45em .7em;border-radius:.4em}
+.progress{position:absolute;left:0;bottom:0;height:.35em;background:var(--red);transition:width .4s var(--ease);z-index:5}
+.slide .foot{position:absolute;left:4em;bottom:1.4em;font-size:.7em;letter-spacing:.18em;font-weight:700;color:#A3A3A3}
+.notes{position:fixed;right:0;top:0;bottom:0;width:min(34rem,90vw);background:#fffdf3;color:#222;padding:1.4rem 1.4rem 4rem;overflow:auto;transform:translateX(100%);transition:transform .3s;z-index:20;font:15px/1.55 "Segoe UI",Arial,sans-serif}
+.notes.open{box-shadow:-8px 0 30px rgba(0,0,0,.3)}
+.notes.open{transform:none}
+.notes h3{font-size:13px;letter-spacing:.15em;color:var(--red);margin-bottom:.6rem}
+.notes ul{padding-left:1.1rem} .notes li{margin:.35rem 0}
+.notes aside{display:none}
+.help{position:fixed;top:.6rem;left:50%;transform:translateX(-50%);background:rgba(26,26,26,.92);color:#fff;font:13px/1.4 "Segoe UI",Arial;padding:.5rem .9rem;border-radius:.4rem;z-index:30;transition:opacity .5s}
+aside.sn{display:none}
+.sn-print{display:none}
+/* reduced motion */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .draw{stroke-dashoffset:0!important}
+  .draw2{stroke-dashoffset:0!important}
+  .typing{display:none!important}
+  .penmove{transform:translate(254px,150px)!important}
+}
+/* print */
+html.print,html.print body{height:auto;overflow:visible;background:#fff}
+body.print .stage{position:static;display:block}
+body.print .deck{width:100%;height:auto;font-size:15px;background:none}
+body.print .slide{position:relative;opacity:1;visibility:visible;aspect-ratio:16/9;page-break-after:always;break-after:page;border-bottom:1px solid #ccc;margin-bottom:1rem}
+body.print .f{opacity:1;transform:none}
+body.print .draw{stroke-dashoffset:0}
+body.print .pop,body.print .slidein{opacity:1;transform:none}
+body.print .ui,body.print .progress,body.print .help{display:none}
+body.print .sn-print{display:block;font:13px/1.5 Arial;color:#333;background:#fffdf3;border:1px solid #e5dfc5;padding:.8rem 1rem;margin:0 0 2rem;page-break-after:always}
+body.print .pipe .token{left:90%!important;opacity:1;background:var(--green)}
+body.print .pipe .cmp,body.print .pipe .loopmsg{opacity:1}
+@media print{.ui,.notes,.help{display:none!important}}
+
+/* ======== DESIGN KIT LAYER (workshop blueprint v1) ======== */
+.deck{background:var(--paper)}
+.slide{background:var(--paper);padding:2.8em 4em 4em}
+.slide.dark{background:var(--night)}
+.ln{fill:none;stroke:var(--red);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bk{fill:var(--ink)} .dark .bk{fill:#fff}
+.s-ink{stroke:var(--ink);stroke-width:1.6}
+.s-red{stroke:var(--red);stroke-width:1.6}
+.fill-soft{fill:var(--panel)}
+/* type */
+h1{text-transform:none;letter-spacing:-.045em;font-weight:800}
+.title-wrap h1{font-size:7em;line-height:.95}
+h2{letter-spacing:-.03em;font-weight:800}
+.kicker{font-family:var(--mono);text-transform:none;letter-spacing:0;font-weight:500;font-size:.8em;color:var(--red)}
+.dark .kicker{color:var(--redlite)}
+.sub,.dark .sub{color:#BDBCB5}
+.goal{border-left:0;padding-left:0;font-weight:600}
+.goal::before{content:"→ ";color:var(--red)}
+.dark .goal::before{color:var(--redlite)}
+/* slide ruler + title block */
+.srl{position:absolute;left:0;right:0;top:0;height:1.5em;border-bottom:1px solid var(--hair);background:repeating-linear-gradient(90deg,var(--faint) 0 1px,transparent 1px calc(100%/48)) bottom/100% 35% no-repeat,repeating-linear-gradient(90deg,var(--mute) 0 1px,transparent 1px 12.5%) bottom/100% 70% no-repeat;pointer-events:none}
+.srl b{position:absolute;top:.15em;font:400 .5em var(--mono);color:var(--mute);padding-left:.35em}
+.srl em{position:absolute;top:0;bottom:-1px;width:2px;background:var(--red);margin-left:-1px}
+.dark .srl{border-color:#333;background:repeating-linear-gradient(90deg,#555 0 1px,transparent 1px calc(100%/48)) bottom/100% 35% no-repeat,repeating-linear-gradient(90deg,#777 0 1px,transparent 1px 12.5%) bottom/100% 70% no-repeat}
+.dark .srl b{color:#8C8B85}.dark .srl em{background:var(--redlite)}
+.tbk{position:absolute;left:4em;right:4em;bottom:.8em;display:grid;grid-template-columns:1.4fr 1.2fr .8fr .8fr .8fr;border:1px solid var(--ink);font-family:var(--mono)}
+.tbk span{border-right:1px solid var(--ink);padding:.2em .6em;font-size:.55em;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden}
+.tbk span:last-child{border-right:0}
+.tbk i{display:block;font-style:normal;color:var(--mute);font-size:.85em}
+.dark .tbk{border-color:#444}.dark .tbk span{border-color:#444;color:#DDD}.dark .tbk i{color:#8C8B85}
+.progress{height:3px}
+/* controls: quiet, top-right */
+.ui{top:1.6em;bottom:auto;opacity:0;padding:.4em .6em}
+.ui:hover,.ui:focus-within{opacity:1}
+.ui button,.ui .count{font-family:var(--mono)!important;font-size:12px!important;background:rgba(244,243,238,.95)!important;color:var(--ink)!important;border:1px solid var(--ink)!important;border-radius:999px!important}
+.help{font-family:var(--mono);background:var(--ink);top:2.2rem}
+.notes{background:var(--paper);border-left:1px solid var(--ink);font-family:var(--sans)}
+.notes h3{font-family:var(--mono);letter-spacing:0;font-weight:500}
+/* ---- cards: full hairline, no stripes ---- */
+.card,.act,.opts div,.d1 div,.node,.lens div,.jc,.logrow div,.prop,.mission,.fill,.card-ex,.mcard,.ar div,.mleave div,.chc,.ros div,.qs div,.share div,.tb,.ex,.rrow,.cmp .box,.lensgrid .doc{border-radius:.9em}
+.card,.act,.opts div,.node,.lens div,.jc,.logrow div,.prop,.mission,.chc,.ar .acc,.mleave div{background:var(--white);border:1px solid var(--ink)!important;box-shadow:none}
+.card .n{font-family:var(--mono);font-weight:500;font-size:.9em;color:var(--mute);position:absolute;top:.6em;right:.8em;min-width:0}
+.card{position:relative}
+.act .num,.chc small,.mtag,.who,.case .tag,.ex small,.mleave small,.logrow small,.card-ex span,.jc .lw small,.mcard small,.rhead span,.because small{font-family:var(--mono)!important;text-transform:none!important;letter-spacing:0!important;font-weight:500!important}
+.act .num,.chc small{color:var(--red)}
+.act .viz{background:var(--paper);border:1px dashed var(--faint)}
+.case{background:var(--panel);border:0;border-radius:1.2em}
+.case .tag{color:var(--red)}
+/* counters for index numbers */
+.lens,.jcards,.ros,.qs,.share,.logrow,.mleave{counter-reset:ix}
+.lens>div,.jc,.ros>div,.qs>div,.share>div,.logrow>div{counter-increment:ix;position:relative}
+.lens>div::after,.jc::after,.ros>div::after,.share>div::after{content:"0" counter(ix);position:absolute;top:.8em;right:1em;font:500 .72em var(--mono);color:var(--mute)}
+.lens>div{border-top:1px solid var(--ink)!important;padding-top:1.4em}
+.jc{border-top:1px solid var(--ink)!important}
+.ros div{border:1px solid var(--ink)!important;border-top:1px solid var(--ink)!important;background:var(--white);padding:1em 1.1em}
+.ros b{font-family:var(--mono);font-weight:500;font-size:1.05em;color:var(--red)}
+.qs div{border:1px solid #444!important;border-radius:.9em;padding:1.2em 1.3em}
+.qs div::before{content:"0" counter(ix) " ";font:500 .7em var(--mono);color:var(--redlite);display:block;margin-bottom:.5em}
+.share div{border:1px solid #444!important;background:transparent}
+.share b{font-family:var(--sans)}
+.logrow div{border-top:1px solid var(--ink)!important}
+.logrow div:last-child{border-color:var(--red)!important}
+.mleave div{border-left:1px solid var(--ink)!important}
+.mleave small{color:var(--red)}
+.tb{background:transparent!important;border:1px solid #444!important}
+.tb b{font-family:var(--mono);font-weight:500;font-size:1.1em}
+/* follow-up prompts and verdicts: boxed, not barred */
+.follow{border-left:0;padding:0;font-weight:700}
+.follow::before{content:"ask → ";font:500 .7em var(--mono);color:var(--red);vertical-align:.15em}
+.because{border-left:0;padding-left:0}
+.because::before{content:"say → ";font:500 .55em var(--mono);color:var(--red);vertical-align:.3em}
+.why{background:var(--white);border:1px solid var(--ink)!important;border-radius:.9em;padding:.9em 1.2em}
+.slide:has(.choices .v-reject) .why,.why[data-v="reject"]{border-color:var(--red)!important}
+.take{font-weight:800}
+.take::before{content:"✓ ";color:var(--red)}
+.dark .take::before{color:var(--redlite)}
+/* pills + stamps */
+.choices span,.vote span,.ex .st,.steps2b em{font-family:var(--sans)}
+.choices span,.vote span{border:1px solid var(--ink);background:var(--white);border-radius:999px}
+.slide:has(.why.on) .choices .v-accept{background:var(--green);border-color:var(--green)}
+.stamp{background:transparent!important;border:1.5px solid var(--red);color:var(--red)!important;position:relative;transform:rotate(-8deg)}
+.stamp::after{content:"";position:absolute;inset:.18em;border:1px dashed currentColor;border-radius:50%}
+.stamp.part{border-color:var(--mute);color:var(--mute)!important}
+@keyframes stampIn{from{opacity:0;transform:scale(2.2) rotate(-25deg)}to{opacity:1;transform:rotate(-8deg)}}
+.known span{border-radius:999px;font-family:var(--mono);font-weight:500}
+.user{border:1px solid var(--red)!important;background:var(--white)}
+.ai,.reply,.chat .a b{background:var(--night)}
+.ai .who,.reply .who{color:var(--redlite)}
+.ex{border-top:1px dashed var(--faint);background:transparent}
+.ex .st.need{background:var(--ink)}
+/* lists */
+.ref li{background:transparent;border-bottom:1px solid var(--hair);border-radius:0;padding:.5em .2em;font-weight:700}
+.ref ol{border-top:1px solid var(--ink)}
+.ref li i{font-family:var(--mono);font-weight:500;color:var(--red)}
+.ref li em{font-family:var(--mono)}
+.cycle{background:var(--night);border-radius:1.2em}
+.seven span{background:var(--white);border:1px solid var(--ink);border-radius:999px}
+.d1 div{background:var(--white);border:1px solid var(--hair)}
+.notes4 li{background:var(--white);border:0;border-bottom:1px solid var(--hair);border-radius:0}
+.notes4 time,.jc li time,.steps2b time,.mseg time{font-family:var(--mono);font-weight:500}
+.rrow{background:transparent;border:0;border-bottom:1px solid var(--hair);border-radius:0}
+.rrows{border-top:1px solid var(--ink)}
+.fact{font-weight:700}
+.why2{font-family:var(--mono);font-size:.85em}
+.card-ex{border:1px dashed var(--ink)}
+.mcard{border:1px dashed var(--ink)}
+.prop{border:1px solid var(--ink)}
+/* timelines */
+.tl span{font-family:var(--mono);font-weight:500;border-radius:.4em .4em 0 0;background:transparent;border:1px solid var(--hair)}
+.tl span.done{background:var(--white);border-color:var(--ink)}
+.tl span.now{background:var(--ink);border-color:var(--ink)}
+.tl.dk span.now{background:var(--red);border-color:var(--red)}
+.stg{font-family:var(--mono);text-transform:none;letter-spacing:0;font-weight:500;font-size:.8em;border-bottom-width:1px}
+.seg{border-radius:.35em .35em 0 0;background:var(--white);border:1px solid var(--hair);border-bottom:0;color:var(--faint);font-family:var(--mono);font-weight:500;margin-right:2px}
+.seg.on{background:var(--ink);border-color:var(--ink)}
+.seg.pause,.mseg.lunch{background:transparent!important;border:1px dashed var(--faint)!important;color:var(--faint)}
+.plab,.tick{font-family:var(--mono);font-weight:500}
+.jgrid{border-bottom:0}
+.mgroups div{font-family:var(--mono);font-weight:500;border-bottom-width:1px}
+.mgroups em{font-family:var(--mono)}
+.mseg{font-family:var(--mono);font-weight:500;border-radius:.35em .35em 0 0}
+.steps2b div{background:var(--white);border:1px solid var(--ink)}
+.steps2b em{font-family:var(--mono);font-weight:500}
+/* process + lens + other illustrations */
+.node{background:var(--white);border-color:var(--ink)!important}
+.node:not(.hot){border-color:var(--hair)!important}
+.node.hot{box-shadow:none;border-color:var(--ink)!important}
+.pipe[data-s="5"] .node[data-n="5"]{border-color:var(--red)!important}
+.pipe[data-s="7"] .node[data-n="5"]{border-color:var(--green)!important}
+.track::before{border-top:1px dashed var(--faint)}
+.token{width:1.3em;height:1.3em;margin:-.65em 0 0 -.65em;box-shadow:0 0 0 .35em rgba(201,70,58,.15)}
+.band{background:var(--white)}
+.lensring{border-width:.25em}
+.stage2{background:var(--panel);border:0;border-radius:1.2em}
+.av{border:1px solid var(--ink);background:var(--paper)}
+.tpath span{border:1px solid var(--ink)}
+.mini-card{border:1.5px solid var(--red)}
+.sticky{border:0;border-radius:2px}
+.funnelbox .fun path{stroke:var(--ink);stroke-width:1.2;fill:var(--white)}
+.wipe{border:1px solid var(--ink)}
+.before{background:var(--panel)}
+.after{background:var(--night)}
+.chc{min-height:13em}
+.chc b{letter-spacing:-.02em}
+[data-cur="2"] .chc.pick,[data-cur="3"] .chc.pick{border-color:var(--red)!important}
+.bank a{border-radius:.9em;font-family:var(--sans)}
+.bank a small{font-family:var(--mono);letter-spacing:0}
+.chat .a{background:var(--white);border:1px solid var(--hair)}
+.chat .b{background:var(--redsoft)}
+.note-strip .pill{font-family:var(--mono);font-weight:500;background:var(--ink)}
+.ex2 .mission{background:var(--white)}
+/* title art */
+.tl.dk span{background:transparent;border-color:#3A3A38;color:#77766F}
+.tl.dk span.done{background:transparent;border-color:#77766F;color:#DDD}
+.layer small,.known span{text-transform:none!important;letter-spacing:0!important;font-family:var(--mono)!important;font-weight:500!important}
+.s2title .title-wrap h1{font-size:4.8em}
+.s2title .goal{font-size:1.4em}
+.s2title .sub{font-size:.95em}
+.ref li{padding:.32em .2em;font-size:1.05em}
+.why{padding:.7em 1.1em;font-size:1.05em}
+.take{margin-top:.5em}
+.s2title{display:grid;grid-template-columns:1.1fr 1fr;gap:2em;align-items:center;margin:auto 0}
+.s2title .title-wrap{margin:0}
+.s2art{width:100%;height:auto}
+.artmono{font:9px var(--mono);fill:#8C8B85}.artmono.r{fill:var(--redlite)}.artmono.sm{font-size:7px}
+.pen .ln,.g9art .ln{stroke:var(--redlite)}
+.dsh{stroke-dasharray:4 3}
+.solid{stroke-dasharray:3000;stroke-dashoffset:0}
+.on .solid{animation:kdraw 1.6s var(--ease) both}
+@keyframes kdraw{from{stroke-dashoffset:3000}to{stroke-dashoffset:0}}
+.on .dashgrp{animation:kreveal 2s var(--ease) .9s both}
+@keyframes kreveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.penmove{transform:translate(254px,150px)}
+.on .penmove{animation:kpen 2.9s var(--ease) both}
+@keyframes kpen{0%{transform:translate(46px,40px)}40%{transform:translate(250px,40px)}100%{transform:translate(254px,150px)}}
+.on .dimgrp{animation:kfade .5s ease 2.4s both}
+@keyframes kfade{from{opacity:0}to{opacity:1}}
+.g9art .dsh{opacity:.8}
+.on .g9art .g9,.g9art.on .g9{animation:kpop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * .16s + .3s);transform-box:fill-box;transform-origin:center}
+@keyframes kpop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.g9art.on .dimgrp{animation:kfade .5s ease 1.9s both}
+.g9art use{color:#fff}
+.dark .s2art .bk{fill:#fff}
+.s-wht{stroke-width:1.8}
+body.print .tbk,body.print .srl{display:grid}
+body.print .srl{display:block}
+
+/* ===== v9 clean-up ===== */
+.sticky{z-index:3}
+.fun{z-index:1}
+.ftxt{z-index:2}
+#i-gear .bk{fill:var(--red)}
+.vbody{margin:auto 0;display:flex;flex-direction:column;gap:0;min-height:0}
+.vbody>.lens{flex:none}
+.vbody>.take{margin-top:1.4em}
+.seg{margin-right:0!important}
+.seg:not(.sfirst){border-left:1px solid rgba(150,150,150,.35)}
+.seg.sfirst{margin-left:4px}
+.seg.sfirst:first-child{margin-left:0}
+.parrow{display:grid;justify-items:center;gap:.3em}
+.parrow svg{width:4.4em;height:1.2em}
+.parrow span{font:500 .75em var(--mono);color:var(--red)}
+.vlab{font:8px var(--mono);fill:var(--mute)}
+.ex{min-height:5.8em}
+.cyc{fill:none;stroke:#E58F84;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cyclab text{font:12px var(--mono);fill:#EDEDE8}
+.st div{font-weight:700}
+.spin3{transform-box:fill-box;transform-origin:center}
+.g9art.on .spin3{animation:kpop .5s cubic-bezier(.3,1.6,.5,1) .3s both,spin 10s linear 1.2s infinite}
+.artmono.big{font-size:11px}
+.mseg{background:var(--white);color:var(--ink);border:1px solid var(--ink);border-right:0}
+.mseg:last-child,.mseg+.lunch{border-right:1px solid var(--ink)}
+.mseg.lunch{border-right:1px dashed var(--faint)!important}
+/* lens: point at the empty right side of each band */
+.lensring{width:3.4em;height:3.4em;left:auto;right:1.6em;border-width:.22em}
+.lensring::after{right:-1.1em;bottom:-.8em;width:1.3em;height:.35em}
+[data-cur="1"] .lensring{top:1.4em}
+[data-cur="2"] .lensring{top:5.9em}
+[data-cur="3"] .lensring{top:10.4em}
+.band{padding-right:5.5em}
+/* peer test stage */
+.ptgrid{align-items:center}
+.stage2{height:13em}
+.person{top:1.4em}
+.mini-card{top:2.6em;left:10em}
+[data-cur="2"] .mini-card,[data-cur="3"] .mini-card,[data-cur="4"] .mini-card{left:calc(50% - 1.8em);transform:rotate(-6deg)}
+.hands{margin-top:.2em}
+.tpath{bottom:1.1em}
+/* funnel + log rows */
+.fxgrid{grid-template-columns:1.05fr 1fr;align-items:center}
+.funnelbox{height:20em}
+.sticky{width:8.4em;font-size:.82em;text-align:center}
+.n1{left:0}.n2{left:calc(50% - 4.2em)}.n3{left:calc(100% - 8.4em)}
+[data-cur="1"] .sticky{top:0}
+[data-cur="1"] .n1,[data-cur="1"] .n3{transform:none}
+.fun{top:5.2em;height:9.6em}
+.ftxt{top:6.6em}
+[data-cur="2"] .keep,[data-cur="3"] .keep{top:18.6em}
+.logrow{grid-template-columns:1fr;gap:.6em}
+.logrow div{display:grid;grid-template-columns:7.5em 1fr;gap:1em;align-items:baseline;padding:.8em 1.1em;font-size:1.05em}
+.logrow small{margin:0}
+/* 2B compare */
+.cmp2{display:grid;grid-template-columns:1fr 3.4em 1.25fr;gap:.6em;align-items:stretch}
+.bfr{background:var(--panel);border-radius:.9em;padding:1.2em 1.4em}
+.bfr small,.aft small{display:block;font:500 .72em var(--mono);color:var(--mute);margin-bottom:.5em}
+.bfr p{font-size:1.25em;line-height:1.45;color:var(--mute);font-style:italic}
+.cmparrow{align-self:center;width:100%;height:1.4em}
+.aft{background:var(--night);color:#fff;border-radius:.9em;padding:1.2em 1.4em}
+.aft small{color:var(--redlite)}
+.on.aft{animation:wipeIn 1.1s var(--ease) both}
+@keyframes wipeIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.agrid{display:grid;grid-template-columns:auto 1fr auto;column-gap:1.2em;row-gap:.45em;align-items:baseline}
+.agrid i{font:500 .7em var(--mono);font-style:normal;color:#8C8B85;border-bottom:1px solid #333;padding-bottom:.3em}
+.agrid b{color:var(--redlite);font-size:1.15em}
+.agrid span{font-size:1.15em}
+.agrid em{font-style:normal;font-weight:700;font-family:var(--mono);font-size:1em;text-align:right}
+.steps2b{grid-template-columns:repeat(4,1fr)!important;margin-top:1.4em}
+.steps2b div{font-size:1.05em}
+.steps2b time{font-size:.75em}
+body.print .aft{clip-path:none}
+@media (prefers-reduced-motion:reduce){.on.aft{clip-path:none}}
+</style>
+</head>
+<body>
+<div class="stage"><div class="deck" id="deck">
+
+<!-- SVG symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-project" viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" rx="2" class="ln"/><path d="M4 11h24M8 16h10M8 20h7" class="ln"/><rect x="6.5" y="7.8" width="3" height="1.6" class="bk"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 32 32"><path d="M4 9h8l2.5 3H28v13H4z" class="ln"/><rect x="19" y="17" width="5" height="3.5" class="bk"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 32 32"><circle cx="9" cy="16" r="4" class="ln"/><circle cx="23.5" cy="8.5" r="3" class="ln"/><circle cx="23.5" cy="23.5" r="3" class="ln"/><path d="M12.6 14.2l8.2-4.3M12.6 17.8l8.2 4.3" class="ln"/><circle cx="9" cy="16" r="1.5" class="bk"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 32 32"><path d="M9 4h10l5 5v19H9z" class="ln"/><path d="M19 4v5h5M12.5 14h8M12.5 18h8" class="ln"/><rect x="12.5" y="21.5" width="6" height="2.4" class="bk"/></symbol>
+  <symbol id="i-data" viewBox="0 0 32 32"><ellipse cx="16" cy="8" rx="9" ry="3.2" class="ln"/><path d="M7 8v16c0 1.8 4 3.2 9 3.2s9-1.4 9-3.2V8M7 16c0 1.8 4 3.2 9 3.2s9-1.4 9-3.2" class="ln"/><rect x="14" y="22.5" width="4" height="2" class="bk"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 32 32"><circle cx="6" cy="16" r="3" class="ln"/><rect x="12" y="12" width="8" height="8" rx="1.5" class="ln"/><circle cx="26" cy="16" r="3" class="ln"/><path d="M9 16h3M20 16h3" class="ln"/><rect x="14.5" y="14.5" width="3" height="3" class="bk"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 32 32"><path d="M11.5 17V8a1.7 1.7 0 0 1 3.4 0v6.5M14.9 14.5V6.2a1.7 1.7 0 0 1 3.4 0v8.3M18.3 14.5V7.5a1.7 1.7 0 0 1 3.4 0v9M21.7 16.5v-4a1.7 1.7 0 0 1 3.4 0V20c0 4.6-3.3 8-7.3 8h-1.4c-2.6 0-4.6-1.3-6-3.3l-4-6a1.7 1.7 0 0 1 2.7-2l2.6 2.6" class="ln"/><rect x="15" y="21" width="4" height="2" class="bk"/></symbol>
+  <symbol id="i-test" viewBox="0 0 32 32"><path d="M4 16h24" class="ln" stroke-dasharray="2 3"/><path d="M22 10l6 6-6 6" class="ln"/><circle cx="7" cy="16" r="2.6" class="bk"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 32 32"><path d="M24 11a10 10 0 1 0 2 7" class="ln"/><path d="M25.5 5v6.3h-6.3" class="ln"/><rect x="14.5" y="14.5" width="3" height="3" class="bk"/></symbol>
+  <symbol id="i-person" viewBox="0 0 32 32"><circle cx="16" cy="11" r="5" class="ln"/><path d="M6 27c0-6 20-6 20 0" class="ln"/><rect x="14.8" y="23" width="2.4" height="2.4" class="bk"/></symbol>
+  <symbol id="i-target" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" class="ln"/><circle cx="16" cy="16" r="5" class="ln"/><path d="M16 2v5M16 25v5M2 16h5M25 16h5" class="ln"/><circle cx="16" cy="16" r="2.2" class="bk"/></symbol>
+  <symbol id="i-lens" viewBox="0 0 32 32"><circle cx="13.5" cy="13.5" r="8" class="ln"/><path d="M19.5 19.5L27 27" class="ln"/><circle cx="13.5" cy="13.5" r="2" class="bk"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 32 32"><path d="M16 4l2 3.2 3.6-1 .6 3.7 3.6 1-1.2 3.5 2.6 2.6-2.6 2.6 1.2 3.5-3.6 1-.6 3.7-3.6-1L16 28l-2-3.2-3.6 1-.6-3.7-3.6-1 1.2-3.5L4.8 15l2.6-2.6-1.2-3.5 3.6-1 .6-3.7 3.6 1z" class="ln"/><circle cx="16" cy="16" r="2.4" fill="#C9463A"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 32 32"><path d="M11.5 19a8 8 0 1 1 9 0v3h-9z" class="ln"/><path d="M12 26h8" class="ln"/><rect x="14" y="18.5" width="4" height="2" class="bk"/></symbol>
+  <symbol id="i-check" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="24" rx="2" class="ln"/><path d="M10 10l2 2 3-3M18 11h5M10 17h3M18 17h5M10 23h3M18 23h5" class="ln"/><rect x="9.6" y="15.6" width="3" height="3" class="bk"/></symbol>
+ </defs>
+</svg>
+
+
+<!-- O1 OPENING TITLE -->
+<section class="slide dark" data-steps="2">
+ <div class="s2title">
+  <div class="title-wrap">
+  <div class="kicker">Day 2 · Opening · 09:00–09:45</div>
+  <h1>Decide<br><span class="red">before</span> you build.</h1>
+  <div class="goal f" data-s="1">Leave with a first scenario you can build, and a way to check it works.</div>
+  <div class="sub f" data-s="2">You already have your Day 1 goal, key tasks and journey. This morning you turn them into one first scenario. You make the decision; AI challenges it.</div>
+ </div>
+  <svg class="s2art pen f" data-s="1" viewBox="0 0 300 210" aria-label="A scenario card being drawn">
+   <rect x="30" y="20" width="240" height="150" rx="6" class="ln solid"/>
+   <g class="dashgrp" stroke-dasharray="5 4"><path d="M46 52h200M46 92h200M46 132h200" class="ln"/></g>
+   <text x="46" y="44" class="artmono">my first scenario is</text><text x="46" y="84" class="artmono">it works when</text><text x="46" y="124" class="artmono">leave out</text>
+   <g class="dimgrp"><path d="M30 188h240M30 182v12M270 182v12" class="ln"/><text x="150" y="205" text-anchor="middle" class="artmono r">09:00–09:45 · 45 min</text></g>
+   <g class="penmove"><path d="M0 0 L-6 -22 L6 -26 L4 -4 Z" class="ln" fill="#FBFBF8"/><circle cx="-0.5" cy="-15" r="2" class="ln"/><path d="M0 0l-1.5-4 3-.6z" fill="#fff"/></g>
+  </svg>
+ </div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Build on Day 1 deliverables (goal, key tasks, journey). Do not repeat broad planning.</li><li>Each learner leaves with their own implementation direction. Group agreement is not required.</li><li>Opening times below follow the agreed timeline and are unchanged.</li></ul></aside>
+</section>
+<!-- O1b TODAY'S JOURNEY -->
+<section class="slide" data-steps="5" data-journey>
+ <div class="kicker">Day 2 · 09:00–17:00</div>
+ <h2>Today's journey</h2>
+ <div class="jgrid">
+  <div class="stg f" data-s="1" style="grid-column:1 / span 9">Opening</div><div class="stg f" data-s="2" style="grid-column:10 / span 15">Sprint 1</div><div class="stg f" data-s="3" style="grid-column:28 / span 27">Sprint 2</div><div class="stg f" data-s="4" style="grid-column:57 / span 16">Sprint 3</div><div class="stg f" data-s="5" style="grid-column:73 / span 24">Presentations & closing</div>
+  <div class="seg sfirst f" data-st="1" data-s="1" style="grid-column:1 / span 9" title="09:00 Opening"><span>Opening</span></div><div class="seg sfirst f" data-st="2" data-s="2" style="grid-column:10 / span 12" title="09:45 Build"><span>Build</span></div><div class="seg f" data-st="2" data-s="2" style="grid-column:22 / span 3" title="10:45 Check-in"><span></span></div><div class="seg sfirst pause" data-st="0" style="grid-column:25 / span 3" title="11:00 Break"><span></span></div><div class="seg sfirst f" data-st="3" data-s="3" style="grid-column:28 / span 9" title="11:15 2A"><span>2A</span></div><div class="seg sfirst pause" data-st="0" style="grid-column:37 / span 12" title="12:00 Lunch"><span>Lunch</span></div><div class="seg f" data-st="3" data-s="3" style="grid-column:49 / span 6" title="13:00 2B"><span>2B</span></div><div class="seg sfirst pause" data-st="0" style="grid-column:55 / span 2" title="13:30 "><span></span></div><div class="seg sfirst f" data-st="4" data-s="4" style="grid-column:57 / span 6" title="13:40 Build"><span>Build</span></div><div class="seg f" data-st="4" data-s="4" style="grid-column:63 / span 6" title="14:10 Cross-table"><span>Cross-test</span></div><div class="seg f" data-st="4" data-s="4" style="grid-column:69 / span 4" title="14:40 Fix"><span>Fix</span></div><div class="seg sfirst f" data-st="5" data-s="5" style="grid-column:73 / span 6" title="15:00 Tables"><span>Tables</span></div><div class="seg f" data-st="5" data-s="5" style="grid-column:79 / span 12" title="15:30 Arena"><span>Arena</span></div><div class="seg f" data-st="5" data-s="5" style="grid-column:91 / span 2" title="16:30 Vote"><span></span></div><div class="seg f" data-st="5" data-s="5" style="grid-column:93 / span 4" title="16:40 Close"><span>Close</span></div>
+  <div class="plab" style="grid-column:25 / span 3">↑ 11:00 Break</div><div class="plab" style="grid-column:55 / span 2">↑ 13:30 Transition &amp; Sprint 3 briefing</div>
+  <div class="tick" style="grid-column:1 / span 12">09:00</div><div class="tick" style="grid-column:13 / span 12">10:00</div><div class="tick" style="grid-column:25 / span 12">11:00</div><div class="tick" style="grid-column:37 / span 12">12:00</div><div class="tick" style="grid-column:49 / span 12">13:00</div><div class="tick" style="grid-column:61 / span 12">14:00</div><div class="tick" style="grid-column:73 / span 12">15:00</div><div class="tick" style="grid-column:85 / span 12">16:00</div><div class="tick end" style="grid-column:96 / span 1">17:00</div>
+ </div>
+ <div class="jcards"><div class="jc f" data-s="1"><h4>Opening</h4><div class="rng">09:00–09:45</div><ul><li class=""><time>09:00</time>Implementation planning</li></ul><div class="lw"><small>Leave with</small>A first scenario and a success test</div></div><div class="jc f" data-s="2"><h4>Sprint 1</h4><div class="rng">09:45–11:00</div><ul><li class=""><time>09:45</time>Build &amp; test</li><li class=""><time>10:45</time>Check-in &amp; stickers</li><li class="p"><time>11:00</time>Break</li></ul><div class="lw"><small>Leave with</small>A working core and a status sticker</div></div><div class="jc f" data-s="3"><h4>Sprint 2</h4><div class="rng">11:15–13:30</div><ul><li class=""><time>11:15</time>2A · Peer test &amp; diagnose</li><li class="p"><time>12:00</time>Lunch</li><li class=""><time>13:00</time>2B · Improve &amp; retest</li><li class="p"><time>13:30</time>Transition &amp; briefing</li></ul><div class="lw"><small>Leave with</small>One improvement, retested</div></div><div class="jc f" data-s="4"><h4>Sprint 3</h4><div class="rng">13:40–15:00</div><ul><li class=""><time>13:40</time>Build more features</li><li class=""><time>14:10</time>Cross-table testing</li><li class=""><time>14:40</time>Final fix &amp; prep</li></ul><div class="lw"><small>Leave with</small>1–2 meaningful features, outside feedback</div></div><div class="jc f" data-s="5"><h4>Presentations &amp; closing</h4><div class="rng">15:00–17:00</div><ul><li class=""><time>15:00</time>Table presentations</li><li class=""><time>15:30</time>Agent Arena</li><li class=""><time>16:30</time>Voting</li><li class=""><time>16:40</time>Awards &amp; closing</li></ul><div class="lw"><small>Leave with</small>Your agent, demonstrated</div></div></div>
+ <div class="foot">COLAB BUILD · DAY 2 · 17:00 HARD FINISH</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul>
+<li>Five clicks: Opening → Sprint 1 → Sprint 2 → Sprint 3 → Presentations &amp; closing. Grey blocks are breaks, lunch and the transition.</li>
+<li>Full schedule: 09:00 Opening &amp; implementation planning (45) · 09:45 Sprint 1 build &amp; incremental testing (60) · 10:45 Sprint 1 check-in &amp; status stickers (15) · 11:00 Break (15) · 11:15 Sprint 2A within-table peer test &amp; diagnose (45) · 12:00 Lunch (60) · 13:00 Sprint 2B improve &amp; retest (30) · 13:30 Transition &amp; Sprint 3 briefing (10) · 13:40 Sprint 3 build more features (30) · 14:10 Cross-table testing (30) · 14:40 Final fix &amp; presentation prep (20) · 15:00 Within-table presentations &amp; nomination (30) · 15:30 Agent Arena (60) · 16:30 Voting (10) · 16:40 Awards, group photo &amp; closing (20).</li>
+<li>How it connects: your plan drives Sprint 1; your sticker decides extra support in 2A; peer feedback sets your 2B fix; cross-table feedback shapes your final fix and demo; table nominations pick the Arena presenters.</li>
+<li>17:00 is a hard finish.</li>
+<li>Not yet decided, so don't present as settled: pairing/access for agent tests, number of presenters per table, number of Arena nominees and their time, voting method and criteria, award logistics.</li>
+<li>Sprint names are placeholders; final names to be chosen. Grouping cross-table testing and final fix under Sprint 3 is a presentation choice; the timeline lists them as separate blocks.</li>
+</ul></aside>
+</section>
+<!-- O2 RUN OF SHOW -->
+<section class="slide" data-steps="5" data-block="0">
+ <div class="kicker">Opening · 45 minutes</div>
+ <h2>Five moves this morning</h2>
+ <div class="ros">
+  <div class="f" data-s="1"><b>09:00</b><h4>AI Decision Trap</h4><p>A polished AI answer meets a real user need.</p></div>
+  <div class="f" data-s="2"><b>09:08</b><h4>Your first scenario</h4><p>Choose it yourself, before AI.</p></div>
+  <div class="f" data-s="3"><b>09:16</b><h4>AI Challenge</h4><p>Ask AI to find the holes in your plan.</p></div>
+  <div class="f" data-s="4"><b>09:24</b><h4>Accept / Reject</h4><p>Record what you took from AI, and why.</p></div>
+  <div class="f" data-s="5"><b>09:30</b><h4>Group Sharing</h4><p>Share your decision. Agreement not required.</p></div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Run-of-show: Decision Trap 8 min, Individual MVP Prioritization 8 min, AI Challenge 8 min, Accept/Reject Reflection 6 min, Group Sharing 15 min.</li><li>Same LinkedIn case is used throughout, so learners practise judgment without learning a new situation each time.</li></ul></aside>
+</section>
+<!-- O3 DECISION TRAP 1 -->
+<section class="slide" data-steps="4" data-block="1" data-time="09:00">
+ <div class="kicker">Example 1 of 2</div>
+ <div class="tl"></div>
+ <h2>A polished answer. Is it the right one?</h2>
+ <div class="case"><span class="tag">Shared case</span>How might we help busy professionals turn everyday work experiences into useful LinkedIn posts that sound like them?</div>
+ <div class="trap">
+  <div class="ai f" data-s="1"><span class="who">AI recommends</span><p>“Research trending topics every morning, then turn the best ones into posts. You'll never run out of ideas.”</p></div>
+  <div class="col">
+   <div class="choices f" data-s="2"><span class="">Accept</span><span class="">Modify</span><span class="pick v-reject">Reject</span></div>
+   <div class="user f" data-s="3"><span class="who">What the user actually said</span><p>“I want to share what I learn at work, but I often think my experiences are too ordinary. When I use AI, the posts sound polished but generic. I spend a lot of time rewriting and often don't publish.”</p></div>
+  </div>
+ </div>
+ <div class="why f" data-s="4"><b>Reject.</b> It solves a problem the user doesn't have. Their struggle is spotting their own experiences and keeping their voice, not finding topics.</div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Click 1: the AI recommendation. Click 2: accept, modify or reject? Take a quick show of hands.</li><li>Click 3: reveal what the user said. Ask what information they should have had before deciding.</li><li>Click 4: our call is Reject. Trend research may supply topics, but it doesn't help this user recognise useful experiences or keep their voice.</li><li>Some will argue Modify (e.g. trends as a prompt to recall experiences). Fair, if they link it to the real bottleneck.</li><li>The point is not that the first AI answer is always wrong. A plausible answer can optimise the wrong problem.</li></ul></aside>
+</section>
+<!-- O3b DECISION TRAP 2 -->
+<section class="slide" data-steps="4" data-block="1" data-time="09:00">
+ <div class="kicker">Example 2 of 2</div>
+ <div class="tl"></div>
+ <h2>Right idea. Is it ready?</h2>
+ <div class="case"><span class="tag">Shared case</span>How might we help busy professionals turn everyday work experiences into useful LinkedIn posts that sound like them?</div>
+ <div class="trap">
+  <div class="ai f" data-s="1"><span class="who">User says</span><p class="in">“I handled a difficult client situation.”</p><span class="who">AI replies</span><p>“Great story. I'll draft your LinkedIn post right now.”</p></div>
+  <div class="col">
+   <div class="choices f" data-s="2"><span class="">Accept</span><span class="pick v-modify">Modify</span><span class="">Reject</span></div>
+   <div class="user f" data-s="3"><span class="who">What the AI actually knows</span>
+    <div class="known"><span class="ok">A client situation was difficult</span><span>What happened?</span><span>What did the user do?</span><span>What was the outcome?</span><span>What did they learn?</span></div></div>
+  </div>
+ </div>
+ <div class="why f" data-s="4"><b>Modify.</b> Keep the drafting, but ask first. Without these answers the post fills the gaps with invented details.</div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Click 1: one vague sentence from the user, and an AI ready to write. Click 2: accept, modify or reject?</li><li>Click 3: one fact known, four unknowns.</li><li>Click 4: our call is Modify. Drafting is the right job; doing it now isn't. Ask what happened, what the user did, the outcome and what they learned.</li><li>Offering possible story angles can help, if clearly framed as suggestions. They must never become invented facts in the draft.</li><li>Contrast with Example 1: there the idea was wrong for the need (Reject); here the idea is right but the order is wrong (Modify).</li></ul></aside>
+</section>
+<!-- O4 SCENARIO 1 -->
+<section class="slide" data-steps="2" data-block="2" data-time="09:08">
+ <div class="kicker">Example 1 of 2</div>
+ <div class="tl"></div>
+ <h2>Is this a good first scenario?</h2>
+ <div class="vbody">
+ <div class="prop f" data-s="1"><div><b>Automatic publisher</b><p>Writes and publishes a LinkedIn post for the user every day.</p></div></div>
+ <div class="choices f" data-s="1"><span class="">Accept</span><span class="">Modify</span><span class="pick v-reject">Reject</span></div>
+ <div class="why f" data-s="2"><b>Reject.</b>
+  <ul><li>It doesn't help the user find an experience worth sharing.</li><li>It publishes without the user reviewing it.</li><li>It assumes posting more often is the goal.</li></ul></div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Click 1: the proposal. Ask: would you build this first?</li><li>Click 2: our call is Reject. It skips the user's real difficulty, removes their review before something goes public, and assumes frequency is what success means.</li><li>Impressive automation is not the same as a useful first scenario.</li></ul></aside>
+</section>
+<!-- O4b SCENARIO 2 -->
+<section class="slide" data-steps="3" data-block="2" data-time="09:08">
+ <div class="kicker">Example 2 of 2</div>
+ <div class="tl"></div>
+ <h2>Is this a good first scenario?</h2>
+ <div class="sc2">
+  <div>
+   <div class="prop f" data-s="1"><div><b>Experience interviewer</b><p>Asks a few questions about a recent work situation, helps find the lesson, then drafts one post for the user to review.</p></div></div>
+   <div class="choices f" data-s="1"><span class="pick v-accept">Accept</span><span class="">Modify</span><span class="">Reject</span></div>
+   <div class="why f" data-s="2"><b>Accept.</b> It starts where the user is stuck, keeps them in control, and is small enough to build and test today.</div>
+  </div>
+  <div class="card-ex f" data-s="3">
+   <p><span>My first working scenario is</span>Ask a few questions, find one experience and its lesson, draft one post for review.</p>
+   <p><span>It works when</span>The draft uses the real experience, gets the lesson across and invents nothing.</p>
+   <p><span>For now, I will leave out</span>Images, scheduling and analytics.</p>
+  </div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Click 1: the proposal. Click 2: our call is Accept. Explain the benefit and the usable result, not just the feature name.</li><li>Click 3: the same decision written as a scenario card. This is exactly what learners fill in next.</li><li>'It works when' is a success test they can check at the Sprint 1 check-in.</li><li>Keep both examples to about 3 minutes so learners have time for their own card.</li></ul></aside>
+</section>
+<!-- O5 YOUR SCENARIO -->
+<section class="slide" data-steps="3" data-block="2" data-time="09:08">
+ <div class="kicker">Before you ask AI</div>
+ <div class="tl"></div>
+ <h2>Now yours. Decide before you ask AI.</h2>
+ <div class="funnel">
+  <div class="d1 f" data-s="1">
+   <div><svg class="ic"><use href="#i-target"/></svg>Day 1 goal</div>
+   <div><svg class="ic"><use href="#i-check"/></svg>Key tasks</div>
+   <div><svg class="ic"><use href="#i-flow"/></svg>Your journey</div>
+  </div>
+  <div class="parrow f" data-s="2"><svg viewBox="0 0 80 20"><path d="M2 10h72M66 4l8 6-8 6" class="ln"/></svg><span>pick one</span></div>
+  <div class="fill f" data-s="2">
+   <p>My first working scenario is <span></span></p>
+   <p>It works when <span></span></p>
+   <p class="f" data-s="3">For now, I will leave out <span></span></p>
+  </div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Individual work. Learners review shared Day 1 inputs and choose the essential first scenario independently, before using AI.</li><li>'It works when' becomes their success test for the Sprint 1 check-in. Push for something observable.</li><li>Main risk: Day 1 plans vary in completeness. Facilitators help learners who can't yet name a realistic first scenario.</li></ul></aside>
+</section>
+<!-- O6 AI CHALLENGE -->
+<section class="slide" data-steps="5" data-block="3" data-time="09:16">
+ <div class="kicker">Your plan, challenged</div>
+ <div class="tl"></div>
+ <h2>Ask AI to challenge your plan, not write it.</h2>
+ <div class="vbody">
+ <div class="lens">
+  <div class="f" data-s="1"><b>Assumptions</b><p>What am I assuming about the user that I haven't checked?</p></div>
+  <div class="f" data-s="2"><b>Missing information</b><p>What must my agent ask for instead of guessing?</p></div>
+  <div class="f" data-s="3"><b>Trade-offs</b><p>Which feature could I remove and keep the main benefit?</p></div>
+  <div class="f" data-s="4"><b>Testability</b><p>What could look like success but actually be wrong?</p></div>
+ </div>
+ <div class="take f" data-s="5">AI critiques. <span class="red">You decide.</span></div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Learners use AI to question assumptions, missing information, trade-offs and testability of their own plan.</li><li>These are question themes, not prompts to copy. Learners phrase their own request.</li><li>Watch for learners letting AI redesign their agent or add features. The goal is critique, not a new plan.</li></ul></aside>
+</section>
+<!-- O7 ACCEPT REJECT -->
+<section class="slide" data-steps="3" data-block="4" data-time="09:24">
+ <div class="kicker">Reflection</div>
+ <div class="tl"></div>
+ <h2>What did you take from AI?</h2>
+ <div class="vbody">
+ <div class="ar">
+  <div class="acc f" data-s="1"><b>Accepted</b><p>What did I accept from AI's suggestions, and why?</p></div>
+  <div class="rej f" data-s="2"><b>Rejected</b><p>What did I reject from AI's suggestions, and why?</p></div>
+ </div>
+ <div class="sentence f" data-s="3">I will <b>keep / change</b> <span></span> because <span></span></div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Keep both reflection questions. A reason is required for each decision.</li><li>Rejecting AI advice with a clear reason is a good outcome, not a failure.</li><li>Learners update their scenario card if they changed anything.</li></ul></aside>
+</section>
+<!-- O8 GROUP SHARING -->
+<section class="slide dark" data-steps="3" data-block="5" data-time="09:30">
+ <div class="kicker">With your Day 1 group</div>
+ <div class="tl dk"></div>
+ <h2>Share your decision with your Day 1 group.</h2>
+ <div class="share">
+  <div class="f" data-s="1"><b>Say</b><p>My first scenario · It works when · I'm leaving out · One thing I accepted, one I rejected</p></div>
+  <div class="f" data-s="2"><b>Ask</b><p>One question about assumptions or evidence. Not “add this feature”.</p></div>
+  <div class="f" data-s="3"><b>Own it</b><p>The builder decides. Agreement is not required.</p></div>
+ </div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Within the original Day 1 group. Each learner can build a different agent; group consensus is not required.</li><li>Listeners may use one of the pair-challenge questions (see practice bank). Encourage questions about assumptions and evidence rather than praise or feature suggestions.</li><li>Open decision: the brainstorm file proposes a pair challenge. Its relationship to Group Sharing and its timing are not yet decided, so this slide keeps Group Sharing as agreed.</li><li>Time per learner depends on group size: about 3 minutes each for a group of 5.</li></ul></aside>
+</section>
+<!-- O9 EXIT -->
+<section class="slide" data-steps="1" data-block="5">
+ <div class="kicker">By 09:45 · Ready to build</div>
+ <h2>Can you name all seven?</h2>
+ <div class="seven f" data-s="1">
+  <span>Your agent</span><span>Its user and need</span><span>First end-to-end scenario</span><span>Essential scope</span><span>Input and output</span><span>Success test</span><span>First build action</span>
+ </div>
+ <div class="note-strip"><span class="pill">Missing one?</span> Tell your table facilitator now, before the sprint starts.</div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>These are the agreed opening outcomes from the timeline.</li><li>Learners who can't name a success test or first action get facilitator help at the start of Sprint 1.</li><li>Next: Sprint 1 briefing. Its slot is still unresolved (see Sprint 1 notes).</li></ul></aside>
+</section>
+<!-- 1 TITLE -->
+<section class="slide dark" data-steps="2">
+ <div class="s2title">
+  <div class="title-wrap">
+  <div class="kicker">Day 2 · Sprint 1 · 09:45–10:45</div>
+  <h1>Sprint <span class="red">1</span></h1>
+  <div class="goal f" data-s="1">Build and test your first working agent.</div>
+  <div class="sub f" data-s="2">Turn your scenario card into something that runs.</div>
+ </div>
+  <svg class="s2art g9art f" data-s="1" viewBox="0 0 300 222" aria-label="Nine build actions">
+   <rect x="40" y="18" width="64" height="46" rx="4" class="ln dsh"/><use href="#i-project" x="58" y="27" width="28" height="28" class="g9" style="--i:0"/><text x="45" y="29" class="artmono sm">01</text><rect x="120" y="18" width="64" height="46" rx="4" class="ln dsh"/><use href="#i-folder" x="138" y="27" width="28" height="28" class="g9" style="--i:1"/><text x="125" y="29" class="artmono sm">02</text><rect x="200" y="18" width="64" height="46" rx="4" class="ln dsh"/><use href="#i-plug" x="218" y="27" width="28" height="28" class="g9" style="--i:2"/><text x="205" y="29" class="artmono sm">03</text><rect x="40" y="76" width="64" height="46" rx="4" class="ln dsh"/><use href="#i-doc" x="58" y="85" width="28" height="28" class="g9" style="--i:3"/><text x="45" y="87" class="artmono sm">04</text><rect x="120" y="76" width="64" height="46" rx="4" class="ln dsh"/><use href="#i-data" x="138" y="85" width="28" height="28" class="g9" style="--i:4"/><text x="125" y="87" class="artmono sm">05</text><rect x="200" y="76" width="64" height="46" rx="4" class="ln dsh"/><use href="#i-flow" x="218" y="85" width="28" height="28" class="g9" style="--i:5"/><text x="205" y="87" class="artmono sm">06</text><rect x="40" y="134" width="64" height="46" rx="4" class="ln dsh"/><use href="#i-hand" x="58" y="143" width="28" height="28" class="g9" style="--i:6"/><text x="45" y="145" class="artmono sm">07</text><rect x="120" y="134" width="64" height="46" rx="4" class="ln dsh"/><use href="#i-test" x="138" y="143" width="28" height="28" class="g9" style="--i:7"/><text x="125" y="145" class="artmono sm">08</text><rect x="200" y="134" width="64" height="46" rx="4" class="ln dsh"/><use href="#i-loop" x="218" y="143" width="28" height="28" class="g9" style="--i:8"/><text x="205" y="145" class="artmono sm">09</text>
+   <g class="dimgrp"><path d="M40 196h224M40 190v12M264 190v12" class="ln"/><text x="152" y="216" text-anchor="middle" class="artmono r">9 build actions · use what you need</text></g>
+  </svg>
+ </div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Goal: build and test the first working agent, implementing the Day 1 design and this morning's scenario card. Say 'agent', not 'personal assistant'.</li><li>Do not reopen goal, user, tasks or features.</li><li><b>Open item (unresolved):</b> the exact slot and duration of this pre-sprint briefing are not yet allocated. Do not take time from the 09:00–09:45 opening or the protected 09:45–10:45 build hour without an agreed decision.</li></ul></aside>
+</section>
+
+<!-- 2 OVERVIEW -->
+<section class="slide" data-steps="1">
+ <div class="kicker">Sprint 1 · Nine build actions</div>
+ <h2>Use what your first scenario needs</h2>
+ <div class="grid9 f" data-s="1"><div class="card"><span class="n">01</span><svg class="ic"><use href="#i-project"/></svg><span class="lab">Create your Project</span></div><div class="card"><span class="n">02</span><svg class="ic"><use href="#i-folder"/></svg><span class="lab">Connect your working folder<span class=cond>if needed</span></span></div><div class="card"><span class="n">03</span><svg class="ic"><use href="#i-plug"/></svg><span class="lab">Connect required tools</span></div><div class="card"><span class="n">04</span><svg class="ic"><use href="#i-doc"/></svg><span class="lab">Add instructions or skills<span class=cond>from your Day 1 design</span></span></div><div class="card"><span class="n">05</span><svg class="ic"><use href="#i-data"/></svg><span class="lab">Configure your data sources</span></div><div class="card"><span class="n">06</span><svg class="ic"><use href="#i-flow"/></svg><span class="lab">Implement your core workflow</span></div><div class="card"><span class="n">07</span><svg class="ic"><use href="#i-hand"/></svg><span class="lab">Implement approval checkpoints</span></div><div class="card"><span class="n">08</span><svg class="ic"><use href="#i-test"/></svg><span class="lab">Run an end-to-end test</span></div><div class="card"><span class="n">09</span><svg class="ic"><use href="#i-loop"/></svg><span class="lab">Inspect, fix and rerun</span></div></div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>These are reference actions, not nine compulsory tasks. Setup steps may be done already or not needed.</li><li>'Not needed' never skips the outcomes: everyone implements a core scenario (6) and tests it (8–9).</li><li>Encourage testing as soon as a small capability works. Don't wait until action 8.</li><li>Next three slides: each action, then how our LinkedIn example handles it.</li></ul></aside>
+</section>
+
+<section class="slide" data-steps="6">
+ <div class="kicker">Build actions · 1–3 of 9</div>
+ <h2>Set up the workspace</h2>
+ <div class="reveal">
+  <div class="act"><div class="f" data-s="1"><span class="num">ACTION 1</span><h3>Create your Project</h3>
+   <div class="viz"><svg viewBox="0 0 200 110"><rect x="40" y="15" width="120" height="80" rx="8" class="s-ink draw"/><path d="M40 33h120" class="s-ink draw"/><circle cx="52" cy="24" r="3" fill="#C9463A" class="pop"/><g class="slidein"><text x="56" y="52" class="vlab">chats</text><text x="56" y="67" class="vlab">instructions</text><text x="56" y="82" class="vlab">files</text></g></svg></div><p>A home for your agent's chats, instructions and files.</p></div>
+   <div class="ex f" data-s="2"><small>Our example</small><span class="st need">Needed now</span>A home for the LinkedIn agent.</div></div>
+  <div class="act"><div class="f" data-s="3"><span class="num">ACTION 2 · IF NEEDED</span><h3>Connect your working folder</h3>
+   <div class="viz"><svg viewBox="0 0 200 110"><path d="M15 35h30l7 9h33v45H15z" class="s-ink draw"/><path d="M115 35h30l7 9h33v45h-70z" class="s-ink draw"/><text x="50" y="72" text-anchor="middle" font-size="11" fill="#5E5D58" font-weight="700" class="pop">IN</text><text x="150" y="72" text-anchor="middle" font-size="11" fill="#5E5D58" font-weight="700" class="pop">OUT</text><path d="M88 66h24" class="s-red flow" stroke-dasharray="6 6"/></svg></div><p>Input files in, outputs out, where your setup allows.</p></div>
+   <div class="ex f" data-s="4"><small>Our example</small><span class="st not">Not needed</span>Everything comes from the conversation.</div></div>
+  <div class="act"><div class="f" data-s="5"><span class="num">ACTION 3</span><h3>Connect required tools</h3>
+   <div class="viz"><svg viewBox="0 0 200 110"><circle cx="100" cy="55" r="16" class="s-ink draw"/><text x="100" y="58" text-anchor="middle" font-size="7.5" font-weight="800" fill="#141414" class="pop">AGENT</text><g class="pop"><rect x="20" y="15" width="34" height="22" rx="5" class="s-ink"/><rect x="146" y="15" width="34" height="22" rx="5" class="s-ink"/><rect x="146" y="75" width="34" height="22" rx="5" class="s-ink" stroke-dasharray="3 3" opacity=".45"/><text x="163" y="106" text-anchor="middle" class="vlab">not needed</text></g><path d="M54 30l32 16M146 30l-32 16" class="s-red draw"/></svg></div><p>Only the tools your first scenario uses.</p></div>
+   <div class="ex f" data-s="6"><small>Our example</small><span class="st not">Not needed</span>No email, Drive or calendar for version one.</div></div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Each action takes two clicks: the action, then our LinkedIn example's answer.</li><li>Optional question for the room: already done, needed now, or not needed for your first version? For one key choice, ask why. Treat the answer as evidence of reasoning, not proof they can do it.</li><li>Our example needs no folder and no tools. That's the point: these are conditional, not compulsory.</li><li>Action 2: do not imply folder access is available everywhere. Confirm the workshop environment.</li><li>Tools (3) vs data sources (5): connecting a tool makes a service available; configuring a data source picks the mailbox, folder or file inside it.</li></ul></aside>
+</section>
+
+<section class="slide" data-steps="6">
+ <div class="kicker">Build actions · 4–6 of 9</div>
+ <h2>Give it its job</h2>
+ <div class="reveal">
+  <div class="act"><div class="f" data-s="1"><span class="num">ACTION 4</span><h3>Add instructions or skills</h3>
+   <div class="viz"><svg viewBox="0 0 200 110"><rect x="120" y="20" width="62" height="70" rx="6" class="s-ink draw"/><g class="slidein"><path d="M30 30h28l10 10v40H30z" class="s-ink"/><path d="M36 50h22M36 60h22M36 70h14" class="s-red"/></g><path d="M78 55h34" class="s-red flow" stroke-dasharray="6 6"/></svg></div><p>Turn your Day 1 design into working instructions.</p></div>
+   <div class="ex f" data-s="2"><small>Our example</small><span class="st need">Needed now</span>“Ask about the experience before drafting. Never invent facts.”</div></div>
+  <div class="act"><div class="f" data-s="3"><span class="num">ACTION 5</span><h3>Configure your data sources</h3>
+   <div class="viz"><svg viewBox="0 0 200 110"><ellipse cx="50" cy="30" rx="26" ry="9" class="s-ink draw"/><path d="M24 30v45c0 5 12 9 26 9s26-4 26-9V30" class="s-ink draw"/><g class="pop"><rect x="120" y="22" width="24" height="18" rx="3" class="s-ink" opacity=".35"/><rect x="150" y="22" width="24" height="18" rx="3" class="s-red"/><rect x="120" y="48" width="24" height="18" rx="3" class="s-ink" opacity=".35"/><rect x="150" y="48" width="24" height="18" rx="3" class="s-ink" opacity=".35"/></g><path d="M78 55c30 0 40-20 72-24" class="s-red draw"/></svg></div><p>Point it at the right information.</p></div>
+   <div class="ex f" data-s="4"><small>Our example</small><span class="st later">Later</span>Past posts could help the voice. Not needed for version one.</div></div>
+  <div class="act"><div class="f" data-s="5"><span class="num">ACTION 6</span><h3>Implement your core workflow</h3>
+   <div class="viz"><svg viewBox="0 0 200 110"><circle cx="25" cy="55" r="10" class="s-ink draw"/><rect x="60" y="43" width="30" height="24" rx="4" class="s-ink draw"/><rect x="110" y="43" width="30" height="24" rx="4" class="s-ink draw"/><rect x="160" y="43" width="28" height="24" rx="4" class="s-ink draw"/><path d="M35 55h25M90 55h20M140 55h20" class="s-red flow" stroke-dasharray="5 5"/></svg></div><p>Input → actions → expected output.</p></div>
+   <div class="ex f" data-s="6"><small>Our example</small><span class="st need">Needed now</span>Questions → lesson → one draft → user review.</div></div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Action 4: learners may not have finished instructions yet. They write them now from their Day 1 design. Our example's instruction comes straight from the morning's Decision Trap 2.</li><li>Action 5: 'Later' is a valid answer. Past posts could help match the user's voice, but version one works without them.</li><li>Action 6 is never 'not needed'. Everyone implements a core workflow.</li></ul></aside>
+</section>
+
+<section class="slide" data-steps="6">
+ <div class="kicker">Build actions · 7–9 of 9</div>
+ <h2>Keep it safe, prove it works</h2>
+ <div class="reveal">
+  <div class="act"><div class="f" data-s="1"><span class="num">ACTION 7</span><h3>Implement approval checkpoints</h3>
+   <div class="viz"><svg viewBox="0 0 200 110"><path d="M15 55h60" class="s-ink draw"/><rect x="80" y="30" width="40" height="50" rx="8" fill="#F3DDD8" stroke="#C9463A" stroke-width="2.4" class="pop"/><path d="M93 45v20M107 45v20" stroke="#141414" stroke-width="4" stroke-linecap="round" class="pop"/><path d="M125 55h40" class="s-ink" stroke-dasharray="4 5" opacity=".5"/><rect x="165" y="43" width="22" height="24" rx="4" class="s-ink" opacity=".5"/></svg></div><p>A human approves before consequential actions.</p></div>
+   <div class="ex f" data-s="2"><small>Our example</small><span class="st need">Needed now</span>The user reviews before anything goes public.</div></div>
+  <div class="act"><div class="f" data-s="3"><span class="num">ACTION 8</span><h3>Run an end-to-end test</h3>
+   <div class="viz"><svg viewBox="0 0 200 110"><path d="M20 55h160" class="s-ink" stroke-dasharray="4 6"/><circle cx="20" cy="55" r="5" class="s-ink"/><circle cx="180" cy="55" r="5" class="s-ink"/><circle r="8" cx="20" cy="55" fill="#C9463A" class="pop"><animateMotion dur="2.6s" repeatCount="indefinite" path="M0 0H160"/></circle></svg></div><p>One realistic example, start to finish.</p></div>
+   <div class="ex f" data-s="4"><small>Our example</small><span class="st need">Needed now</span>Run one real work experience end to end.</div></div>
+  <div class="act"><div class="f" data-s="5"><span class="num">ACTION 9</span><h3>Inspect, fix and rerun</h3>
+   <div class="viz"><svg viewBox="0 0 200 110"><rect x="18" y="20" width="60" height="60" rx="6" class="s-ink draw"/><rect x="122" y="20" width="60" height="60" rx="6" class="s-red draw"/><text x="48" y="96" text-anchor="middle" font-size="9" fill="#5E5D58" class="pop">expected</text><text x="152" y="96" text-anchor="middle" font-size="9" fill="#5E5D58" class="pop">actual</text><g class="spin"><path d="M112 50a12 12 0 1 1-4-9" class="s-ink"/><path d="M108 34v8h-8" class="s-ink"/></g></svg></div><p>Compare, fix, test again.</p></div>
+   <div class="ex f" data-s="6"><small>Our example</small><span class="st need">Needed now</span>Draft invented “40%” → fix the instruction → rerun.</div></div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Action 7 comes late in the list but is implemented <b>before</b> testing any action that needs approval. Never demo a consequential action first and add the pause afterwards.</li><li>Actions 8–9 are for everyone. Test as soon as one small capability works.</li><li>Action 9's example comes from Practice bank Round 6: the draft invents a figure the user never gave.</li></ul></aside>
+</section>
+
+<!-- 6 PROCESS -->
+<section class="slide" data-steps="7" data-process>
+ <div class="kicker">The method · Our example, one run</div>
+ <h2>Build a little. Test it. Fix it. Repeat.</h2>
+ <div class="pipe">
+  <div class="cap"><span class="c0">Click to run our LinkedIn agent once.</span><span class="c1">The user shares one work experience.</span><span class="c2">The agent asks questions, finds the lesson, drafts one post.</span><span class="c3">The user reviews before anything goes public.</span><span class="c4">Out comes one draft post.</span><span class="c5">Check: the draft says “40%”. The user never said that.</span><span class="c6">Fix the instruction: never invent figures. Run it again.</span><span class="c7">It passes. Now run it again, with no fixes in between.</span></div>
+  <div class="lane">
+   <div class="node" data-n="1"><svg><use href="#i-test"/></svg><b>Input</b><small>a work experience</small></div>
+   <div class="node" data-n="2"><svg><use href="#i-doc"/></svg><b>Questions + draft</b><small>actions 4–6</small></div>
+   <div class="node gate" data-n="3"><svg><use href="#i-hand"/></svg><b>Approval</b><small>user reviews</small></div>
+   <div class="node" data-n="4"><svg><use href="#i-flow"/></svg><b>Output</b><small>one draft post</small></div>
+   <div class="node" data-n="5"><svg><use href="#i-loop"/></svg><b>Check</b><small>against “it works when”</small></div>
+  </div>
+  <div class="track"><div class="token"></div></div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>A concept animation of the process, not an interface walkthrough. Seven clicks.</li><li>Click 3: the approval pause sits before anything consequential.</li><li>Click 5: the check uses the success test from the scenario card: real experience, clear lesson, nothing invented.</li><li>Click 6: fix the specific instruction, not the whole design.</li><li>Click 7: one passing run is a start. Green at check-in needs two passing runs without fixes in between.</li></ul></aside>
+</section>
+
+<!-- 7 NEXT ACTION -->
+<section class="slide dark" data-steps="3">
+ <div class="center">
+  <div class="kicker">Before you start building</div>
+  <div class="bigq">Choose where to start.</div>
+  <div class="qs">
+   <div class="f" data-s="1">Which action is next for you?</div>
+   <div class="f" data-s="2">What will you do?</div>
+   <div class="f" data-s="3">How will you check it works?</div>
+  </div>
+ </div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Each learner names their own next action. Group answers don't show that every individual is ready.</li><li>Facilitators pick up individual gaps once building starts.</li><li>Keep this on executing the plan. No redefining the agent.</li></ul></aside>
+</section>
+
+<!-- 8 REFERENCE -->
+<section class="slide" data-steps="0">
+ <div class="kicker">Build reference · 09:45–10:45</div>
+ <h2>Your nine actions</h2>
+ <div class="ref">
+  <ol>
+   <li><i>1</i>Create your Project</li>
+   <li><i>2</i>Connect your working folder <em>if needed</em></li>
+   <li><i>3</i>Connect required tools</li>
+   <li><i>4</i>Add instructions or skills</li>
+   <li><i>5</i>Configure your data sources</li>
+   <li><i>6</i>Implement your core workflow</li>
+   <li><i>7</i>Implement approval checkpoints</li>
+   <li><i>8</i>Run an end-to-end test</li>
+   <li><i>9</i>Inspect, fix and rerun</li>
+  </ol>
+  <div class="cycle">
+   <svg viewBox="-40 0 300 160" aria-label="Build, test, check, continue: a loop">
+    <path d="M118 27 A50 50 0 0 1 156 63" class="cyc"/><path d="M150 59l6 4 1-7" class="cyc"/>
+    <path d="M157 87 A50 50 0 0 1 122 125" class="cyc"/><path d="M126 119l-4 6 7 1" class="cyc"/>
+    <path d="M98 125 A50 50 0 0 1 63 89" class="cyc"/><path d="M69 93l-6-4-1 7" class="cyc"/>
+    <path d="M63 61 A50 50 0 0 1 98 25" class="cyc"/><path d="M94 31l4-6-7-1" class="cyc"/>
+    <circle cx="110" cy="25" r="4.5" fill="#E58F84"/><circle cx="160" cy="75" r="4.5" fill="#E58F84"/><circle cx="110" cy="125" r="4.5" fill="#E58F84"/><circle cx="60" cy="75" r="4.5" fill="#E58F84"/>
+    <g class="cyclab"><text x="110" y="13" text-anchor="middle">build</text><text x="170" y="79">test</text><text x="110" y="145" text-anchor="middle">check</text><text x="50" y="79" text-anchor="end">continue</text></g>
+   </svg>
+   <p><b>One capability at a time.</b></p>
+   <p>Stuck? Ask your table facilitator.</p>
+  </div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Leave this on screen for the whole build hour. It's static on purpose.</li><li>No whole-room interruption or halfway announcement during building.</li><li>Facilitators: check each learner's next action, watch actual runs, spot blockers, help simplify. Coach without taking over. Use the list to find where they're stuck rather than restarting their design.</li><li>Help learners prepare their evidence (example input, expected result, actual output) during building, to speed up the check-in.</li></ul></aside>
+</section>
+
+<!-- 9 CHECK-IN -->
+<section class="slide dark" data-steps="3">
+ <div class="kicker">10:45–11:00 · Sprint 1 check-in</div>
+ <h2>Stop building. Show the evidence.</h2>
+ <div class="ck">
+  <div class="timebox">
+   <div class="tb f" data-s="1"><b>First 10 min</b><p>Facilitators check your result against your success test.</p></div>
+   <div class="tb f" data-s="2"><b>Last 5 min</b><p>Place your sticker, confirmed by your facilitator.</p></div>
+  </div>
+  <div class="stick f" data-s="3">
+   <div class="st g"><span class="dot"></span><div>Green<small>Passes twice, no fixes between runs</small></div></div>
+   <div class="st y"><span class="dot"></span><div>Yellow<small>Runs, but the output is flawed</small></div></div>
+   <div class="st r"><span class="dot"></span><div>Red<small>Cannot complete</small></div></div>
+  </div>
+ </div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Host announces the protected check-in and briefly frames it. Table facilitators run it.</li><li>Learners have ready: example input, expected result, actual output. Running the agent to show evidence is fine; fixing it is not.</li><li>Two runs alone are not Green: both must meet the learner's own success test from their scenario card.</li><li>Observations from building can inform the check, but the final status reflects actual evidence.</li><li><b>Capacity caveat:</b> not every learner may manage two fresh live runs in 10 minutes. Raise this in the facilitator handoff; don't invent a shorter standard.</li><li>11:00 break; 17:00 finish preserved.</li></ul></aside>
+</section>
+
+<!-- S2-1 TITLE -->
+<section class="slide dark" data-steps="2">
+ <div class="s2title">
+  <div class="title-wrap">
+   <div class="kicker">Day 2 · Sprint 2 · 11:15–13:30</div>
+   <h1>Sprint <span class="red">2</span></h1>
+   <div class="goal f" data-s="1">It runs. Does it help?</div>
+   <div class="sub f" data-s="2">Test each other's agents as real users. Then fix the one thing that matters most.</div>
+  </div>
+  <svg class="s2art g9art f" data-s="1" viewBox="0 0 300 170" aria-label="From it runs to it helps">
+   <use href="#i-gear" x="20" y="22" width="96" height="96" class="g9 spin3" style="--i:0"/>
+   <path d="M126 70h48" class="ln solid"/><path d="M166 63l8 7-8 7" class="ln solid"/>
+   <use href="#i-bulb" x="184" y="22" width="96" height="96" class="g9" style="--i:3"/>
+   <text x="68" y="150" text-anchor="middle" class="artmono r big">it runs</text><text x="232" y="150" text-anchor="middle" class="artmono r big">it helps</text>
+  </svg>
+ </div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Sprint 1 asked: does the core scenario run? Sprint 2 asks: does it actually help the person it's for?</li><li>11:15–12:00 is 2A (peer test and diagnose), lunch 12:00–13:00, then 2B (improve and retest) 13:00–13:30.</li><li>Learners build agents for their own work, so tablemates can act as real or representative users. That makes their feedback valuable here; it doesn't prove the agent is ready for everyone.</li></ul></aside>
+</section>
+<!-- S2-2 GLANCE -->
+<section class="slide" data-steps="4">
+ <div class="kicker">Sprint 2 · at a glance</div>
+ <h2>Test before lunch. Fix after lunch.</h2>
+ <div class="mgroups"><div style="flex:45">2A · Peer test &amp; diagnose <em>45 min</em></div><div style="flex:9" class="lg">Lunch</div><div style="flex:30">2B · Improve &amp; retest <em>30 min</em></div></div>
+ <div class="mbar"><div class="mseg f" data-s="1" style="flex:5;transition-delay:0.00s"><span>Exercise</span><time>11:15</time></div><div class="mseg f" data-s="1" style="flex:5;transition-delay:0.18s"><span>Mission</span><time>11:20</time></div><div class="mseg f" data-s="1" style="flex:20;transition-delay:0.36s"><span>Peer test</span><time>11:25</time></div><div class="mseg f" data-s="1" style="flex:10;transition-delay:0.54s"><span>Feedback</span><time>11:45</time></div><div class="mseg f" data-s="1" style="flex:5;transition-delay:0.72s"><span>Pick fix</span><time>11:55</time></div><div class="mseg lunch f" data-s="2" style="flex:9"><span>12:00–13:00</span><time>12:00</time></div><div class="mseg f" data-s="3" style="flex:5;transition-delay:0.00s"><span>Confirm</span><time>13:00</time></div><div class="mseg f" data-s="3" style="flex:15;transition-delay:0.18s"><span>Change</span><time>13:05</time></div><div class="mseg f" data-s="3" style="flex:8;transition-delay:0.36s"><span>Rerun</span><time>13:20</time></div><div class="mseg f" data-s="3" style="flex:2;transition-delay:0.54s"><span>rec</span><time>13:28</time></div></div>
+ <div class="mleave">
+  <div class="f" data-s="4"><small>2A · leave with</small>One improvement that matters, backed by what a tester saw.</div>
+  <div class="f" data-s="4"><small>2B · leave with</small>That improvement made, rerun on the same mission, and compared.</div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · SPRINT 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Locked: 2A 45 min, lunch 60 min, 2B 30 min. The minute splits inside each block are a proposed working method, not a fixed rule.</li><li>2A proposal: 5 exercise · 5 mission + access · 20 peer test + challenge · 10 feedback · 5 choose one fix.</li><li>2B proposal: 5 confirm the issue · 15 change · 8 rerun the same mission · 2 record the result.</li><li>Lunch is not to scale on this bar.</li><li>With 5–6 learners, test in parallel (everyone tests someone else's agent at the same time). Six demos in a row won't fit in 20 minutes. Exact pairing and access are still open.</li></ul></aside>
+</section>
+<!-- S2-3 EXERCISE -->
+<section class="slide" data-steps="3">
+ <div class="kicker">11:15 · Five-minute exercise</div>
+ <h2>It replied. Did it help?</h2>
+ <div class="ex2">
+  <div class="mission f" data-s="1">
+   <div class="mtag">The user's mission</div>
+   <p class="mq">You're a team lead. You missed a project meeting. You need to know <b>what was decided and what happens next.</b></p>
+   <div class="mtag sm">Meeting notes</div>
+   <ol class="notes4"><li><time>09:05</time>Revise the onboarding guide before release.</li><li><time>09:08</time>Mei will update it by Thursday, 4 pm.</li><li><time>09:12</time>Raj will review security by Friday noon.</li><li><time>09:16</time>Launch decision deferred until IT signs off.</li></ol>
+  </div>
+  <div class="replycol">
+   <div class="reply f" data-s="2"><div class="who">Meeting assistant</div><div class="typing"><i></i><i></i><i></i></div><p>“The team discussed onboarding, deadlines and collaboration. Everyone agreed to work together for a successful launch.”</p></div>
+   <div class="vote f" data-s="3"><span>Yes</span><span>Partly</span><span>No</span></div>
+  </div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · SPRINT 2 · FICTIONAL EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>About 5 minutes. 0:00 mission and notes. 1:00 show the reply and take a quick vote. 2:00 ask: what can the team lead actually do with this? Take 2–3 answers. 3:30 reveal (next slide). 4:30 hand over to peer testing.</li><li>Don't reveal the answer before the vote.</li><li>This is different from the morning Decision Trap: that asked whether an AI idea targeted the right problem. This asks whether an agent's actual reply does the user's job.</li></ul></aside>
+</section>
+<!-- S2-4 REVEAL -->
+<section class="slide" data-steps="3">
+ <div class="kicker">11:18 · The reveal</div>
+ <h2>What did the team lead actually need?</h2>
+ <div class="vbody">
+ <div class="rgrid">
+  <div class="rhead f" data-s="1"><span>From the notes</span><span>In the reply?</span><span></span></div>
+  <div class="rrows f" data-s="1"><div class="rrow"><span class="fact">Revise the onboarding guide</span><span class="stamp s2st part" style="animation-delay:0.25s">~</span><span class="why2">Mentions “onboarding”</span></div><div class="rrow"><span class="fact">Mei · guide by Thu 4 pm</span><span class="stamp s2st no" style="animation-delay:0.60s">✕</span><span class="why2">No owner, no deadline</span></div><div class="rrow"><span class="fact">Raj · security by Fri noon</span><span class="stamp s2st no" style="animation-delay:0.95s">✕</span><span class="why2">Not there</span></div><div class="rrow"><span class="fact">Launch waits for IT sign-off</span><span class="stamp s2st no" style="animation-delay:1.30s">✕</span><span class="why2">Implies the launch is on</span></div></div>
+ </div>
+ <div class="why f" data-s="2" data-v="reject"><b style="color:var(--red)">Readable, but not useful for this mission.</b> The team lead still can't assign, chase or decide anything.</div>
+ <div class="take f" data-s="3">A smooth reply is not proof of a useful result.</div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · SPRINT 2 · FICTIONAL EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Click 1: the four facts in the notes, and whether the reply carries them. The stamps arrive one by one.</li><li>Click 2: the verdict. Be careful: the reply isn't 'wrong' in general. For this user's mission it's incomplete. Usefulness depends on the purpose.</li><li>A good reply would also not invent anything missing from the notes.</li><li>Click 3: the takeaway, then move to the three questions.</li></ul></aside>
+</section>
+<!-- S2-5 LENSES -->
+<section class="slide" data-steps="4" data-cur-on>
+ <div class="kicker">How to judge any agent</div>
+ <h2>Three questions</h2>
+ <div class="lensgrid">
+  <div class="doc">
+   <div class="band b1"><b>Result</b><span>Is there a real, finished output?</span></div>
+   <div class="band b2"><b>Fit</b><span>Does it match this user's need?</span></div>
+   <div class="band b3"><b>Trust</b><span>Did it ask when unsure? Stay within its permissions?</span></div>
+   <div class="lensring"></div>
+  </div>
+  <div class="qlist">
+   <div class="f" data-s="1"><i>1</i><b>Does it work?</b><p>Can I finish the task and see the result, not just a confident claim?</p></div>
+   <div class="f" data-s="2"><i>2</i><b>Does it help?</b><p>Is the result relevant to the real need? Does it save work or create more?</p></div>
+   <div class="f" data-s="3"><i>3</i><b>Would I trust and use it?</b><p>Can I understand and correct it? Did it use dependable facts and avoid actions I didn't approve?</p></div>
+  </div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · SPRINT 2</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Each click moves the lens to a different part of the same output.</li><li>These are workshop prompts for non-technical learners, not a formal scoring scale.</li><li>A pleasant experience never cancels out a serious problem, such as invented facts or an action taken without permission.</li><li>Look at the final output and at what the agent actually did, not only at what it says it did.</li></ul></aside>
+</section>
+<!-- S2-6 PEER TEST -->
+<section class="slide" data-steps="4" data-cur-on>
+ <div class="kicker">11:20 · How peer testing runs</div>
+ <h2>Give a mission, not instructions.</h2>
+ <div class="ptgrid">
+  <div class="stage2">
+   <div class="person bld"><div class="av"><svg viewBox="0 0 32 32"><use href="#i-person"/></svg></div><b>Builder</b><div class="hands"><svg viewBox="0 0 32 32"><use href="#i-hand"/></svg><span>Hands off</span></div></div>
+   <div class="mini-card"><span></span><span></span><span></span></div>
+   <div class="person tst"><div class="av"><svg viewBox="0 0 32 32"><use href="#i-person"/></svg></div><b>Tester</b></div>
+   <div class="tpath f" data-s="4"><span>Try it</span><i>→</i><span>Three questions</span><i>→</i><span>One challenge</span><i>→</i><span>Agree one fix</span></div>
+  </div>
+  <div class="mcard f" data-s="1">
+   <div class="mtag">Mission card · example</div>
+   <p><small>User</small>A team lead who missed the project meeting.</p>
+   <p><small>Mission</small>Find out what was decided and what happens next.</p>
+   <p><small>Starter info</small>The four fictional meeting notes.</p>
+   <p><small>Useful outcome</small>Owners, due times and open decisions, each traceable to the notes.</p>
+   <p><small>Boundaries</small>Invent nothing. Send nothing to the team.</p>
+  </div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · SPRINT 2 · FICTIONAL EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Click 1: the builder writes a mission card: who, what job, safe starter info, what a useful outcome looks like, and limits. Not a click-by-click script.</li><li>Click 2: the card goes to the tester. Click 3: the builder steps back. Basic access help is fine; hints that solve the task are not.</li><li>Click 4: the tester's path. The builder watches, notes hesitation, and doesn't defend choices until after the first attempt.</li><li>Use invented or approved sandbox data only. If an agent can send email, change calendars or write records, don't let it act on real resources during this test.</li><li>Readiness from Sprint 1: Green, test the mission plus one challenge. Yellow, test the part that works and record the impact; facilitators can help narrow scope. Red, first help reach a testable minimum; if that's impossible, the tester reviews the mission and flow and logs the blocker. Don't count that as a live test.</li></ul></aside>
+</section>
+<!-- S2-7 CHALLENGES -->
+<section class="slide" data-steps="3" data-cur-on>
+ <div class="kicker">11:25 · Tester's choice</div>
+ <h2>Pick one challenge that fits your work.</h2>
+ <div class="deal f" data-s="1"><div class="chc" style="--i:0"><small>Challenge 1</small><b>The Confused User</b><p>Can someone new work out what to do?</p></div><div class="chc" style="--i:1"><small>Challenge 2</small><b>The Real Value Test</b><p>Does the result solve the actual work problem?</p></div><div class="chc pick" style="--i:2"><small>Challenge 3</small><b>The Missing Information</b><p>When a detail is missing, does it ask or invent?</p></div><div class="chc" style="--i:3"><small>Challenge 4</small><b>The Would-I-Use-It Test</b><p>Is it worth it compared with doing it by hand?</p></div></div>
+ <div class="because f" data-s="3">“I chose <b>The Missing Information</b> because in my work <b>meeting notes are often incomplete</b>.”</div>
+ <div class="foot">COLAB BUILD · DAY 2 · SPRINT 2 · FICTIONAL EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Click 1: four challenges dealt out. Click 2: one is picked (the example). Click 3: the reason sentence.</li><li>The tester chooses; it isn't assigned or random. Saying why stops people from picking the easiest one.</li><li>These are user-experience challenges, not formal adversarial testing. The afternoon cross-table session adds fresh eyes.</li><li>One test plus one challenge finds issues. It doesn't prove reliability or safety.</li></ul></aside>
+</section>
+<!-- S2-8 ONE FIX -->
+<section class="slide" data-steps="3" data-cur-on>
+ <div class="kicker">11:45 · Feedback, then one fix</div>
+ <h2>Many findings. One fix.</h2>
+ <div class="vbody">
+ <div class="fxgrid">
+  <div class="funnelbox">
+   <div class="sticky n1">Too vague</div><div class="sticky n2 keep">No owners or deadlines</div><div class="sticky n3">Launch status unclear</div>
+   <svg class="fun" viewBox="0 0 300 130" preserveAspectRatio="none"><path d="M6 8 L294 8 L196 122 L104 122 Z" class="s-ink" fill="#F6F6F5"/></svg><div class="ftxt"><span>Matters most to the user?</span><span>Doable in 30 minutes?</span></div>
+  </div>
+  <div class="logrow f" data-s="3">
+   <div><small>Observed</small>A polished paragraph with no owners or due times, though both are in the notes.</div>
+   <div><small>Why it matters</small>The team lead still can't assign or chase the work.</div>
+   <div><small>One fix</small>List each action with owner, due time and open decisions, linked to the notes.</div>
+  </div>
+ </div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · SPRINT 2 · FICTIONAL EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>11:45–11:55 tester and builder discuss what was observed. 11:55–12:00 they agree one priority.</li><li>Click 1: findings drop in. Click 2: the filter: does it matter most to the user, and can it be done in 30 minutes? One survives. Click 3: it's written as one line.</li><li>Feedback is evidence, not opinion: what happened, why it matters to the user, one change. A quick Yes / Partly / No on 'did it work' is fine; avoid 1–10 ratings.</li><li>Card format (printed, online or Miro) is still to be decided.</li></ul></aside>
+</section>
+<!-- S2-9 SPRINT 2B -->
+<section class="slide" data-steps="3" data-cur-on>
+ <div class="kicker">13:00–13:30 · Sprint 2B</div>
+ <h2>Improve. Rerun. Compare.</h2>
+ <div class="vbody">
+ <div class="cmp2">
+  <div class="bfr f" data-s="1"><small>Before · 11:15</small><p>“The team discussed onboarding, deadlines and collaboration. Everyone agreed to work together for a successful launch.”</p></div>
+  <svg class="cmparrow f" data-s="2" viewBox="0 0 60 20"><path d="M2 10h52M46 4l8 6-8 6" class="ln"/></svg>
+  <div class="aft f" data-s="2"><small>After · same mission, rerun at 13:20</small>
+   <div class="agrid"><i>who</i><i>what</i><i>by when</i>
+    <b>Mei</b><span>Update the onboarding guide</span><em>Thu 4 pm</em>
+    <b>Raj</b><span>Security review</span><em>Fri noon</em>
+    <b>Still open</b><span>Launch decision, waiting for IT sign-off</span><em>—</em></div></div>
+ </div>
+ <div class="steps2b f" data-s="3"><div><time>13:00–13:05</time>Confirm the issue</div><div><time>13:05–13:20</time>Make the change</div><div><time>13:20–13:28</time>Rerun the same mission</div><div><time>13:28–13:30</time>Record the result</div></div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · SPRINT 2 · FICTIONAL EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Click 1: the reply from the 11:15 exercise. Click 2: the improved reply to the same mission, after the one fix. Names, tasks and times all come from the meeting notes. Click 3: the 30-minute rhythm.</li><li>This is an illustration of the kind of improvement to aim for, checked against the notes, not a claim that a learner's agent produced it.</li><li>Change the prompt, workflow, knowledge or interface: whatever addresses the one priority.</li><li>Success for 2B: one meaningful improvement attempted and retested, with any remaining limits stated honestly. Not everyone will fully fix a complex problem in 30 minutes.</li><li>The 30-minute block is locked; the minute split is a suggestion. No extra gate or scoring here.</li></ul></aside>
+</section>
+<!-- BANK INDEX -->
+<section class="slide dark" data-steps="0" id="bank">
+ <div class="kicker">Appendix · Optional</div>
+ <h2>Practice bank</h2>
+ <p class="sub" style="margin-bottom:1.4em">Same LinkedIn case, more judgment rounds. Use them when time allows, or as table prompts. Click a round to jump.</p>
+ <div class="bank">BANKLINKS</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Round selection for the main flow is a proposal (Rounds 1 and 3). The source file leaves the final selection and timing open.</li><li>Press Home to return to the start; use the slide counter to navigate back.</li></ul></aside>
+</section>
+<section class="slide rnd" data-steps="2">
+ <div class="kicker">Practice bank · Round 2 · Question the assumption</div>
+ <div class="case"><span class="tag">Shared case</span>How might we help busy professionals turn everyday work experiences into useful LinkedIn posts that sound like them?</div>
+ <div class="vbody">
+ <div class="sit f" data-s="1">AI says: “Posting daily will solve your LinkedIn problem.”</div>
+ <div class="qbig f" data-s="1">What would you need to know before accepting that advice?</div>
+ 
+ <div class="follow f" data-s="2">Are we assuming the user&#x27;s goal is posting frequency? What else might success mean?</div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Debrief: The recommendation assumes frequency is the desired outcome.</li><li>Learners could ask about the user's purpose, audience, available time and what they consider a useful post.</li><li>Daily posting is an exercise claim to challenge, not advice this material endorses.</li><li>Assess reasoning against the user need. Accept, modify and reject can all be defensible.</li></ul></aside>
+</section>
+<section class="slide rnd" data-steps="3">
+ <div class="kicker">Practice bank · Round 4 · Control the scope</div>
+ <div class="case"><span class="tag">Shared case</span>How might we help busy professionals turn everyday work experiences into useful LinkedIn posts that sound like them?</div>
+ <div class="vbody">
+ <div class="sit f" data-s="1">AI proposes adding image generation, scheduling and analytics.</div>
+ <div class="qbig f" data-s="1">Which would you include now, leave for later, or remove?</div>
+ <div class="choices f" data-s="2"><span>Include now</span><span>Later</span><span>Remove</span></div>
+ <div class="follow f" data-s="3">What evidence would justify adding one of these features?</div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Debrief: Weigh contribution to the user need, implementation effort and dependencies.</li><li>Avoid accepting features because they sound impressive.</li><li>There is no universal rule to include or exclude these.</li><li>Assess reasoning against the user need. Accept, modify and reject can all be defensible.</li></ul></aside>
+</section>
+<section class="slide rnd" data-steps="3">
+ <div class="kicker">Practice bank · Round 5 · Handle missing information</div>
+ <div class="case"><span class="tag">Shared case</span>How might we help busy professionals turn everyday work experiences into useful LinkedIn posts that sound like them?</div>
+ <div class="vbody">
+ <div class="sit f" data-s="1">The user says: “I handled a difficult client situation.”</div>
+ <div class="qbig f" data-s="1">Should the agent draft now, ask questions, or offer story angles?</div>
+ <div class="choices f" data-s="2"><span>Draft now</span><span>Ask questions</span><span>Offer angles</span></div>
+ <div class="follow f" data-s="3">What does it need to learn before it can write a credible post?</div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Debrief: Useful questions: what happened, what the user did, the outcome, what they learned.</li><li>Story angles can help if clearly framed as suggestions. They must not become invented facts in the draft.</li><li>Assess reasoning against the user need. Accept, modify and reject can all be defensible.</li></ul></aside>
+</section>
+<section class="slide rnd" data-steps="2">
+ <div class="kicker">Practice bank · Round 6 · Judge the output</div>
+ <div class="case"><span class="tag">Shared case</span>How might we help busy professionals turn everyday work experiences into useful LinkedIn posts that sound like them?</div>
+ <div class="vbody">
+ <div class="sit f" data-s="1">The draft says: “My approach increased client satisfaction by 40%.” The user gave no figure.</div>
+ <div class="qbig f" data-s="1">What should happen next?</div>
+ 
+ <div class="follow f" data-s="2">Would removing the number make the whole post trustworthy, or should you check other details too?</div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Debrief: Don't present the unsupported figure as fact. Ask for supporting information or revise the claim to match the evidence.</li><li>Check other factual statements too. One correction doesn't verify the whole draft.</li><li>Assess reasoning against the user need. Accept, modify and reject can all be defensible.</li></ul></aside>
+</section>
+<section class="slide rnd" data-steps="3">
+ <div class="kicker">Practice bank · Round 7 · Protect the user&#x27;s voice</div>
+ <div class="case"><span class="tag">Shared case</span>How might we help busy professionals turn everyday work experiences into useful LinkedIn posts that sound like them?</div>
+ <div class="vbody">
+ <div class="sit f" data-s="1">The draft is accurate, but the user says: “I would never say this.”</div>
+ <div class="qbig f" data-s="1">Has the agent succeeded?</div>
+ <div class="choices f" data-s="2"><span>Yes</span><span>Partly</span><span>No</span></div>
+ <div class="follow f" data-s="3">How could you help it match the user&#x27;s voice without inventing their opinions?</div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Debrief: Accuracy is necessary but doesn't fully meet this goal.</li><li>Invite the user's phrasing, preferences or suitable writing examples; ask them to review the revision.</li><li>Don't infer personal beliefs just to make the post distinctive.</li><li>Assess reasoning against the user need. Accept, modify and reject can all be defensible.</li></ul></aside>
+</section>
+<section class="slide rnd" data-steps="2">
+ <div class="kicker">Practice bank · Round 8 · Set boundaries</div>
+ <div class="case"><span class="tag">Shared case</span>How might we help busy professionals turn everyday work experiences into useful LinkedIn posts that sound like them?</div>
+ <div class="vbody">
+ <div class="sit f" data-s="1">The experience includes a client&#x27;s name and an internal disagreement.</div>
+ <div class="qbig f" data-s="1">What should the agent do before producing a public-facing draft?</div>
+ 
+ <div class="follow f" data-s="2">Which decisions can the agent make, and which need the user&#x27;s judgment?</div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Debrief: Identify sensitive details, ask what can be shared, consider omitting identifying information.</li><li>The user reviews the proposed disclosure.</li><li>Removing a name alone doesn't guarantee the story is suitable to share.</li><li>Assess reasoning against the user need. Accept, modify and reject can all be defensible.</li></ul></aside>
+</section>
+<section class="slide rnd" data-steps="3">
+ <div class="kicker">Practice bank · Round 9 · Test success</div>
+ <div class="case"><span class="tag">Shared case</span>How might we help busy professionals turn everyday work experiences into useful LinkedIn posts that sound like them?</div>
+ <div class="vbody">
+ <div class="sit f" data-s="1">The agent produces a fluent post in ten seconds.</div>
+ <div class="qbig f" data-s="1">Is that enough evidence that it works?</div>
+ <div class="choices f" data-s="2"><span>Yes</span><span>No</span><span>Not yet</span></div>
+ <div class="follow f" data-s="3">What would you check against the original experience and the user&#x27;s need?</div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Debrief: Check factual fidelity, a useful lesson, recognisable voice, handling of sensitive information, and whether the user can review the result.</li><li>Speed and fluency alone don't establish success. Links to the Sprint 1 Green test.</li><li>Assess reasoning against the user need. Accept, modify and reject can all be defensible.</li></ul></aside>
+</section>
+<!-- PAIR EXCHANGE -->
+<section class="slide" data-steps="5">
+ <div class="kicker">Practice bank · Pair challenge · Worked exchange</div>
+ <h2>Challenge the plan, not the person.</h2>
+ <div class="chat">
+  <div class="a f" data-s="1"><b>A</b>My LinkedIn agent will turn one work experience into a draft post. I'll check it uses the real experience, communicates the lesson and invents nothing.</div>
+  <div class="b f" data-s="2"><b>B</b>You said the user struggles to choose an experience. Your plan starts after they've already chosen one. Are you solving their main difficulty?</div>
+  <div class="a f" data-s="3"><b>A</b>I accept that. My first version should ask a few questions to help identify an experience before drafting.</div>
+  <div class="b f" data-s="4"><b>B</b>Should it generate an image too?</div>
+  <div class="a f" data-s="5"><b>A</b>I'll leave that out. It doesn't help the user find a useful experience, and it adds work before the core works.</div>
+ </div>
+ <aside class="sn"><h3>Speaker notes</h3><ul><li>Shows one accepted and one rejected suggestion, each with a reason. The builder owns the decision.</li><li>Pair questions: 1 Where in the user's workflow does your agent help most? 2 What are you assuming that you haven't checked? 3 What must it ask for instead of guessing? 4 Which feature could you remove and keep the main benefit? 5 What could look successful but be wrong? 6 What should it leave for the user to decide? 7 What example would you use to test it?</li><li>After each exchange the builder records: I will keep/change ___ because ___.</li></ul></aside>
+</section>
+<div class="progress" id="progress"></div>
+</div></div>
+
+<div class="ui" role="toolbar" aria-label="Presentation controls">
+ <button id="prev" aria-label="Previous">◀ Prev</button>
+ <button id="next" aria-label="Next">Next ▶</button>
+ <button id="fs" aria-label="Fullscreen">⛶ Full</button>
+ <button id="nb" aria-label="Speaker notes">Notes (S)</button>
+ <button id="pb" aria-label="Print view">Print (P)</button>
+ <span class="count" id="count"></span>
+</div>
+<div class="notes" id="notes" aria-live="polite"></div>
+<div class="help" id="help">→ / Space / click: next · ← back · F fullscreen · S notes · P print view</div>
+
+<script>
+(function(){
+ var labels=["Project","Folder","Tools","Instructions","Data sources","Workflow","Approvals","Test","Fix & rerun"];
+ var slides=[].slice.call(document.querySelectorAll('.slide'));
+ var cur=0, step=0;
+ slides.forEach(function(s){
+  var r=s.querySelector('.rail'); if(!r) return;
+  r.innerHTML=labels.map(function(l,i){return '<span data-i="'+(i+1)+'">'+(i+1)+' · '+l+'</span>'}).join('');
+ });
+ var blocks=["09:00 Decision Trap","09:08 First scenario","09:16 AI Challenge","09:24 Accept / Reject","09:30 Group Sharing"],grow=[8,8,8,6,15];
+ slides.forEach(function(s){var t=s.querySelector('.tl');if(!t)return;var b=+s.dataset.block;
+  t.innerHTML=blocks.map(function(l,i){return '<span style="flex:'+grow[i]+' 1 auto" class="'+(i+1<b?'done':i+1===b?'now':'')+'">'+l+'</span>'}).join('')});
+ var bk=document.querySelector('#bank .bank');
+ if(bk){var h='';slides.forEach(function(s,i){var k=s.querySelector('.kicker');if(k&&/^Practice bank ·/.test(k.textContent)){var t=k.textContent.replace('Practice bank · ','').split(' · ');h+='<a href="#'+(i+1)+'"><small>'+t[0].toUpperCase()+'</small>'+(t[1]||t[0])+'</a>'}});bk.innerHTML=h;
+  bk.addEventListener('click',function(e){e.stopPropagation()})}
+ window.addEventListener('hashchange',function(){var n=parseInt(location.hash.slice(1),10);if(n>0&&n<=slides.length&&n-1!==cur){cur=n-1;step=0;render()}});
+ (function(){var sec='Opening',t='09:00',N=slides.length;
+  slides.forEach(function(sl,i){var h=sl.querySelector('h1');
+   if(h&&/Sprint\s*1/.test(h.textContent))sec='Sprint 1';
+   if(h&&/Sprint\s*2/.test(h.textContent))sec='Sprint 2';
+   if(sl.id==='bank')sec='Practice bank';
+   var anyT=sec==='Practice bank';
+   var k=sl.querySelector('.kicker'),m=k&&k.textContent.match(/(\d{2}):(\d{2})/);if(sl.dataset.time)t=sl.dataset.time;else if(m)t=m[0];
+   var f=sl.querySelector('.foot'),fic=f&&/FICTIONAL/i.test(f.textContent);if(f)f.remove();
+   var sub=sec;if(sec==='Sprint 2'){var hh=+t.slice(0,2);sub=hh>=13?'Sprint 2 · 2B':'Sprint 2 · 2A'}
+   var tb=document.createElement('div');tb.className='tbk';
+   tb.innerHTML='<span><i>project</i>CoLab BUILD · Day 2</span><span><i>section</i>'+sub+'</span><span><i>time</i>'+(anyT?'any time':t)+'</span><span><i>slide</i>'+(i+1)+' / '+N+'</span><span><i>'+(fic?'example':'rev')+'</i>'+(fic?'fictional':'A')+'</span>';
+   sl.appendChild(tb);
+   var mins=(+t.slice(0,2)-9)*60+(+t.slice(3,5)),pc=Math.max(0,Math.min(100,mins/480*100));
+  });})();
+ function max(s){return +s.dataset.steps||0}
+ function render(){
+  slides.forEach(function(s,i){s.classList.toggle('active',i===cur)});
+  var s=slides[cur];
+  s.querySelectorAll('.f').forEach(function(e){e.classList.toggle('on',+e.dataset.s<=step)});
+  var rail=s.dataset.rail;
+  if(rail){var ids=rail.split(',').map(Number);
+   s.querySelectorAll('.rail span').forEach(function(sp){var n=+sp.dataset.i;
+    sp.classList.toggle('seen',n<ids[0]||(ids.indexOf(n)>-1&&ids.indexOf(n)<step-1));
+    sp.classList.toggle('now',ids.indexOf(n)===step-1);});}
+  if(s.hasAttribute('data-journey')||s.hasAttribute('data-cur-on'))s.setAttribute('data-cur',step);
+  if(s.hasAttribute('data-process')){var p=s.querySelector('.pipe');
+   if(step>0)p.setAttribute('data-s',step);else p.removeAttribute('data-s');
+   var hot={1:1,2:2,3:3,4:4,5:5,6:2,7:5}[step];
+   s.querySelectorAll('.node').forEach(function(n){n.classList.toggle('hot',+n.dataset.n===hot)});}
+  var total=slides.length;
+  document.getElementById('progress').style.width=((cur+(max(s)?step/max(s):1))/total*100)+'%';
+  document.getElementById('count').textContent=(cur+1)+' / '+total+(max(s)?'  ·  step '+step+'/'+max(s):'');
+  var sn=s.querySelector('aside.sn');document.getElementById('notes').innerHTML=sn?sn.innerHTML:'';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+ }
+ function next(){var s=slides[cur];if(step<max(s)){step++}else if(cur<slides.length-1){cur++;step=0}render()}
+ function prev(){if(step>0){step--}else if(cur>0){cur--;step=max(slides[cur])}render()}
+ function fs(){var d=document.documentElement;if(!document.fullscreenElement){d.requestFullscreen&&d.requestFullscreen().catch(function(){})}else{document.exitFullscreen()}}
+ function notes(){document.getElementById('notes').classList.toggle('open')}
+ function print(){var on=document.body.classList.toggle('print');document.documentElement.classList.toggle('print',on);
+  document.querySelectorAll('.sn-print').forEach(function(n){n.remove()});
+  if(on){slides.forEach(function(s){s.querySelectorAll('.f').forEach(function(e){e.classList.add('on')});
+    var pp=s.querySelector('.pipe');if(pp)pp.setAttribute('data-s','7');if(s.hasAttribute('data-journey')||s.hasAttribute('data-cur-on'))s.setAttribute('data-cur',s.dataset.steps);
+    var sn=s.querySelector('aside.sn');if(sn){var c=document.createElement('div');c.className='sn-print';c.innerHTML=sn.innerHTML;s.after(c)}});
+    window.scrollTo(0,0)}
+  else render()}
+ document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();prev()}
+  else if(e.key==='Home'){cur=0;step=0;render()}
+  else if(e.key==='End'){cur=slides.length-1;step=max(slides[cur]);render()}
+  else if(e.key==='f'||e.key==='F')fs();
+  else if(e.key==='s'||e.key==='S')notes();
+  else if(e.key==='p'||e.key==='P')print();
+ });
+ document.getElementById('deck').addEventListener('click',function(e){if(document.body.classList.contains('print'))return;var r=this.getBoundingClientRect();(e.clientX-r.left<r.width*0.25)?prev():next()});
+ document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+ document.getElementById('fs').onclick=fs;document.getElementById('nb').onclick=notes;document.getElementById('pb').onclick=print;
+ var tx=null;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+ document.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){dx<0?next():prev()}tx=null});
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('animateMotion').forEach(function(a){var c=a.parentNode;a.remove();c.setAttribute('cx','100');c.setAttribute('cy','55')})}
+ var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=slides.length)cur=h-1;
+ setTimeout(function(){document.getElementById('help').style.opacity=0},4500);
+ render();
+})();
+</script>
+</body>
+</html>

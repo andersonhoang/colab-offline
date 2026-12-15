@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoLab Day 2 · Opening (review draft)</title>
+<style>
+:root{
+  --paper:#F4F3EE; --panel:#E8E9E1; --white:#FBFBF8; --ink:#141414; --navy:#161616;
+  --mute:#5E5D58; --faint:#9A9992; --line:#D6D5CD;
+  --red:#C9463A; --redlite:#E58F84; --green:#3E8F68; --amber:#D9A43A;
+  --sans:"Inter","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d0d0d;font-family:var(--sans);color:var(--ink);overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#bar{height:.25rem;background:#2a2a28;flex:none}#prog{display:block;height:100%;width:0;background:var(--red);transition:width .4s var(--ease)}
+#wrap{flex:1;min-height:0;display:grid;place-items:center}
+#deck{position:relative;width:min(100vw,calc((100vh - 3.4rem)*16/9));aspect-ratio:16/9;background:var(--paper);overflow:hidden;container-type:inline-size}
+#in{position:absolute;inset:0;font-size:calc(100cqw/64);--pl:4em}
+.slide{position:absolute;inset:0;background:var(--paper);padding:2.6em 4em 2.4em var(--pl);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility 0s .5s,padding-left .9s var(--ease)}
+.slide.active{opacity:1;visibility:visible;transition:opacity .5s var(--ease),padding-left .9s var(--ease)}
+.slide.dark{background:var(--navy);color:#fff;padding-left:4em}
+.k{font-size:.85em;letter-spacing:.22em;font-weight:700;color:var(--red);text-transform:uppercase}
+.dark .k{color:var(--redlite)}
+h1{font-size:5em;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+h1 span{color:var(--red)}
+h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
+.f{opacity:0;transform:translateY(.8em);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.f.on{opacity:1;transform:none}
+.foot{position:absolute;left:var(--pl);bottom:1.1em;font-size:.65em;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;transition:left .9s var(--ease)}
+.dark .foot{left:4em}
+/* title */
+.tw{margin:auto 0;display:grid;gap:1.1em}
+.goal{font-size:1.6em;font-weight:600;max-width:30em}
+.sub{font-size:1.1em;color:#CFCFCF;max-width:36em;line-height:1.5}
+/* case + boxes */
+.case{margin-top:.5em;font-size:.95em;background:var(--white);border:1px solid var(--line);padding:.55em .9em;border-radius:.3em;color:var(--mute)}
+.case b{color:var(--ink)}
+.row{display:grid;gap:.8em;margin-top:.9em}.row.two{grid-template-columns:1fr 1fr}
+.bx{background:var(--white);border:1px solid var(--line);border-radius:.5em;padding:.8em 1em;font-size:1.15em;line-height:1.4}
+.bx small{display:block;font-size:.58em;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:.3em}
+.opts{display:flex;gap:.8em;margin-top:1em}
+.o{flex:1;text-align:center;font-weight:800;font-size:1.35em;padding:.5em;border:2px solid var(--line);border-radius:.5em;background:var(--white);color:var(--mute);transition:all .5s var(--ease)}
+.qs:not([data-stp="0"]) .o{opacity:.3}
+.qs:not([data-stp="0"]) .o.win{opacity:1}
+.qs:not([data-stp="0"]) .o.Accept.win{background:var(--green);border-color:var(--green);color:#fff}
+.qs:not([data-stp="0"]) .o.Modify.win{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.qs:not([data-stp="0"]) .o.Reject.win{background:var(--red);border-color:var(--red);color:#fff}
+.qs .case{font-size:1.5em;line-height:1.4;padding:.55em 1em;margin-top:.4em}
+.qs .row{margin-top:1.1em}.qs .bx{font-size:1.5em}.qs .opts{margin-top:1em}.qs .o{font-size:1.6em;padding:.5em}.qs .why{font-size:1.2em;margin-top:.9em}
+.why{margin-top:.9em;font-size:1.05em;border-top:2px solid var(--ink);padding-top:.6em}
+.why p{margin:.2em 0}.why .ev{color:var(--mute);font-style:italic}
+/* lead-in */
+.lead{font-size:3em;font-weight:900;line-height:1.05;margin:.5em 0 .2em}
+.d{font-size:1.25em;color:var(--mute)}
+.flow{display:grid;grid-template-columns:1fr 2.4em 1fr 2.4em 1fr;gap:.4em;margin-top:1.2em}
+.flow .a{display:grid;place-items:center;color:var(--mute);font-size:1.6em}
+.later{margin-top:1.1em;display:flex;gap:.7em;align-items:center;flex-wrap:wrap;border:2px dashed var(--line);border-radius:.5em;padding:.7em 1em;color:var(--mute)}
+.later span{font-size:.7em;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--red);margin-right:.4em}
+.later i{font-style:normal;font-size:1.15em;background:var(--panel);border-radius:2em;padding:.25em .9em}
+/* workbook */
+.wb{display:grid;grid-template-columns:1fr 1fr;gap:1.2em;flex:1;min-height:0;margin-top:.2em}
+.col{display:flex;flex-direction:column;gap:.8em;min-height:0}
+.pn{background:var(--white);border:1px solid var(--line);border-radius:.5em;padding:.7em .9em}
+.pn h3{font-size:.95em;font-weight:800;margin-bottom:.2em}
+.pn label{display:block;font-size:.6em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700;margin:.6em 0 .15em}
+.pn textarea{width:100%;font:inherit;font-size:.82em;border:1.5px solid var(--line);border-radius:.35em;padding:.35em .5em;resize:none;height:3.1em;background:#fff;color:var(--ink)}
+.pn textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
+.lens{display:grid;gap:.25em;margin:.3em 0 .5em}
+.lens div{padding:.05em 0;font-size:.78em;line-height:1.3}
+.lens b{display:block;font-size:.72em;letter-spacing:.14em;text-transform:uppercase}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6em}
+.three textarea{height:4.4em}.three .q{font-size:.62em;color:var(--mute);line-height:1.25;min-height:2.5em}
+.btn{font:inherit;font-weight:700;font-size:.8em;border:1.5px solid var(--ink);background:var(--ink);color:#fff;padding:.35em .9em;border-radius:.4em;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.sv{font-size:.65em;color:var(--mute);display:flex;gap:.7em;align-items:center;margin-top:.5em;flex-wrap:wrap}
+.sv .ok{color:var(--green);font-weight:700}.sv .bad{color:var(--red);font-weight:700}
+.lnk{background:none;border:0;text-decoration:underline;color:var(--mute);font:inherit;cursor:pointer}
+.nm{display:flex;gap:.5em;align-items:center;font-size:.62em;color:var(--mute);margin-top:.1em}
+.nm input{font:inherit;border:1.5px solid var(--line);border-radius:.35em;padding:.15em .45em;width:11em;background:#fff}
+.path{font-size:.7em;color:var(--mute)}.path b{color:var(--ink)}
+.hint{font-size:.7em;color:var(--mute);background:var(--panel);padding:.45em .7em;border-radius:.35em}
+/* timeline layer */
+.tl{position:absolute;inset:0;pointer-events:none;transition:opacity .5s var(--ease)}
+.tl.hid{opacity:0}
+.tl .ln,.tl .fl{position:absolute;background:#D6D5CD;border-radius:.2em;transition:left .9s var(--ease),top .9s var(--ease),width .9s var(--ease),height .9s var(--ease),margin .9s var(--ease)}
+.tl .fl{background:var(--ink)}
+.tl.dots .fl,.tl.rail .fl{background:var(--green)}
+.stn{position:absolute;width:0;height:0;transition:left .9s var(--ease),top .9s var(--ease),opacity .5s}
+.dot{position:absolute;border-radius:50%;background:var(--white);border:.2em solid #B9B8B0;transition:all .9s var(--ease),background .4s,border-color .4s}
+.tl.full .dot{--r:.85em}.tl.rail .dot{--r:.6em}.tl.dots .dot{--r:.42em}
+.dot{width:calc(var(--r)*2);height:calc(var(--r)*2);left:calc(var(--r)*-1);top:calc(var(--r)*-1)}
+.stn.rev .dot{background:var(--ink);border-color:var(--ink)}
+.stn.done .dot{background:var(--green);border-color:var(--green)}
+.stn.cur .dot{background:var(--red);border-color:var(--red)}
+.stn.cur .dot::after{content:"";position:absolute;inset:-.2em;border-radius:50%;border:.15em solid var(--red);animation:pl 1.8s ease-out infinite}
+@keyframes pl{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
+.stn.off{opacity:0}
+.labF,.labR{position:absolute;opacity:0;transition:opacity .5s var(--ease)}
+.labF{left:0;top:1.7em;transform:translateX(-50%);width:11.5em;text-align:center}
+.labR{left:1.3em;top:-.75em;width:8em;white-space:nowrap}
+.tl.full .labF{opacity:1}.tl.rail .labR{opacity:1}
+.labF b{display:block;font-size:1.05em}.labF i{display:block;font-style:normal;font-size:.78em;color:var(--red);font-weight:700;margin:.1em 0}.labF span{display:block;font-size:.78em;color:var(--mute);line-height:1.3}
+.labR b{font-size:.78em}.labR i{font-style:normal;font-size:.62em;color:var(--mute);margin-left:.4em}
+.stn.cur .labR b{color:var(--ink)}.stn.done .labR b{color:var(--green)}.stn.up .labR b,.stn.rev .labR b{color:var(--mute)}
+.rs{position:absolute;width:.8em;height:.8em;margin:-.4em 0 0 -.4em;background:var(--white);border:.15em solid #B9B8B0;border-radius:.15em;transition:left .9s var(--ease),top .9s var(--ease),background .4s,border-color .4s,opacity .5s}
+.tl.dots .rs{width:.55em;height:.55em;margin:-.275em 0 0 -.275em}
+.rs.pass{background:var(--green);border-color:var(--green)}
+.rsl{position:absolute;font-size:.7em;color:var(--mute);transform:translateX(-50%);opacity:0;transition:opacity .5s,left .9s var(--ease),top .9s var(--ease);white-space:nowrap}
+.tl.full .rsl{opacity:1}
+.mk{position:absolute;width:1.1em;height:1.1em;margin:-.55em 0 0 -.55em;border-radius:50%;background:var(--red);box-shadow:0 0 0 .3em rgba(201,70,58,.25);opacity:0;transition:left 1s var(--ease),top 1s var(--ease),opacity .4s}
+.tl.full .mk.on{opacity:1}
+/* controls */
+#ctl{flex:none;height:2.6rem;display:flex;gap:.5rem;align-items:center;justify-content:center;background:#0d0d0d;color:#aaa;font-size:.8rem}
+#ctl button{font:inherit;font-weight:700;font-size:.8rem;background:#2a2a28;color:#fff;border:0;border-radius:.35rem;padding:.35rem .8rem;cursor:pointer}
+#ctl button:hover{background:#3a3a37}
+#cnt{min-width:11rem;text-align:center}
+#notes{display:none;flex:none;background:#1b1b1a;color:#ddd;font-size:.85rem;padding:.6rem 1rem;max-height:6rem;overflow:auto;line-height:1.4}
+#notes.on{display:block}
+/* print */
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}
+  #app{position:static;display:block}#bar,#ctl,#notes,.tl{display:none!important}
+  #wrap{display:block}#deck{width:100%;aspect-ratio:auto;height:auto;overflow:visible;container-type:normal}
+  #in{position:static;font-size:2.1vw}
+  .slide{position:relative;inset:auto;opacity:1!important;visibility:visible!important;height:56.25vw;page-break-after:always;break-after:page}
+  .f{opacity:1!important;transform:none!important}
+  .qs .o{opacity:1!important}.qs .o.win{outline:3px solid #141414}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+<style>
+/* formview: long text is easy to see. Boxes scroll, can be dragged taller, and open large with the expand button. */
+.fvw{position:relative}
+.fvw>textarea,.fvw>input{padding-right:2.4em!important;box-sizing:border-box}
+.fvw>textarea{resize:vertical!important;max-height:9em;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#9a9890 transparent}
+.fvx{position:absolute;top:.3em;right:.3em;width:1.9em;height:1.9em;padding:0;display:grid;place-items:center;border:0;border-radius:.4em;background:rgba(236,233,225,.92);color:#5e5d58;cursor:pointer;opacity:.75;font-size:inherit}
+.fvx:hover,.fvx:focus-visible{opacity:1;color:#C9463A}
+.fvx svg{width:1.05em;height:1.05em;display:block}
+#fv-dlg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#fv-dlg.on{display:flex}
+#fv-dlg .c{background:#fff;color:#1d1d1b;border-radius:.8em;padding:20px 22px;width:min(94vw,860px);max-height:92vh;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+#fv-dlg h3{margin:0;font-size:20px}
+#fv-dlg p{margin:0;color:#5e5d58;font-size:15px}
+#fv-dlg textarea{width:100%;box-sizing:border-box;height:56vh;min-height:200px;font-family:inherit;font-size:22px;line-height:1.4;padding:12px 14px;border:2px solid #cfcdc6;border-radius:.6em;resize:none;margin-top:6px}
+#fv-dlg textarea:focus{outline:0;border-color:#C9463A}
+#fv-dlg .b{display:flex;justify-content:flex-end;margin-top:8px}
+#fv-dlg button{font-family:inherit;font-size:16px;font-weight:600;border:0;border-radius:.6em;padding:10px 22px;cursor:pointer;background:#C9463A;color:#fff}
+@media print{.fvx,#fv-dlg{display:none!important}}
+</style>
+<style>
+/* labels: one place and one size for the small top-left label; the rail names its stations */
+.slide[data-role="choose"] .k,.slide[data-role="pair"] .k,.slide[data-role="build"] .k,.slide[data-role="vote"] .k,.slide[data-role="lunch"] .k{position:absolute;top:calc(2.6em / .85);left:calc(var(--pl) / .85)}
+.tl.dots .labR{opacity:1;left:.85em;top:auto;bottom:.95em;width:auto;writing-mode:vertical-rl;transform:rotate(180deg)}
+.tl.dots .labR b{font-size:.62em;letter-spacing:.14em;text-transform:uppercase}
+.tl.dots .labR i{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="bar"><i id="prog"></i></div>
+ <div id="wrap"><div id="deck"><div id="in">
+  <div id="slides">
+
+<!-- 1 TITLE -->
+<section class="slide dark" data-role="title" data-steps="2" data-notes="Before this slide: your spoken story (about 2 minutes, no news). Then click: the goal, then the Day 1 link. You decide, AI challenges. Do not name the exercise that follows.">
+ <div class="tw">
+  <div class="k">Day 2 · Opening</div>
+  <h1>Decide<br><span>before</span> you build.</h1>
+  <div class="goal f" data-s="1">Leave with a first scenario you can build, and a way to check it works.</div>
+  <div class="sub f" data-s="2">You already have your Day 1 goal, key tasks and journey. This morning you turn them into one first scenario. You make the decision; AI challenges it.</div>
+ </div>
+</section>
+
+<!-- 2 JOURNEY -->
+<section class="slide" data-role="journey" data-steps="5" data-notes="Five clicks, one stage each. The marker walks the day. Mention the break and lunch as they pass. Next slide: the timeline moves to the side and stays there.">
+ <div class="k">Opening · The day</div>
+ <h2>Today's journey</h2>
+ <div class="foot">COLAB BUILD · DAY 2 · 17:00 HARD FINISH</div>
+</section>
+
+<!-- 3.. QUESTIONS are inserted here by script -->
+
+<!-- LEAD-IN -->
+<section class="slide" data-role="lead" data-steps="2" data-notes="Same shared case. A scenario is one real run, not the whole agent. Click 1: the run. Click 2: examples of what is not in the first run. Sprint 1 is one run that works; harder runs and more features come later. These are the kind of things to write in 'For now, I will leave out'. No filled example card here: everyone builds the same agent, so it would just be copied.">
+ <div class="k">Opening · Before you build</div>
+ <div class="case"><b>Shared case:</b> help busy professionals turn everyday work experiences into LinkedIn posts that sound like them.</div>
+ <div class="lead">One run, start to finish.</div>
+ <div class="d">A scenario is one real run: an input, the agent's work, an output.</div>
+ <div class="flow f" data-s="1">
+  <div class="bx"><small>Input</small>A work story, in two lines</div><div class="a">→</div>
+  <div class="bx"><small>Agent</small>Asks a few questions, finds the lesson, drafts one post</div><div class="a">→</div>
+  <div class="bx"><small>Output</small>One draft for the user to review</div>
+ </div>
+ <div class="later f" data-s="2"><span>Not in your first run</span><i>Images</i><i>Analysing past posts</i><i>Choosing a tone</i></div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+</section>
+
+<!-- WORKBOOK -->
+<section class="slide" data-role="wb" data-steps="2" data-notes="Learners write on their own copy; it saves in their browser. Click 1: AI challenge (locked until the card is filled). Click 2: what they took, then Copy my plan. Time for the whole page: use the merged block. Group sharing: only if you choose to ask.">
+ <div class="k">Opening · Your card</div>
+ <h2 style="margin-bottom:.25em">Decide first. Then ask AI to challenge it.</h2>
+ <div class="wb" id="wb">
+  <div class="col">
+   <div class="pn stopnav"><h3>1 · Your card</h3>
+    <label for="wA">My first working scenario is</label><textarea id="wA"></textarea>
+    <label for="wB">It works when</label><textarea id="wB"></textarea>
+    <label for="wC">For now, I will leave out</label><textarea id="wC"></textarea>
+    <div class="sv"><span id="wSt"></span><button class="lnk" id="wClr" type="button">Clear my card</button></div>
+    <div class="nm"><label for="wNm" style="margin:0;text-transform:none;letter-spacing:0;color:var(--mute);font-size:1em">Your name or code</label><input id="wNm" autocomplete="off" placeholder="optional"></div>
+   </div>
+   <div class="path">Sprint 1: one run that works · Sprint 2: harder runs · Sprint 3: more features</div>
+  </div>
+  <div class="col">
+   <div class="pn stopnav f" data-s="1"><h3>2 · Ask AI to challenge your plan, not write it</h3>
+    <div class="lens">
+     <div><b>Assumptions</b>What am I assuming about the user that I haven't checked?</div>
+     <div><b>Missing information</b>What must my agent ask for instead of guessing?</div>
+     <div><b>Trade-offs</b>Which feature could I remove and keep the main benefit?</div>
+     <div><b>Testability</b>What could look like success but actually be wrong?</div>
+    </div>
+    <div class="hint" id="wLock">Fill all three sentences first. You decide before you ask AI.</div>
+    <div class="sv"><button class="btn" id="wCp" type="button" disabled>Copy prompt with my card</button><span id="wCps"></span></div>
+   </div>
+   <div class="pn stopnav f" data-s="2"><h3>3 · What did you take from AI?</h3>
+    <div class="three">
+     <div><label for="wAcc">Accepted</label><div class="q">What did I accept from AI's suggestions, and why?</div><textarea id="wAcc"></textarea></div>
+     <div><label for="wMod">Modified</label><div class="q">What did I modify, and why? Update your card to match.</div><textarea id="wMod"></textarea></div>
+     <div><label for="wRej">Rejected</label><div class="q">What did I reject from AI's suggestions, and why?</div><textarea id="wRej"></textarea></div>
+    </div>
+    <div class="sv"><button class="btn" id="wCpp" type="button">Copy my plan</button><span id="wCpps"></span></div>
+   </div>
+  </div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2</div>
+</section>
+
+  </div>
+  <div class="tl hid full" id="tl"></div>
+ </div></div></div>
+ <div id="notes"></div>
+ <div id="ctl">
+  <button id="pv" type="button" aria-label="Previous">◀ Prev</button>
+  <span id="cnt"></span>
+  <button id="nx" type="button" aria-label="Next">Next ▶</button>
+  <button id="fs" type="button">Fullscreen</button>
+  <button id="pr" type="button">Print view</button>
+  <button id="nt" type="button">Notes</button>
+ </div>
+</div>
+
+<script>
+(function(){
+var CASE="Help busy professionals turn everyday work experiences into LinkedIn posts that sound like them.";
+var Q=[
+ {f:"A",ai:`Research trending topics every morning, then turn the best ones into posts. You'll never run out of ideas.`,ans:"Reject",ev:`The user said: “I think my experiences are too ordinary. The posts sound polished but generic.”`,why:`It solves a problem the user doesn't have. Their struggle is spotting their own experiences, not finding topics.`},
+ {f:"B",u:`I handled a difficult client situation.`,ai:`Great story. I'll draft your post right now.`,ans:"Modify",ev:`The AI only knows one thing: a client situation was difficult.`,why:`Keep the drafting, but ask first. Without the facts, the post fills the gaps with invented details.`},
+ {f:"A",ai:`Each week, ask the user one question about their work, then draft a post in their own words.`,ans:"Accept",ev:`The user said: “I never know what's worth sharing, and I want it to sound like me.”`,why:`It starts where the user is stuck and keeps their voice.`},
+ {f:"B",u:`Make it sound more impressive.`,ai:`Done. I added that the project saved the company $50,000.`,ans:"Reject",ev:`The user never gave a figure.`,why:`The result is invented. The user wants posts that sound like them, not bigger claims.`},
+ {f:"A",ai:`Publish each draft automatically at 8 am so you never miss a day.`,ans:"Reject",ev:`The user said: “I'm careful about what goes out under my name.”`,why:`The user wants to review before anything is published.`},
+ {f:"B",u:`A delivery was late, so I called the client before they asked.`,ai:`Here's your post… “The lesson: communication is key.”`,ans:"Modify",ev:`The user's own lesson was: call before they ask.`,why:`Keep the draft, but use the user's own lesson, not a generic one.`}
+];
+function box(s,t){return '<div class="bx"><small>'+s+'</small>'+t+'</div>'}
+var host=document.getElementById('slides'),leadEl=host.querySelector('[data-role="lead"]');
+Q.forEach(function(q,i){
+ var s=document.createElement('section');s.className='slide qs';s.setAttribute('data-role','q');s.setAttribute('data-steps','2');if(i===0)s.setAttribute('data-first','1');
+ s.setAttribute('data-notes',(i===0?'The timeline sits on the side while the question is up, and docks when the answer shows. ':'')+'Step 1: learners choose and you talk with them. Step 2: the answer only, no explanation. Step 3: the brief explanation.'+(i>=4?' You can skip this one if time is short.':''));
+ s.innerHTML='<div class="k">Opening · Case '+(i+1)+' of '+Q.length+'</div><div class="case"><b>Shared case:</b> '+CASE+'</div><div class="row'+(q.f==='B'?' two':'')+'">'+(q.f==='B'?box('User says','“'+q.u+'”')+box('AI replies','“'+q.ai+'”'):box('AI recommends','“'+q.ai+'”'))+'</div><div class="opts">'+['Accept','Modify','Reject'].map(function(o){return '<div class="o '+(o===q.ans?'win ':'')+o+'">'+o+'</div>'}).join('')+'</div><div class="why f" data-s="2"><p class="ev">'+q.ev+'</p><p><b>'+q.ans+'.</b> '+q.why+'</p></div><div class="foot">COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE</div>';
+ host.insertBefore(s,leadEl)});
+var slides=[].slice.call(host.querySelectorAll('.slide')),cur=0,step=0;
+function mx(s){return +s.dataset.steps||0}
+
+/* ---------- timeline ---------- */
+var ST=[
+ {n:'Opening',s:'Opening',t:'09:00',l:'A first scenario and what good looks like'},
+ {n:'Sprint 1',s:'Sprint 1',t:'09:45',l:'A working core and a status sticker'},
+ {n:'Sprint 2',s:'Sprint 2',t:'11:15',l:'One improvement, retested'},
+ {n:'Sprint 3',s:'Sprint 3',t:'13:40',l:'1–2 meaningful features, outside feedback'},
+ {n:'Present',s:'Present',t:'15:00',l:'Your agent, demonstrated'}
+];
+var F=[0,.25,.5,.75,1],RS=[{f:.5+.25*.5,l:'Lunch 12:00'}];
+var tl=document.getElementById('tl');
+var ln=document.createElement('div');ln.className='ln';tl.appendChild(ln);
+var fl=document.createElement('div');fl.className='fl';tl.appendChild(fl);
+var rsE=RS.map(function(r){var a=document.createElement('div');a.className='rs';var b=document.createElement('div');b.className='rsl';b.textContent=r.l;tl.appendChild(a);tl.appendChild(b);return {f:r.f,a:a,b:b}});
+var stE=ST.map(function(s){var e=document.createElement('div');e.className='stn off';e.innerHTML='<div class="dot"></div><div class="labF"><b>'+s.n+'</b><i>'+s.t+'</i><span>'+s.l+'</span></div><div class="labR"><b>'+s.s+'</b><i>'+s.t+'</i></div>';tl.appendChild(e);return e});
+var mk=document.createElement('div');mk.className='mk';tl.appendChild(mk);
+function geo(mode){return mode==='full'?{h:1,x:12,y:50,len:76}:{h:0,x:mode==='rail'?3:2.2,y:22,len:64}}
+function applyTl(st){
+ var g=geo(st.mode),horiz=g.h;
+ tl.className='tl '+st.mode+(st.hide?' hid':'');
+ function box(el,frac){el.style.left=g.x+'%';el.style.top=g.y+'%';
+  if(horiz){el.style.width=(g.len*frac)+'%';el.style.height='.3em';el.style.marginLeft='0';el.style.marginTop='-.15em'}
+  else{el.style.width='.3em';el.style.height=(g.len*frac)+'%';el.style.marginLeft='-.15em';el.style.marginTop='0'}}
+ box(ln,1);box(fl,st.prog);
+ function at(el,f){el.style.left=(horiz?g.x+g.len*f:g.x)+'%';el.style.top=(horiz?g.y:g.y+g.len*f)+'%'}
+ stE.forEach(function(e,i){at(e,F[i]);
+  var cls='stn';if(st.cur>=0){cls+=i<st.cur?' done':i===st.cur?' cur':' up'}else{cls+=i<st.vis?' rev':' off'}
+  if(st.cur>=0&&st.vis<=i)cls+=' off';e.className=cls});
+ rsE.forEach(function(r){at(r.a,r.f);r.a.style.opacity=st.vis>0?1:0;r.a.classList.toggle('pass',st.prog>=r.f-.001&&st.cur<0&&st.vis>0);
+  r.b.style.left=(horiz?g.x+g.len*r.f:g.x)+'%';r.b.style.top='calc('+(horiz?g.y:g.y+g.len*r.f)+'% - 1.9em)'});
+ at(mk,st.prog);mk.className='mk'+(st.vis>0&&st.cur<0?' on':'');
+ document.getElementById('in').style.setProperty('--pl',({full:'4em',rail:'9.4em',dots:'5.8em'})[st.mode]||'4em')}
+function tlState(s){var role=s.dataset.role;
+ if(role==='title')return {mode:'full',hide:1,vis:0,prog:0,cur:-1};
+ if(role==='journey')return {mode:'full',vis:step,prog:step>0?F[step-1]:0,cur:-1};
+ if(role==='q'&&s.dataset.first&&step===0)return {mode:'rail',vis:5,prog:0,cur:0};
+ return {mode:'dots',vis:5,prog:0,cur:0}}
+
+/* ---------- engine ---------- */
+var notesEl=document.getElementById('notes');
+function render(){
+ slides.forEach(function(s,i){var on=i===cur;s.classList.toggle('active',on);
+  if(on){s.dataset.stp=step;s.querySelectorAll('.f').forEach(function(e){e.classList.toggle('on',+e.dataset.s<=step)})}
+  else{s.querySelectorAll('.f').forEach(function(e){e.classList.remove('on')})}});
+ var s=slides[cur];applyTl(tlState(s));
+ var total=slides.length;document.getElementById('prog').style.width=((cur+(mx(s)?step/mx(s):1))/total*100)+'%';
+ document.getElementById('cnt').textContent=(cur+1)+' / '+total+(mx(s)?'  ·  step '+step+'/'+mx(s):'');
+ notesEl.textContent=s.dataset.notes||'';
+ if(window.wbRefresh)window.wbRefresh();
+ try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+function next(){var s=slides[cur];if(step<mx(s))step++;else if(cur<slides.length-1){cur++;step=0}render()}
+function prev(){if(step>0)step--;else if(cur>0){cur--;step=mx(slides[cur])}render()}
+function fs(){var d=document.documentElement;if(!document.fullscreenElement){d.requestFullscreen&&d.requestFullscreen().catch(function(){})}else document.exitFullscreen()}
+function pr(){var on=document.body.classList.toggle('print');if(on){slides.forEach(function(s){s.querySelectorAll('.f').forEach(function(e){e.classList.add('on')});s.dataset.stp=mx(s)});window.print();document.body.classList.remove('print');render()}}
+document.getElementById('nx').onclick=next;document.getElementById('pv').onclick=prev;document.getElementById('fs').onclick=fs;document.getElementById('pr').onclick=pr;
+document.getElementById('nt').onclick=function(){notesEl.classList.toggle('on')};
+function typing(t){return t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)}
+document.addEventListener('keydown',function(e){
+ if(typing(e.target)){return}
+ if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('button,a,.stopnav'))return;
+ if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next()}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();prev()}
+ else if(e.key==='Home'){cur=0;step=0;render()}
+ else if(e.key==='End'){cur=slides.length-1;step=mx(slides[cur]);render()}
+ else if(e.key==='f'||e.key==='F')fs();
+ else if(e.key==='p'||e.key==='P')pr();
+ else if(e.key==='n'||e.key==='N')notesEl.classList.toggle('on')});
+document.getElementById('deck').addEventListener('click',function(e){if(e.target.closest('.stopnav,button,a,input,textarea,label'))return;next()});
+var tx=null;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60){dx<0?next():prev()}});
+window.addEventListener('hashchange',function(){var n=parseInt(location.hash.slice(1),10);if(n>0&&n<=slides.length&&n-1!==cur){cur=n-1;step=0;render()}});
+
+/* ---------- learner workbook (saves in this browser only) ---------- */
+(function(){
+ var KEY='colab-day2::opening-card',mem={},ok=true;
+ function rd(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){ok=false;return mem}}
+ function wr(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){ok=false;mem=o}}
+ var ids={a:'wA',b:'wB',c:'wC',acc:'wAcc',mod:'wMod',rej:'wRej',nm:'wNm'},F2={};
+ for(var k in ids)F2[k]=document.getElementById(ids[k]);
+ var d=rd();for(var k2 in F2)F2[k2].value=d[k2]||'';
+ function full(){return !!(F2.a.value.trim()&&F2.b.value.trim()&&F2.c.value.trim())}
+ function lock(){var f=full();document.getElementById('wCp').disabled=!f;document.getElementById('wLock').style.display=f?'none':''}
+ function save(){var o={};for(var k in F2)o[k]=F2[k].value;o.updated=new Date().toISOString();wr(o);
+  document.getElementById('wSt').innerHTML=ok?'<span class="ok">Saved on this laptop</span>':'<span class="bad">Not saved: this browser blocks storage. Keep this tab open.</span>';lock()}
+ for(var k3 in F2)F2[k3].addEventListener('input',save);
+ document.getElementById('wClr').onclick=function(){if(confirm('Clear your card on this laptop?')){for(var k in F2)F2[k].value='';save()}};
+ function v(x){return x.value.trim()||'(nothing)'}
+ function copy(t,out){function done(m){out.innerHTML='<span class="'+(m==='Copied'?'ok':'bad')+'">'+m+'</span>'}
+  function fb(){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();var r=false;try{r=document.execCommand('copy')}catch(e){}document.body.removeChild(x);done(r?'Copied':'Copy failed: select and copy manually')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done('Copied')},fb)}else fb()}
+ document.getElementById('wCp').onclick=function(){copy('Here is my first scenario for my agent.\n\nMy first working scenario is: '+v(F2.a)+'\nIt works when: '+v(F2.b)+'\nFor now, I will leave out: '+v(F2.c)+'\n\nDo not rewrite it and do not build anything. Challenge it by answering these four questions, keeping each answer short:\n1. Assumptions: What am I assuming about the user that I haven\'t checked?\n2. Missing information: What must my agent ask for instead of guessing?\n3. Trade-offs: Which feature could I remove and keep the main benefit?\n4. Testability: What could look like success but actually be wrong?',document.getElementById('wCps'))};
+ document.getElementById('wCpp').onclick=function(){copy('Here is my plan for my agent.\n\nMy first working scenario is: '+v(F2.a)+'\nIt works when: '+v(F2.b)+'\nFor now, I will leave out: '+v(F2.c)+'\n\nAfter asking AI to challenge it:\nAccepted: '+v(F2.acc)+'\nModified: '+v(F2.mod)+'\nRejected: '+v(F2.rej)+'\n\nBuild this one step at a time, starting with the first scenario only. Do not add anything I rejected. Before each step, tell me what you will do and wait for me to say go.',document.getElementById('wCpps'))};
+ document.getElementById('wSt').textContent=d.updated?'Restored from this laptop':'Not saved yet';
+ window.wbRefresh=lock;lock();
+ /* data shape for the later facilitator database: {a,b,c,acc,mod,rej,nm,updated} under one key per learner */
+})();
+
+var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=slides.length)cur=h-1;
+render();
+})();
+</script>
+<script>
+/* formview */
+(function(){
+ var SEL='textarea,#r2t,#kFeat';
+ var dlg=document.createElement('div');dlg.id='fv-dlg';dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');
+ dlg.innerHTML='<div class="c"><h3></h3><p></p><textarea aria-label="Large editor"></textarea><div class="b"><button type="button">Done</button></div></div>';
+ document.body.appendChild(dlg);
+ var h3=dlg.querySelector('h3'),sub=dlg.querySelector('p'),big=dlg.querySelector('textarea'),cur=null;
+ function title(t){var l=t.id&&document.querySelector('label[for="'+t.id+'"]');if(l&&l.textContent.trim())return l.textContent.trim();
+  var w=t.closest('.pw,.pn,div');var h=w&&w.querySelector('h3,label');return h?h.textContent.trim():'Your text'}
+ function hint(t){var q=t.parentNode&&t.parentNode.parentNode&&t.parentNode.parentNode.querySelector('.q');return q?q.textContent.trim():''}
+ function open(t){cur=t;h3.textContent=title(t);sub.textContent=hint(t);sub.style.display=sub.textContent?'':'none';big.value=t.value;dlg.className='on';setTimeout(function(){big.focus();big.setSelectionRange(big.value.length,big.value.length)},30)}
+ function close(){dlg.className='';if(cur){try{cur.focus()}catch(e){}}cur=null}
+ big.addEventListener('input',function(){if(!cur)return;cur.value=cur.tagName==='INPUT'?big.value.replace(/\n/g,' '):big.value;cur.dispatchEvent(new Event('input',{bubbles:true}))});
+ ['keydown','keyup','touchstart','touchend','click'].forEach(function(n){dlg.addEventListener(n,function(e){e.stopPropagation()},{passive:true})});
+ dlg.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();close()}});
+ dlg.addEventListener('click',function(e){if(e.target===dlg)close()});
+ dlg.querySelector('button').onclick=close;
+ [].forEach.call(document.querySelectorAll(SEL),function(t){
+  if(t.closest('#fv-dlg')||t.parentNode.classList.contains('fvw'))return;
+  var w=document.createElement('div');w.className='fvw';t.parentNode.insertBefore(w,t);w.appendChild(t);
+  var b=document.createElement('button');b.type='button';b.className='fvx';b.setAttribute('aria-label','Open larger');b.title='Open larger';
+  b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5l-4.5 4.5M2.5 13.5L7 9"/></svg>';
+  b.onclick=function(e){e.stopPropagation();open(t)};w.appendChild(b)});
+})();
+</script>
+</body>
+</html>

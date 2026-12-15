@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pixel people (CoLab kit)</title>
+<style>body{font:16px system-ui;background:#F4F3EE;color:#141414;margin:2em}h1{font-size:1.3em}
+.row{flex-wrap:wrap;display:flex;gap:1.5em;align-items:flex-end;margin:1.2em 0;font-size:16px}.c{position:relative;text-align:center;font-size:.8em;color:#5E5D58;padding-bottom:1.6em}
+.c .pp{position:relative!important;margin:0 auto}</style></head><body>
+<h1>Pixel people · reusable sprites</h1>
+<p>Load <code>pixel-people.js</code>, call <code>PixelPeople.install()</code> once, then <code>PixelPeople.make(name, sizeInEm)</code>.</p>
+<div class="row" id="r"></div>
+<script src="pixel-people.js"></script>
+<script>PixelPeople.install();var r=document.getElementById('r');
+Object.keys(PixelPeople.data.sprites).forEach(function(n){var c=document.createElement('div');c.className='c';var p=PixelPeople.make(n,n.indexOf('laptop')==0?0.8:0.5,{shadow:n.indexOf('laptop')!=0});c.appendChild(p);c.appendChild(document.createTextNode(n));r.appendChild(c)});</script>
+</body></html>

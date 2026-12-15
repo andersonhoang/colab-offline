@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoLab BUILD — Day 2 Sign In</title>
+<style>
+:root{color-scheme:light;--paper:#f4f3ee;--white:#fbfbf8;--ink:#141414;--mute:#5e5d58;--line:#d6d5cd;--red:#c9463a;--action:#a63228;font-family:Inter,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#161616;color:var(--ink)}
+.motion{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse,#000,transparent 85%)}
+.orbit{position:absolute;width:clamp(300px,45vw,680px);aspect-ratio:1;border:1px solid #df6e60b0;border-radius:50%;left:4vw;top:12vh;box-shadow:0 0 90px #c9463a30,inset 0 0 75px #c9463a22;animation:idle 9s ease-in-out infinite alternate}
+.orbit::before,.orbit::after{content:"";position:absolute;border:1px solid #df6e607a;border-radius:50%;inset:12%}
+.orbit::after{inset:26%;background:#c9463a17}
+.orbit.secondary{left:auto;top:auto;right:3vw;bottom:6vh;animation-delay:-5s;animation-direction:alternate-reverse}
+.orbit::before{background:radial-gradient(circle at 50% 0%,#ffe0cc 0 3px,#df6e60 4px 7px,transparent 9px);animation:spin 12s linear infinite}
+@keyframes idle{to{transform:translate(4vw,5vh) scale(1.11)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:640px){.orbit{left:-48vw;top:0}.orbit.secondary{right:-45vw;bottom:0}}
+@media(prefers-reduced-motion:reduce){.orbit,.orbit::before{animation:none}}
+main{position:relative;min-height:100svh;display:grid;place-items:center;padding:24px 16px}
+.card{width:min(100%,460px);background:var(--paper);border-top:4px solid var(--red);padding:clamp(24px,6vw,48px);box-shadow:0 20px 80px #0007}
+.brand{margin:0;color:var(--action);font-size:.78rem;font-weight:800;letter-spacing:.19em;text-transform:uppercase}
+h1{margin:.22em 0 0;font-size:clamp(2.8rem,10vw,4rem);font-weight:900;letter-spacing:-.035em;line-height:.98;text-transform:uppercase}
+h1 span{color:var(--red)}
+.intro,.demo{color:var(--mute);line-height:1.5}
+.intro{margin:.8rem 0 1.65rem}
+label{display:block;margin-bottom:.4rem;font-weight:750}
+input,button{font:inherit;border-radius:0}
+input{width:100%;padding:.78rem .85rem;background:var(--white);border:1px solid #8b8981;color:var(--ink)}
+.field+.field{margin-top:1rem}
+:focus-visible{outline:3px solid var(--action);outline-offset:3px}
+button{width:100%;border:0;background:var(--action);color:white;padding:.85rem 1rem;font-weight:800;cursor:pointer}
+button:hover{background:#87271f}
+#feedback{color:var(--action);font-size:.875rem;min-height:1.4em;margin:.55rem 0;line-height:1.4}
+.demo{font-size:.8rem;border-top:1px solid var(--line);padding-top:1rem;margin:1.35rem 0 0}
+</style>
+</head>
+<body>
+<div class="motion" aria-hidden="true"><div class="grid"></div><div class="orbit"></div><div class="orbit secondary"></div></div>
+<main>
+<section class="card" aria-labelledby="title">
+<p class="brand">CoLab BUILD</p>
+<h1 id="title">Day <span>2</span></h1>
+<p class="intro">Sign in to open the workshop deck.</p>
+<form id="login">
+<div class="field">
+<label for="learner">Learner ID</label>
+<input id="learner" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="colab001" required aria-describedby="feedback">
+</div>
+<div class="field">
+<label for="code">Access code</label>
+<input id="code" type="password" autocomplete="current-password" required aria-describedby="feedback">
+</div>
+<p id="feedback" role="status"></p>
+<button type="submit">Open deck</button>
+</form>
+<p class="demo">Local preview · Try <strong>colab001</strong> or <strong>colab002</strong> with <strong>0000</strong>.</p>
+</section>
+</main>
+<script>
+const form = document.getElementById('login');
+const learner = document.getElementById('learner');
+const code = document.getElementById('code');
+const feedback = document.getElementById('feedback');
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const id = learner.value.trim().toLowerCase();
+  if (!['colab001', 'colab002'].includes(id) || code.value !== '0000') {
+    feedback.textContent = 'Check your learner ID and access code and try again.';
+    return;
+  }
+  window.location.assign('../../Claude%20Output/CoLab_Day2_Deck.html');
+});
+
+form.addEventListener('input', () => {
+  feedback.textContent = '';
+});
+</script>
+</body>
+</html>
+

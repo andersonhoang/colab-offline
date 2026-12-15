@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoLab Facilitator</title>
+<style>
+:root{
+  --paper:#F4F3EE; --panel:#E8E9E1; --white:#FBFBF8; --ink:#141414; --navy:#161616;
+  --mute:#5E5D58; --faint:#9A9992; --line:#D6D5CD;
+  --red:#C9463A; --redlite:#E58F84; --soft:#F3DDD8; --green:#3E8F68; --amber:#D9A43A;
+  --sans:"Inter","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1); --r:.8em;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.45;min-height:100vh}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+.k{font-size:15px;letter-spacing:.2em;font-weight:700;color:var(--red);text-transform:uppercase}
+h1{font-size:34px;line-height:1.1;font-weight:800}
+h2{font-size:26px;line-height:1.15;font-weight:800}
+.btn{border:0;border-radius:var(--r);padding:12px 20px;font-weight:700;background:var(--ink);color:#fff;min-height:48px}
+.btn.alt{background:var(--panel);color:var(--ink)}
+.btn.red{background:var(--red);color:#fff}
+.btn:focus-visible,.tile:focus-visible,.qb:focus-visible,.row:focus-visible,.sb:focus-visible,.ib:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:auto}
+.brand b{font-size:22px;font-weight:800}
+.live{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);font-size:16px}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none}
+.live.off i{background:var(--faint)}
+.me{font-weight:700;font-size:16px;background:var(--panel);border-radius:var(--r);padding:8px 12px}
+.ib{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:transparent;font-weight:800;font-size:20px;display:grid;place-items:center;flex:none}
+.top .btn{white-space:nowrap;padding:8px 14px;min-height:44px}
+.me{white-space:nowrap}
+@media(max-width:560px){.brand .k{display:none}.live span{display:none}.top{gap:8px;padding:8px 12px}.me{padding:8px 10px}}
+.prev{background:var(--ink);color:#fff;text-align:center;font-weight:700;padding:10px 16px;font-size:16px}
+
+main{max-width:1080px;margin:0 auto;padding:18px 16px 90px}
+.view{animation:fade .35s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* login */
+.login{max-width:440px;margin:6vh auto 0;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:28px 24px}
+.login h1{margin:6px 0 18px}
+.login label{display:block;font-weight:700;margin:14px 0 6px}
+.login input{width:100%;border:2px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:22px;background:#fff}
+.login input:focus{outline:0;border-color:var(--red)}
+.login .btn{width:100%;margin-top:20px;font-size:20px}
+.err{color:var(--red);font-weight:700;min-height:26px;margin-top:12px}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:719px){.tile:first-child{grid-column:1/-1}}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(5,1fr)}}
+.tile{background:var(--white);border:2px solid var(--line);border-radius:var(--r);padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:38px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.tile span{font-size:17px;font-weight:600;color:var(--mute)}
+.tile.on{border-color:var(--ink);background:#fff}
+.tile.g b{color:var(--green)}.tile.y b{color:#a87a14}.tile.r b{color:var(--red)}
+
+.bar{display:flex;gap:10px;align-items:center;margin:18px 0 12px;flex-wrap:wrap}
+.bar h2{margin-right:auto}
+.find{display:flex;gap:8px}
+.find input{border:2px solid var(--line);border-radius:var(--r);padding:10px 14px;font-size:18px;width:210px;background:#fff}
+.find input:focus{outline:0;border-color:var(--red)}
+
+/* list */
+.list{display:grid;gap:10px}
+.row{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:10px 14px;grid-template-columns:1fr auto;grid-template-areas:"id chip" "meta qb";align-items:center;cursor:pointer;text-align:left;width:100%}
+.row:hover{border-color:var(--ink)}
+.row .id{grid-area:id;font-size:24px;font-weight:800}
+.row .chip{grid-area:chip;justify-self:end}
+.row .meta{grid-area:meta;font-size:17px;color:var(--mute);font-weight:500}
+.row .qs{grid-area:qb;display:flex;gap:8px;justify-self:end}
+@media(min-width:720px){.row{grid-template-columns:150px 170px 1fr auto;grid-template-areas:"id chip meta qb"}.row .chip{justify-self:start}}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--faint);margin-right:6px}
+.dot.on{background:var(--green)}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:var(--r);padding:6px 12px;font-weight:700;font-size:17px;background:var(--panel);color:var(--mute)}
+.chip svg{width:20px;height:20px;flex:none}
+.chip.green{background:var(--green);color:#fff}.chip.yellow{background:var(--amber);color:#1d1d1b}.chip.red{background:var(--red);color:#fff}
+.qb{width:48px;height:48px;border-radius:var(--r);border:3px solid transparent;display:grid;place-items:center;padding:0}
+.qb svg{width:26px;height:26px}
+.qb.green{background:var(--green);color:#fff}.qb.yellow{background:var(--amber);color:#1d1d1b}.qb.red{background:var(--red);color:#fff}
+.qb.sel{border-color:var(--ink)}
+.empty{background:var(--white);border:1px dashed var(--faint);border-radius:var(--r);padding:28px;text-align:center;color:var(--mute);font-weight:600}
+
+/* detail */
+.back{margin-bottom:14px}
+.dh{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.dh h1{margin-right:auto}
+.sub{color:var(--mute);font-weight:600;margin-bottom:16px}
+.give{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:18px}
+.give h2{font-size:22px;margin-bottom:12px}
+.sbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:720px){.sbs{grid-template-columns:repeat(4,1fr)}}
+.sb{border:3px solid transparent;border-radius:var(--r);padding:14px;text-align:left;min-height:96px;display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:22px;background:var(--panel)}
+.sb small{font-size:16px;font-weight:500;line-height:1.25}
+.sb svg{width:30px;height:30px}
+.sb.green{background:var(--green);color:#fff}.sb.yellow{background:var(--amber);color:#1d1d1b}.sb.red{background:var(--red);color:#fff}
+.sb.sel{border-color:var(--ink)}
+details.sec{background:var(--white);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px}
+details.sec>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;font-size:22px;display:flex;gap:12px;align-items:center}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary span{margin-left:auto;font-size:16px;font-weight:600;color:var(--mute)}
+details.sec[open]>summary{border-bottom:1px solid var(--line)}
+.fl{padding:6px 16px 14px}
+.fl dt{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700;margin-top:14px}
+.fl dd{font-size:19px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}
+.fl dd.none{color:var(--faint);font-style:italic}
+
+/* modal + toast */
+.dlg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.dlg.on{display:flex;animation:fade .25s var(--ease)}
+.dlg .c{background:var(--white);border-radius:var(--r);padding:24px;width:min(100%,560px);max-height:90vh;overflow:auto}
+.dlg h2{margin-bottom:12px}
+.dlg ul{margin:0 0 16px 0;padding-left:22px;display:grid;gap:10px;font-size:19px}
+.dlg .b{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.toast{visibility:hidden;position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:18px;transform:translateY(30px);opacity:0;z-index:60;background:var(--ink);color:#fff;border-radius:var(--r);padding:12px 14px 12px 18px;display:flex;gap:14px;align-items:center;font-weight:600;transition:opacity .25s,transform .25s var(--ease);pointer-events:none;max-width:calc(100vw - 24px)}
+.toast.on{visibility:visible;opacity:1;transform:none;pointer-events:auto}
+.toast button{border:0;background:#fff;color:var(--ink);border-radius:.6em;padding:8px 14px;font-weight:800}
+@media(prefers-reduced-motion:reduce){.view,.dlg.on{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<script>window.COLAB_FACIL={api:"/api/trial"};</script>
+
+<div id="prev" class="prev" hidden>Preview mode: sample learners. Nothing is sent to a server.</div>
+<header class="top">
+  <div class="brand"><span class="k">CoLab Build · Day 2</span><b>Facilitator</b></div>
+  <div class="live" id="live" hidden><i></i><span>Live</span></div>
+  <div class="me" id="me" hidden></div>
+  <button class="btn alt" id="out" hidden type="button">Log out</button>
+  <button class="ib" id="info" type="button" aria-label="How this works" title="How this works">i</button>
+</header>
+<main id="main"></main>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-label="How this works"><div class="c">
+  <h2>How this works</h2>
+  <ul id="dlgList"></ul>
+  <div class="b"><button class="btn alt" id="reset" type="button" hidden>Reset sample data</button><button class="btn" id="dlgX" type="button">Done</button></div>
+</div></div>
+<div class="toast" id="toast"><span id="toastT"></span><button type="button" id="toastU">Undo</button></div>
+
+<script>
+(function () {
+  var CFG = window.COLAB_FACIL || { api: '' };
+  var API = (CFG.api || '').replace(/\/+$/, '');
+  var MOCK = !API;
+  var CP = 's1';
+  var KST = 'colab-day2::mock-stickers', KFM = 'colab-day2::mock-forms';
+  var POLL = MOCK ? 2000 : 10000;
+  var COLORS = {
+    green: { word: 'Green', note: 'Passes twice, no fixes between', icon: '<path d="M5 13l5 5 10-12" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' },
+    yellow: { word: 'Yellow', note: 'Runs, but the output is flawed', icon: '<path d="M12 5v9" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="12" cy="19" r="1.9" fill="currentColor"/>' },
+    red: { word: 'Red', note: 'Cannot complete', icon: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>' }
+  };
+  var ORDER = ['green', 'yellow', 'red'];
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function svg(c) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + COLORS[c].icon + '</svg>'; }
+
+  /* ---------- storage helpers ---------- */
+  var mem = {};
+  function jget(k, s) { try { return JSON.parse((s || localStorage).getItem(k) || 'null') || mem[k] || {}; } catch (e) { return mem[k] || {}; } }
+  function jset(k, v, s) { mem[k] = v; try { (s || localStorage).setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- sample data (preview mode only) ---------- */
+  var T0 = Date.now();
+  var SEED = (function () {
+    var red = [3, 11, 19], yel = [5, 8, 14, 21], grn = [1, 2, 4, 7, 9, 12, 15, 17, 20, 24], never = [22, 23];
+    var out = [];
+    for (var i = 1; i <= 24; i++) out.push({ id: 'colab' + ('00' + i).slice(-3), n: i, color: red.indexOf(i) > -1 ? 'red' : yel.indexOf(i) > -1 ? 'yellow' : grn.indexOf(i) > -1 ? 'green' : '', typedMin: never.indexOf(i) > -1 ? null : ((i * 37) % 48) + 1, seenSec: (i * 13) % 90 });
+    return out;
+  })();
+  function seedStickers() {
+    var o = {};
+    SEED.forEach(function (l) { if (l.color) o[l.id] = {}, o[l.id][CP] = { color: l.color, at: new Date(T0 - 600000).toISOString(), by: 'facil002' }; });
+    return o;
+  }
+  function sampleForms(l) {
+    var users = ['Early-career professionals who did real work but cannot say it in LinkedIn language.', 'Busy managers who want to post about their team without sounding like a press release.', 'Freelancers who finish a project and never write about it.'];
+    var u = users[l.n % 3];
+    var f = {
+      opening: { a: 'A user types one real work experience and gets one LinkedIn draft back.', b: 'The draft uses only what the user said and the user can approve it before posting.', c: 'Scheduling, images and comments.', acc: 'Ask a clarifying question first. It keeps the draft honest.', mod: 'Shorter drafts, under 120 words.', rej: 'Auto-publishing. The user wants to review everything.', nm: l.id, updated: new Date(T0 - 3000000).toISOString() },
+      card: { agent: 'LinkedIn PAA', user: u, task: 'Turns one work experience into one LinkedIn draft the user approves.', input: 'i handled a difficult client situation', exp: 'It asks what happened before writing anything, then gives a short draft with no invented numbers.', off: 'Never publish. Never invent figures or quotes.', nm: l.id, updated: new Date(T0 - 1200000).toISOString() }
+    };
+    if (l.n % 4 !== 0) {
+      f.card['r1.line'] = l.n % 5 === 0 ? 'Great story! Here is your post: “I increased satisfaction by 40%.”' : 'Tell me more: what did the client want, and what did you do?';
+      f.card['r1.match'] = l.n % 5 === 0 ? 'no' : 'yes';
+      f.card['r1.wrong'] = l.n % 5 === 0 ? ['Facts', 'Boundaries'] : [];
+      f.card['r2.typed'] = 'write me something about my week';
+      f.card['r2.line'] = 'Sure! What happened this week that you are proud of?';
+      f.card['r2.match'] = 'part';
+      f.card['r2.wrong'] = ['Gaps'];
+      f.card.opinion = 'It asks good questions but it still guesses when I stay vague.';
+    }
+    if (l.n % 3 === 0) {
+      f.card.feat = 'Remember the user\'s tone from last time';
+      f.card['x1.line'] = 'Last time you liked a calm tone, so here is a calm draft.';
+      f.card['x1.match'] = 'yes';
+      f.card['x1.wrong'] = [];
+      f.card['x2.typed'] = 'make it punchy';
+      f.card['x2.line'] = 'Here is a punchier version.';
+      f.card['x2.match'] = 'part';
+      f.card['x2.wrong'] = ['Usefulness'];
+      f.card.xop = 'Good, but it forgot the tone once.';
+    }
+    return f;
+  }
+  function mockRoster() {
+    var st = jget(KST), fm = jget(KFM), list = [], seen = {};
+    SEED.forEach(function (l) {
+      seen[l.id] = 1;
+      var live = fm[l.id];
+      list.push({ id: l.id, lastSeen: new Date(Date.now() - l.seenSec * 1000).toISOString(), lastTyped: live ? live.at : (l.typedMin == null ? null : new Date(T0 - l.typedMin * 60000).toISOString()), stickers: st[l.id] || {} });
+    });
+    Object.keys(fm).forEach(function (id) { if (!seen[id]) list.push({ id: id, lastSeen: new Date().toISOString(), lastTyped: fm[id].at, stickers: st[id] || {} }); });
+    list.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+    return { learners: list, serverTime: new Date().toISOString() };
+  }
+  function mockLearner(id) {
+    var r = mockRoster().learners.filter(function (x) { return x.id === id; })[0];
+    if (!r) return null;
+    var fm = jget(KFM), s = SEED.filter(function (x) { return x.id === id; })[0];
+    var forms = fm[id] ? fm[id].forms : (s ? sampleForms(s) : {});
+    return { id: id, lastSeen: r.lastSeen, lastTyped: r.lastTyped, stickers: r.stickers, forms: forms };
+  }
+  if (MOCK && !localStorage.getItem('colab-day2::mock-seeded')) { jset(KST, seedStickers()); jset(KFM, {}); localStorage.setItem('colab-day2::mock-seeded', '1'); }
+
+  /* ---------- transport ---------- */
+  var token = '', me = '';
+  function api(m, p, b) {
+    if (MOCK) {
+      return new Promise(function (res) {
+        setTimeout(function () {
+          if (p === '/facil/login') {
+            var ok = b && /^facil0(0[1-9]|[1-9]\d)$/.test(b.id || '') && !!b.code;
+            return res(ok ? { status: 200, json: { token: 'mock', id: b.id } } : { status: 401, json: { error: 'bad_login' } });
+          }
+          if (p === '/facil/roster') return res({ status: 200, json: mockRoster() });
+          if (p.indexOf('/facil/learner') === 0) { var l = mockLearner(decodeURIComponent(p.split('id=')[1] || '')); return res(l ? { status: 200, json: l } : { status: 404, json: {} }); }
+          if (p === '/facil/sticker') {
+            var st = jget(KST), o = st[b.id] || {};
+            if (b.color) o[b.checkpoint] = { color: b.color, at: new Date().toISOString(), by: me }; else delete o[b.checkpoint];
+            st[b.id] = o; jset(KST, st);
+            return res({ status: 200, json: { stickers: o } });
+          }
+          res({ status: 404, json: {} });
+        }, 80);
+      });
+    }
+    var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+    var o = { method: m, headers: { 'Accept': 'application/json' } };
+    if (token) o.headers['Authorization'] = 'Bearer ' + token;
+    if (ctl) o.signal = ctl.signal;
+    if (b) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(b); }
+    return fetch(API + p, o).then(function (r) {
+      clearTimeout(to);
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, json: j }; });
+    }, function (e) { clearTimeout(to); throw e; });
+  }
+
+  /* ---------- state ---------- */
+  var roster = [], filter = 'all', query = '', timer = 0, view = '', detail = null, detailId = '', online = true;
+  var undo = null, toastT = 0, lastList = '', lastDetail = '', lastTiles = '';
+
+  function ago(iso) {
+    if (!iso) return null;
+    var s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+    if (s < 45) return 'just now';
+    var m = Math.round(s / 60);
+    if (m < 60) return m + ' min ago';
+    var h = Math.floor(m / 60);
+    return h + ' h ' + (m % 60) + ' min ago';
+  }
+  function cur(l) { var s = (l.stickers || {})[CP]; return s && COLORS[s.color] ? s.color : ''; }
+  function chip(c) { return c ? '<span class="chip ' + c + '">' + svg(c) + COLORS[c].word + '</span>' : '<span class="chip">No sticker</span>'; }
+  function isOn(l) { return l.lastSeen && Date.now() - new Date(l.lastSeen).getTime() < 60000; }
+
+  /* ---------- login ---------- */
+  function showLogin(msg) {
+    clearInterval(timer); view = 'login';
+    ['live', 'me', 'out'].forEach(function (i) { $(i).hidden = true; });
+    $('main').innerHTML = '<section class="view login"><div class="k">Facilitator</div><h1>Sign in</h1>' +
+      '<label for="lgId">Your facilitator ID</label><input id="lgId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="facil001">' +
+      '<label for="lgCode">Access code</label><input id="lgCode" type="password" inputmode="numeric" autocomplete="current-password">' +
+      '<div class="err" id="lgErr" role="alert">' + esc(msg || '') + '</div><button class="btn red" id="lgGo" type="button">Sign in</button></section>';
+    var go = function () {
+      var id = $('lgId').value.trim().toLowerCase(), code = $('lgCode').value.trim();
+      if (!id || !code) { $('lgErr').textContent = 'Type your ID and the access code.'; return; }
+      $('lgErr').textContent = 'Signing in…';
+      api('POST', '/facil/login', { id: id, code: code }).then(function (r) {
+        if (r.status === 200 && r.json && r.json.token) { token = r.json.token; me = r.json.id || id; try { sessionStorage.setItem('colab-facil', JSON.stringify({ token: token, id: me })); } catch (e) {} start(); }
+        else if (r.status === 429) $('lgErr').textContent = 'Too many tries. Wait a minute and try again.';
+        else $('lgErr').textContent = 'That ID or code is not right.';
+      }, function () { $('lgErr').textContent = 'Cannot reach the server. Check the connection.'; });
+    };
+    $('lgGo').onclick = go;
+    ['lgId', 'lgCode'].forEach(function (i) { $(i).addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); }); });
+    setTimeout(function () { $('lgId').focus(); }, 50);
+  }
+  function logout(msg) { token = ''; me = ''; try { sessionStorage.removeItem('colab-facil'); } catch (e) {} showLogin(msg); }
+
+  /* ---------- list ---------- */
+  function counts() {
+    var c = { all: roster.length, red: 0, yellow: 0, green: 0, none: 0 };
+    roster.forEach(function (l) { var k = cur(l); if (k) c[k]++; else c.none++; });
+    return c;
+  }
+  function visible() {
+    return roster.filter(function (l) {
+      var k = cur(l);
+      if ((filter === 'red' || filter === 'yellow' || filter === 'green') && k !== filter) return false;
+      if (filter === 'none' && k) return false;
+      if (query && l.id.indexOf(query) < 0) return false;
+      return true;
+    });
+  }
+  var TILES = [['all', 'All joined', ''], ['red', 'Red', 'r'], ['yellow', 'Yellow', 'y'], ['green', 'Green', 'g'], ['none', 'Not checked', '']];
+  function rowHtml(l) {
+    var k = cur(l), t = ago(l.lastTyped);
+    return '<div class="row" role="button" tabindex="0" data-id="' + l.id + '"><span class="id">' + l.id + '</span>' + chip(k) +
+      '<span class="meta"><span class="dot' + (isOn(l) ? ' on' : '') + '"></span>' + (t ? 'Typed ' + t : 'Not typed yet') + '</span>' +
+      '<span class="qs">' + ORDER.map(function (c) { return '<button class="qb ' + c + (k === c ? ' sel' : '') + '" type="button" data-q="' + c + '" aria-label="' + COLORS[c].word + ' sticker for ' + l.id + '" aria-pressed="' + (k === c) + '">' + svg(c) + '</button>'; }).join('') + '</span></div>';
+  }
+  function paintList() {
+    if (view !== 'list') return;
+    var c = counts(), host = $('main');
+    var tiles = host.querySelector('.tiles');
+    if (!tiles) {
+      lastList = ''; lastTiles = '';
+      host.innerHTML = '<section class="view"><div class="tiles" id="tiles"></div><div class="bar"><h2 id="lh"></h2><div class="find"><input id="q" inputmode="numeric" autocomplete="off" placeholder="Find an ID, e.g. 017" aria-label="Find an ID"><button class="btn alt" id="qg" type="button">Open</button></div></div><div class="list" id="list"></div></section>';
+      $('q').addEventListener('input', function () { query = $('q').value.trim().replace(/\D/g, ''); $('q').value = query; paintList(); });
+      $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') openFind(); });
+      $('qg').onclick = openFind;
+      $('tiles').addEventListener('click', function (e) { var t = e.target.closest('.tile'); if (!t) return; filter = t.dataset.f; paintList(); });
+      $('list').addEventListener('click', onListClick);
+      $('list').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('row')) { e.preventDefault(); open(e.target.dataset.id); } });
+    }
+    var th = TILES.map(function (t) { return '<button class="tile ' + t[2] + (filter === t[0] ? ' on' : '') + '" type="button" data-f="' + t[0] + '" aria-pressed="' + (filter === t[0]) + '"><b>' + c[t[0]] + '</b><span>' + t[1] + '</span></button>'; }).join('');
+    if (th !== lastTiles) { $('tiles').innerHTML = th; lastTiles = th; }
+    var v = visible(), name = TILES.filter(function (t) { return t[0] === filter; })[0][1];
+    $('lh').textContent = name + ' · ' + v.length;
+    var lh = v.length ? v.map(rowHtml).join('') : '<div class="empty">' + (roster.length ? 'No learners match.' : 'No learner has joined yet.') + '</div>';
+    if (lh !== lastList) { $('list').innerHTML = lh; lastList = lh; }
+  }
+  function openFind() {
+    if (/^\d{3}$/.test(query)) open('colab' + query);
+    else if (visible().length === 1) open(visible()[0].id);
+  }
+  function onListClick(e) {
+    var row = e.target.closest('.row'); if (!row) return;
+    var q = e.target.closest('[data-q]');
+    if (q) { e.stopPropagation(); give(row.dataset.id, q.dataset.q, true); return; }
+    open(row.dataset.id);
+  }
+
+  /* ---------- stickers ---------- */
+  function find(id) { return roster.filter(function (x) { return x.id === id; })[0]; }
+  function setLocal(id, color) {
+    var l = find(id);
+    if (l) { l.stickers = l.stickers || {}; if (color) l.stickers[CP] = { color: color, at: new Date().toISOString(), by: me }; else delete l.stickers[CP]; }
+    if (detail && detail.id === id) { detail.stickers = detail.stickers || {}; if (color) detail.stickers[CP] = { color: color, at: new Date().toISOString(), by: me }; else delete detail.stickers[CP]; }
+  }
+  function give(id, color, fromList) {
+    var l = find(id) || detail, prev = l ? cur(l) : '', next = prev === color ? '' : color;
+    setLocal(id, next); repaint();
+    api('POST', '/facil/sticker', { id: id, checkpoint: CP, color: next || null }).then(function (r) {
+      if (r.status === 401) return logout('You were signed out. Sign in again.');
+      if (r.status !== 200) { setLocal(id, prev); repaint(); toast('Could not save. Try again.'); }
+    }, function () { setLocal(id, prev); repaint(); toast('Could not save. Check the connection.'); });
+    undo = { id: id, color: prev };
+    toast(id + ': ' + (next ? COLORS[next].word + ' sticker' : 'sticker cleared'), true);
+  }
+  function toast(t, withUndo) {
+    $('toastT').textContent = t; $('toastU').style.display = withUndo ? '' : 'none';
+    $('toast').className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { $('toast').className = 'toast'; }, 6000);
+  }
+  $('toastU').onclick = function () {
+    if (!undo) return; var u = undo; undo = null; $('toast').className = 'toast';
+    setLocal(u.id, u.color); repaint();
+    api('POST', '/facil/sticker', { id: u.id, checkpoint: CP, color: u.color || null });
+  };
+
+  /* ---------- detail ---------- */
+  var MATCH = { yes: 'Yes', part: 'Partly', no: 'No' };
+  function val(v) { if (Array.isArray(v)) return v.length ? v.join(', ') : ''; if (MATCH[v]) return MATCH[v]; return v == null ? '' : String(v); }
+  var SECTIONS = [
+    ['Opening card', 'opening', [['a', 'My first working scenario is'], ['b', 'It works when'], ['c', 'For now, I will leave out'], ['acc', 'Accepted'], ['mod', 'Modified'], ['rej', 'Rejected'], ['nm', 'Name or code']]],
+    ['Mission card', 'card', [['agent', 'Agent'], ['user', 'User'], ['task', 'Task'], ['input', 'First input'], ['exp', 'Expected result'], ['off', 'Off limits'], ['nm', 'Name or code']]],
+    ['Sprint 2 · Tester\'s log', 'card', [['r1.line', 'Run 1 · line judged'], ['r1.match', 'Run 1 · matched the card?'], ['r1.wrong', 'Run 1 · what went wrong'], ['r2.typed', 'Run 2 · what they typed'], ['r2.line', 'Run 2 · line judged'], ['r2.match', 'Run 2 · matched the card?'], ['r2.wrong', 'Run 2 · what went wrong'], ['opinion', 'Opinion']]],
+    ['Sprint 3 · New feature and visitor\'s log', 'card', [['feat', 'New feature'], ['x1.line', 'Run 1 · line judged'], ['x1.match', 'Run 1 · matched the card?'], ['x1.wrong', 'Run 1 · what went wrong'], ['x2.typed', 'Run 2 · what they typed'], ['x2.line', 'Run 2 · line judged'], ['x2.match', 'Run 2 · matched the card?'], ['x2.wrong', 'Run 2 · what went wrong'], ['xop', 'Opinion']]]
+  ];
+  function secHtml(s, forms, openState) {
+    var src = (forms || {})[s[1]] || {}, n = 0;
+    var rows = s[2].map(function (f) { var v = val(src[f[0]]); if (v) n++; return '<dt>' + f[1] + '</dt><dd class="' + (v ? '' : 'none') + '">' + (v ? esc(v) : 'Nothing yet') + '</dd>'; }).join('');
+    return '<details class="sec"' + (openState[s[0]] === false ? '' : ' open') + ' data-s="' + esc(s[0]) + '"><summary>' + esc(s[0]) + '<span>' + n + ' of ' + s[2].length + ' filled</span></summary><dl class="fl">' + rows + '</dl></details>';
+  }
+  function paintDetail() {
+    if (view !== 'detail') return;
+    var host = $('main'), d = detail, openState = {};
+    [].forEach.call(host.querySelectorAll('details.sec'), function (x) { openState[x.dataset.s] = x.open; });
+    var y = window.scrollY;
+    if (!d) { lastDetail = ''; host.innerHTML = '<section class="view"><button class="btn alt back" type="button" id="bk">← All learners</button><h1>' + esc(detailId) + '</h1><p class="sub" style="margin-top:10px">' + (detail === null && detailLoaded ? 'This ID has not joined yet.' : 'Loading…') + '</p></section>'; $('bk').onclick = back; return; }
+    var k = cur(d), t = ago(d.lastTyped);
+    var dh = '<section class="view"><button class="btn alt back" type="button" id="bk">← All learners</button>' +
+      '<div class="dh"><h1>' + esc(d.id) + '</h1>' + chip(k) + '</div>' +
+      '<p class="sub"><span class="dot' + (isOn(d) ? ' on' : '') + '"></span>' + (t ? 'Typed ' + t : 'Not typed yet') + ' · ' + (isOn(d) ? 'online now' : 'not online') + '</p>' +
+      '<div class="give"><h2>Give a sticker</h2><div class="sbs">' + ORDER.map(function (c) { return '<button class="sb ' + c + (k === c ? ' sel' : '') + '" type="button" data-q="' + c + '" aria-pressed="' + (k === c) + '">' + svg(c) + COLORS[c].word + '<small>' + COLORS[c].note + '</small></button>'; }).join('') +
+      '<button class="sb" type="button" data-q="clear">Clear<small>Take the sticker away</small></button></div></div>' +
+      SECTIONS.map(function (s) { return secHtml(s, d.forms, openState); }).join('') + '</section>';
+    if (dh === lastDetail) return;
+    var again = !!lastDetail; lastDetail = dh; host.innerHTML = dh;
+    if (again && host.firstChild) host.firstChild.style.animation = 'none';
+    $('bk').onclick = back;
+    host.querySelector('.sbs').onclick = function (e) { var b = e.target.closest('[data-q]'); if (!b) return; if (b.dataset.q === 'clear') { if (cur(detail)) give(detail.id, cur(detail), false); } else give(detail.id, b.dataset.q, false); };
+    window.scrollTo(0, y);
+  }
+  var detailLoaded = false;
+  function open(id) { location.hash = '#/' + id; }
+  function back() { location.hash = '#/'; }
+  function route() {
+    if (!token) return;
+    var m = /^#\/(colab\d{3})$/.exec(location.hash);
+    clearInterval(timer);
+    if (m) { view = 'detail'; detailId = m[1]; detail = null; detailLoaded = false; lastDetail = ''; $('main').innerHTML = ''; paintDetail(); loadDetail(); timer = setInterval(loadDetail, POLL); window.scrollTo(0, 0); }
+    else { view = 'list'; $('main').innerHTML = ''; window.scrollTo(0, 0); paintList(); loadRoster(); timer = setInterval(loadRoster, POLL); }
+  }
+  function live(ok) { online = ok; var e = $('live'); e.hidden = false; e.className = 'live' + (ok ? '' : ' off'); e.lastChild.textContent = ok ? 'Live' : 'Offline, showing last data'; }
+  function loadRoster() {
+    if (document.hidden) return;
+    api('GET', '/facil/roster').then(function (r) {
+      if (r.status === 401) return logout('You were signed out. Sign in again.');
+      if (r.status === 200 && r.json) { roster = r.json.learners || []; live(true); paintList(); } else live(false);
+    }, function () { live(false); });
+  }
+  function loadDetail() {
+    if (document.hidden) return;
+    api('GET', '/facil/learner?id=' + encodeURIComponent(detailId)).then(function (r) {
+      if (r.status === 401) return logout('You were signed out. Sign in again.');
+      detailLoaded = true;
+      if (r.status === 200 && r.json) { detail = r.json; live(true); } else if (r.status === 404) { detail = null; live(true); } else { live(false); return; }
+      paintDetail();
+    }, function () { live(false); });
+  }
+  function repaint() { if (view === 'list') paintList(); else paintDetail(); }
+
+  /* ---------- info ---------- */
+  var HELP = {
+    login: ['Sign in with your facilitator ID (facil001 to facil099) and the access code.', 'Ask the lead facilitator if you do not have them.'],
+    list: [
+      'Each box at the top counts the learners who joined. Tap a box to filter the list.',
+      '<b>Not checked</b> means the learner joined but has no sticker yet. Red and Yellow are the ones to visit.',
+      'Tap the green, yellow or red square on a row to give that sticker. Tap it again to clear it. Use Undo if you tapped the wrong one.',
+      'The learner sees the sticker at the top right of their screen within a few seconds.',
+      '<b>Typed</b> shows when they last typed in a form. A green dot means they are online now.',
+      'Tap a row to see everything they typed. To find an ID, type its last three digits.'
+    ],
+    detail: [
+      'This page shows what this learner typed, updated every few seconds.',
+      'Give, change or clear their sticker with the big buttons.',
+      'Green: passes twice, no fixes between. Yellow: runs, but the output is flawed. Red: cannot complete.'
+    ]
+  };
+  function openInfo() {
+    var k = view === 'detail' ? 'detail' : view === 'list' ? 'list' : 'login';
+    $('dlgList').innerHTML = HELP[k].map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    $('reset').hidden = !MOCK || view === 'login';
+    $('dlg').className = 'dlg on';
+  }
+  $('info').onclick = openInfo;
+  $('dlgX').onclick = function () { $('dlg').className = 'dlg'; };
+  $('dlg').addEventListener('click', function (e) { if (e.target === $('dlg')) $('dlg').className = 'dlg'; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('dlg').className = 'dlg'; });
+  $('reset').onclick = function () { try { localStorage.removeItem(KST); localStorage.removeItem(KFM); } catch (e) {} jset(KST, seedStickers()); jset(KFM, {}); $('dlg').className = 'dlg'; loadRoster(); };
+  $('out').onclick = function () { logout(''); };
+
+  /* ---------- start ---------- */
+  function start() {
+    $('me').hidden = false; $('me').textContent = me; $('out').hidden = false;
+    if (!/^#\//.test(location.hash)) history.replaceState(null, '', '#/');
+    route();
+  }
+  window.addEventListener('hashchange', route);
+  if (MOCK) $('prev').hidden = false;
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('colab-facil') || 'null'); } catch (e) {}
+  if (saved && saved.token) { token = saved.token; me = saved.id; start(); } else showLogin('');
+})();
+</script>
+</body>
+</html>
+
+
