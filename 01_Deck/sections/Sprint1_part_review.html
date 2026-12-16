@@ -326,20 +326,98 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .mk.no{background:var(--red)}
 .tg{display:inline-block;font-style:normal;font-size:1em;font-weight:700;color:var(--red);background:#F6E3DF;border-radius:.4em;padding:.1em .5em;margin-top:.25em}
 .mt{display:inline-block;font-size:.7em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:.4em;padding:.1em .45em;margin-left:.4em;vertical-align:middle}
-.gu.fx{border:1.5px solid var(--red);position:relative;margin-top:.7em}
+.gu.fx{border:1.5px solid var(--red);position:relative;margin-top:.5em}
 .gu.fx .mt{position:absolute;top:-.75em;right:.5em;margin:0;background:#fff}
 .jline2{font-size:1.3em;font-weight:700;margin-top:.4em}
-.jw .gw{height:18.5em}
-.jw .ga{font-size:.98em;line-height:1.3;margin:.35em 0}
-.jw .ga p{margin:.3em 0}
+.jw .gw{height:21em}
+.jw .ga{font-size:.98em;line-height:1.28;margin:.3em 0}
+.jw .ga p{margin:.25em 0}
 .jw .gu{margin:.4em 0 .35em auto}
-.lp{position:relative;width:36em;height:20em;margin:.6em auto 0}
-.lr{position:absolute;left:0;top:0;width:100%;height:100%}
-.lr .a{fill:none;stroke:#141414;stroke-width:3}
-.lr .f{transform:none}
-.lnode{position:absolute;width:11em;height:3em;margin-left:-5.5em;margin-top:-1.5em;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--white);border:1.5px solid var(--ink);border-radius:.8em;font-size:1.35em;font-weight:700;line-height:1.15;padding:.2em .5em;box-sizing:border-box}
-.lnode.r{border-color:var(--red);color:var(--red)}
-.lc{position:absolute;left:50%;top:50%;width:9em;margin-left:-4.5em;margin-top:-.6em;text-align:center;font-size:1.35em;line-height:1.1;font-weight:800;color:var(--red)}
+/* step 4 journey strip: four checkpoints on a track; one dot runs once per run */
+.js{position:relative;margin-top:.9em;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.js .run{height:1.7em;font-size:1.3em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.js .run span{display:none}
+.js .run .r1{display:inline}
+.js .cps{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.cp{position:relative;margin:0 .6em;background:var(--white);border:2px solid #B9B8B0;border-radius:var(--r);padding:1em .9em;min-height:7.2em;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.5em;font-weight:700;line-height:1.2;color:var(--ink)}
+.cp .mk{position:absolute;bottom:-.65em;right:-.5em;width:1.7em;height:1.7em;border-radius:50%;display:none;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:.95em;line-height:1}
+.cp .patch{position:absolute;left:-.4em;right:-.4em;top:-.5em;height:1em;display:none;background:repeating-linear-gradient(45deg,#F0D9A5 0 .5em,#E9C677 .5em 1em);border-radius:.3em;box-shadow:0 .1em .3em rgba(0,0,0,.18);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#6b4d10;line-height:1;display:none;align-items:center;justify-content:center}
+.js .trk{position:relative;height:1.6em;margin-top:.55em}
+.js .trk::before{content:"";position:absolute;left:0;right:0;top:50%;height:.3em;margin-top:-.15em;background:#D6D5CD;border-radius:.2em}
+.js .trk .n{position:absolute;top:50%;width:.8em;height:.8em;margin:-.4em 0 0 -.4em;border-radius:50%;background:#fff;border:2px solid #B9B8B0}
+.js .dot{position:absolute;top:50%;left:87.5%;width:1.2em;height:1.2em;margin:-.6em 0 0 -.6em;border-radius:50%;background:var(--red);box-shadow:0 0 .7em .25em rgba(201,70,58,.45);opacity:0}
+.js .cap{margin-top:1em;height:2em;font-size:1.6em;font-weight:800;line-height:1.2;text-align:center}
+.js .cap>span{display:none}
+.js .until{height:2.4em;margin-top:.3em;font-size:2.2em;font-weight:900;color:var(--green);opacity:0;text-align:center;line-height:1.2}
+.js .until span{display:inline-block;margin-right:.2em}
+.slide[data-role="fixstep"][data-stp="0"] .cap-0,.slide[data-role="fixstep"][data-stp="1"] .cap-1,.slide[data-role="fixstep"][data-stp="2"] .cap-2,.slide[data-role="fixstep"][data-stp="3"] .cap-3,.slide[data-role="fixstep"][data-stp="4"] .cap-4{display:block}
+.slide[data-role="fixstep"][data-stp="3"] .js .run .r1,.slide[data-role="fixstep"][data-stp="4"] .js .run .r1{display:none}
+.slide[data-role="fixstep"][data-stp="3"] .js .run .r2,.slide[data-role="fixstep"][data-stp="4"] .js .run .r2{display:inline}
+.slide[data-role="fixstep"][data-stp="4"] .until{opacity:1;animation:fadeUp .4s 1.6s both}
+.slide[data-role="fixstep"][data-stp="1"] .dot,.slide[data-role="fixstep"][data-stp="2"] .dot,.slide[data-role="fixstep"][data-stp="3"] .dot{opacity:1}
+.slide[data-role="fixstep"][data-stp="1"] .dot{animation:travel 1.6s linear both}
+.slide[data-role="fixstep"][data-stp="4"] .dot{opacity:1;animation:travel 1.6s linear both}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c2 .patch{display:flex;animation:slideOn .6s .1s both}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c2{animation:shake .5s .15s both}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c2{animation:toGreen .35s .8s both}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c1{animation:tickG .3s .4s both}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c1 .mk{animation:mkIn .3s .5s both}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c3{animation:tickG .3s 1.2s both}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c3 .mk{animation:mkIn .3s 1.3s both}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c4{animation:tickG .3s 1.6s both}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c4 .mk{animation:mkIn .3s 1.7s both}
+@keyframes travel{0%{left:0}25%{left:12.5%}50%{left:37.5%}75%{left:62.5%}100%{left:87.5%}}
+@keyframes tickG{from{background:#fff;border-color:#B9B8B0}to{background:#E4F1EA;border-color:var(--green)}}
+@keyframes toGreen{from{background:#FBF0D9;border-color:var(--amber)}to{background:#E4F1EA;border-color:var(--green)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-.5em)}40%{transform:translateX(.5em)}60%{transform:translateX(-.35em)}80%{transform:translateX(.2em)}}
+@keyframes slideOn{from{opacity:0;transform:translateX(-7em)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(.5em)}to{opacity:1;transform:none}}
+@keyframes mkIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c1{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c1 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c1 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c3{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c3 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c3 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c4{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c4 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c4 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c1{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c1 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c1 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c2{background:#F6E3DF;border-color:var(--red)}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c2 .mk{display:grid;background:var(--red);}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c2 .mk::before{content:"✕"}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c3{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c3 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c3 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c4{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c4 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c4 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c1{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c1 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c1 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c2{background:#FBF0D9;border-color:var(--amber)}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c2 .mk{display:grid;background:var(--amber);}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c2 .mk::before{content:"+"}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c3{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c3 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c3 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c4{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c4 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c4 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c1{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c1 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c1 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c2{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c2 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c2 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c3{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c3 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c3 .mk::before{content:"✓"}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c4{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c4 .mk{display:grid;background:var(--green);}
+.slide[data-role="fixstep"][data-stp="4"] .cp.c4 .mk::before{content:"✓"}
 </style>
 <style>
 /* labels: one place and one size for the small top-left label; the rail names its stations */
@@ -461,21 +539,19 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 </section>
 
 <!-- 6 STEP 4: FIX -->
-<section class="slide" data-role="fixstep" data-steps="4" data-notes="Step 4, the loop. Click 1: test against your journey. Click 2: spot one gap. Click 3: fix one thing. Click 4: rerun, and repeat until it matches. Say: change one thing at a time, so you can see what changed. No example on this slide.">
+<section class="slide" data-role="fixstep" data-steps="4" data-notes="Step 4, the loop, as a journey strip. Opening: four checkpoints from your journey, all neutral, Run 1. Click 1: test against your journey. A dot runs along the track and ticks each checkpoint green as it passes, except Asks about the image. Click 2: spot one gap. Asks about the image shakes and turns red. Click 3: fix one thing. A patch goes on that checkpoint, it turns amber, and the run becomes Run 2. Click 4: rerun. The dot runs the whole track again and every checkpoint turns green. Then: until it matches. Say: change one thing at a time, so you can see what changed. No example on this slide.">
  <div class="k">Sprint 1 · Step 4</div><h2>Test. Fix one thing. Rerun.</h2>
- <div class="lp">
-  <svg class="lr" viewBox="0 0 720 400" aria-hidden="true">
-   <defs><marker id="la" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141414"/></marker></defs>
-   <path class="a f" data-s="2" d="M431 67A230 140 0 0 1 579 157" marker-end="url(#la)"/>
-   <path class="a f" data-s="3" d="M579 243A230 140 0 0 1 431 333" marker-end="url(#la)"/>
-   <path class="a f" data-s="4" d="M289 333A230 140 0 0 1 141 243" marker-end="url(#la)"/>
-   <path class="a f" data-s="4" d="M141 157A230 140 0 0 1 289 67" marker-end="url(#la)"/>
-  </svg>
-  <div class="lnode f" data-s="1" style="left:50%;top:15%">Test against your journey</div>
-  <div class="lnode f" data-s="2" style="left:82%;top:50%">Spot one gap</div>
-  <div class="lnode f" data-s="3" style="left:50%;top:85%">Fix one thing</div>
-  <div class="lnode r f" data-s="4" style="left:18%;top:50%">Rerun</div>
-  <div class="lc f" data-s="4">Until it<br>matches.</div>
+ <div class="js">
+  <div class="run"><span class="r1">Run 1</span><span class="r2">Run 2</span></div>
+  <div class="cps">
+   <div class="cp c1"><b class="mk"></b>Shares notes</div>
+   <div class="cp c2"><span class="patch">patch</span><b class="mk"></b>Asks about the image</div>
+   <div class="cp c3"><b class="mk"></b>Drafts</div>
+   <div class="cp c4"><b class="mk"></b>Preview + “Post this?”</div>
+  </div>
+  <div class="trk"><i class="n" style="left:12.5%"></i><i class="n" style="left:37.5%"></i><i class="n" style="left:62.5%"></i><i class="n" style="left:87.5%"></i><div class="dot"></div></div>
+  <div class="cap"><span class="cap-0">Your journey, four checkpoints.</span><span class="cap-1">Test against your journey</span><span class="cap-2">Spot one gap</span><span class="cap-3">Fix one thing</span><span class="cap-4">Rerun</span></div>
+  <div class="until"><span>✓</span>Until it matches.</div>
  </div>
  <div class="foot">COLAB BUILD · DAY 2</div>
 </section>

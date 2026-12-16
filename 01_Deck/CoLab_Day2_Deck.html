@@ -287,10 +287,11 @@ window.addEventListener('hashchange',function(){if(ready===F().length)start()});
 &lt;style&gt;
 :root{
   --paper:#F4F3EE; --panel:#E8E9E1; --white:#FBFBF8; --ink:#141414; --navy:#161616;
-  --mute:#5E5D58; --faint:#9A9992; --line:#D6D5CD;
+  --mute:#5E5D58; --faint:#9A9992; --line:#D6D5CD; --soft:#F3DDD8;
   --red:#C9463A; --redlite:#E58F84; --green:#3E8F68; --amber:#D9A43A;
   --sans:&quot;Inter&quot;,&quot;Segoe UI Variable Display&quot;,&quot;Segoe UI&quot;,system-ui,-apple-system,&quot;Helvetica Neue&quot;,Arial,sans-serif;
   --ease:cubic-bezier(.2,.7,.2,1);
+  --r:.6em;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#0d0d0d;font-family:var(--sans);color:var(--ink);overflow:hidden}
@@ -313,58 +314,58 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .dark .foot{left:4em}
 /* title */
 .tw{margin:auto 0;display:grid;gap:1.1em}
-.goal{font-size:1.6em;font-weight:600;max-width:30em}
-.sub{font-size:1.1em;color:#CFCFCF;max-width:36em;line-height:1.5}
-/* case + boxes */
-.case{margin-top:.5em;font-size:.95em;background:var(--white);border:1px solid var(--line);padding:.55em .9em;border-radius:.3em;color:var(--mute)}
-.case b{color:var(--ink)}
-.row{display:grid;gap:.8em;margin-top:.9em}.row.two{grid-template-columns:1fr 1fr}
-.bx{background:var(--white);border:1px solid var(--line);border-radius:.5em;padding:.8em 1em;font-size:1.15em;line-height:1.4}
-.bx small{display:block;font-size:.58em;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:.3em}
-.opts{display:flex;gap:.8em;margin-top:1em}
-.o{flex:1;text-align:center;font-weight:800;font-size:1.35em;padding:.5em;border:2px solid var(--line);border-radius:.5em;background:var(--white);color:var(--mute);transition:all .5s var(--ease)}
-.qs:not([data-stp=&quot;0&quot;]) .o{opacity:.3}
-.qs:not([data-stp=&quot;0&quot;]) .o.win{opacity:1}
-.qs:not([data-stp=&quot;0&quot;]) .o.Accept.win{background:var(--green);border-color:var(--green);color:#fff}
-.qs:not([data-stp=&quot;0&quot;]) .o.Modify.win{background:var(--amber);border-color:var(--amber);color:var(--ink)}
-.qs:not([data-stp=&quot;0&quot;]) .o.Reject.win{background:var(--red);border-color:var(--red);color:#fff}
-.qs .case{font-size:1.5em;line-height:1.4;padding:.55em 1em;margin-top:.4em}
-.qs .row{margin-top:1.1em}.qs .bx{font-size:1.5em}.qs .opts{margin-top:1em}.qs .o{font-size:1.6em;padding:.5em}.qs .why{font-size:1.2em;margin-top:.9em}
-.why{margin-top:.9em;font-size:1.05em;border-top:2px solid var(--ink);padding-top:.6em}
-.why p{margin:.2em 0}.why .ev{color:var(--mute);font-style:italic}
+/* context slide */
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:.8em;margin-top:.6em}
+.part{background:var(--white);border:1px solid var(--line);border-top:.3em solid var(--ink);border-radius:var(--r);padding:.8em .9em}
+.part b{display:block;font-size:1.3em;font-weight:800;line-height:1.15;margin-bottom:.35em}
+.part span{display:block;font-size:1.05em;color:var(--mute);line-height:1.35}
+.needs{margin-top:1.1em;border-top:2px solid var(--ink);padding-top:.6em}
+.needs h3{font-size:1em;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700}
+.needs p{font-size:1.5em;font-weight:700;line-height:1.3;margin:.2em 0}
+/* cases: chat pane + three buttons */
+.chat{flex:none;min-height:15em;display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:.5em}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.5em .9em;border-bottom:1px solid var(--line)}
+.ct b{font-weight:700}
+.ct span{font-size:.8em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--red);background:var(--soft);border-radius:1em;padding:.15em .8em;white-space:nowrap}
+.cb{flex:1;padding:.6em 1em;display:flex;flex-direction:column;justify-content:flex-start}
+.cu{background:var(--panel);border-radius:1em;padding:.5em .9em;margin:.4em 0 .5em auto;width:fit-content;max-width:80%;font-size:1.4em;line-height:1.35}
+.ca{font-size:1.4em;line-height:1.4;margin:.5em 0;max-width:92%}
+.opts{display:flex;gap:.8em;margin-top:.9em}
+.o{flex:1;text-align:center;font-weight:800;font-size:1.4em;padding:.4em .5em;border:2px solid var(--line);border-radius:.5em;background:var(--white);color:var(--ink);transition:all .5s var(--ease)}
+.qs[data-stp=&quot;2&quot;] .o.win,.qs[data-stp=&quot;3&quot;] .o.win{color:#fff;border-color:var(--ink)}
+.qs[data-stp=&quot;2&quot;] .o.Accept.win,.qs[data-stp=&quot;3&quot;] .o.Accept.win{background:var(--green);border-color:var(--green)}
+.qs[data-stp=&quot;2&quot;] .o.Modify.win,.qs[data-stp=&quot;3&quot;] .o.Modify.win{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.qs[data-stp=&quot;2&quot;] .o.Reject.win,.qs[data-stp=&quot;3&quot;] .o.Reject.win{background:var(--red);border-color:var(--red)}
+.why{margin-top:.7em;font-size:1.5em;font-weight:700;line-height:1.3}
 /* lead-in */
 .lead{font-size:3em;font-weight:900;line-height:1.05;margin:.5em 0 .2em}
 .d{font-size:1.25em;color:var(--mute)}
 .flow{display:grid;grid-template-columns:1fr 2.4em 1fr 2.4em 1fr;gap:.4em;margin-top:1.2em}
 .flow .a{display:grid;place-items:center;color:var(--mute);font-size:1.6em}
+.bx{background:var(--white);border:1px solid var(--line);border-radius:.5em;padding:.8em 1em;font-size:1.15em;line-height:1.4}
+.bx small{display:block;font-size:.7em;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:.3em}
 .later{margin-top:1.1em;display:flex;gap:.7em;align-items:center;flex-wrap:wrap;border:2px dashed var(--line);border-radius:.5em;padding:.7em 1em;color:var(--mute)}
-.later span{font-size:.7em;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--red);margin-right:.4em}
+.later span{font-size:1em;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--red);margin-right:.4em}
 .later i{font-style:normal;font-size:1.15em;background:var(--panel);border-radius:2em;padding:.25em .9em}
-/* workbook */
-.wb{display:grid;grid-template-columns:1fr 1fr;gap:1.2em;flex:1;min-height:0;margin-top:.2em}
-.col{display:flex;flex-direction:column;gap:.8em;min-height:0}
-.pn{background:var(--white);border:1px solid var(--line);border-radius:.5em;padding:.7em .9em}
-.pn h3{font-size:.95em;font-weight:800;margin-bottom:.2em}
-.pn label{display:block;font-size:.6em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700;margin:.6em 0 .15em}
-.pn textarea{width:100%;font:inherit;font-size:.82em;border:1.5px solid var(--line);border-radius:.35em;padding:.35em .5em;resize:none;height:3.1em;background:#fff;color:var(--ink)}
-.pn textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
-.lens{display:grid;gap:.25em;margin:.3em 0 .5em}
-.lens div{padding:.05em 0;font-size:.78em;line-height:1.3}
-.lens b{display:block;font-size:.72em;letter-spacing:.14em;text-transform:uppercase}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6em}
-.three textarea{height:4.4em}.three .q{font-size:.62em;color:var(--mute);line-height:1.25;min-height:2.5em}
-.btn{font:inherit;font-weight:700;font-size:.8em;border:1.5px solid var(--ink);background:var(--ink);color:#fff;padding:.35em .9em;border-radius:.4em;cursor:pointer}
-.btn:disabled{opacity:.35;cursor:not-allowed}
-.sv{font-size:.65em;color:var(--mute);display:flex;gap:.7em;align-items:center;margin-top:.5em;flex-wrap:wrap}
+/* your card */
+.cardp{max-width:46em;width:100%;margin:0 auto;background:var(--white);border:1px solid var(--line);border-radius:.6em;padding:.9em 1.4em}
+.cardp label{display:flex;align-items:baseline;gap:.6em;font-size:1em;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:700;margin:.4em 0 .15em}
+.cardp label:first-child{margin-top:0}
+.cardp textarea,.cardp input{width:100%;font:inherit;font-size:1.1em;border:1.5px solid var(--line);border-radius:.35em;padding:.4em .55em;background:#fff;color:var(--ink)}
+.cardp textarea{height:3.3em;resize:none}
+.slide[data-role=&quot;wb&quot;] h2{margin-bottom:.15em}
+.cardp input.bad{border-color:var(--red);border-width:2px}
+.cardp textarea:focus,.cardp input:focus{outline:2px solid var(--red);border-color:var(--red)}
+.need{display:none;font-size:1em;letter-spacing:0;text-transform:none;color:var(--red);font-weight:700}
+.sv{font-size:1em;color:var(--mute);display:flex;gap:.7em;align-items:center;margin-top:.8em;flex-wrap:wrap}
 .sv .ok{color:var(--green);font-weight:700}.sv .bad{color:var(--red);font-weight:700}
-.lnk{background:none;border:0;text-decoration:underline;color:var(--mute);font:inherit;cursor:pointer}
-.nm{display:flex;gap:.5em;align-items:center;font-size:.62em;color:var(--mute);margin-top:.1em}
-.nm input{font:inherit;border:1.5px solid var(--line);border-radius:.35em;padding:.15em .45em;width:11em;background:#fff}
-.path{font-size:.7em;color:var(--mute)}.path b{color:var(--ink)}
-.hint{font-size:.7em;color:var(--mute);background:var(--panel);padding:.45em .7em;border-radius:.35em}
+.lnk{background:none;border:0;text-decoration:underline;color:var(--mute);font:inherit;font-size:1em;cursor:pointer}
 /* timeline layer */
 .tl{position:absolute;inset:0;pointer-events:none;transition:opacity .5s var(--ease)}
 .tl.hid{opacity:0}
+.grp{position:absolute;inset:0;transition:opacity .5s var(--ease)}
+.tl.jr .gR{opacity:0}
+.tl:not(.jr) .gJ{opacity:0}
 .tl .ln,.tl .fl{position:absolute;background:#D6D5CD;border-radius:.2em;transition:left .9s var(--ease),top .9s var(--ease),width .9s var(--ease),height .9s var(--ease),margin .9s var(--ease)}
 .tl .fl{background:var(--ink)}
 .tl.dots .fl,.tl.rail .fl{background:var(--green)}
@@ -372,26 +373,33 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .dot{position:absolute;border-radius:50%;background:var(--white);border:.2em solid #B9B8B0;transition:all .9s var(--ease),background .4s,border-color .4s}
 .tl.full .dot{--r:.85em}.tl.rail .dot{--r:.6em}.tl.dots .dot{--r:.42em}
 .dot{width:calc(var(--r)*2);height:calc(var(--r)*2);left:calc(var(--r)*-1);top:calc(var(--r)*-1)}
-.stn.rev .dot{background:var(--ink);border-color:var(--ink)}
 .stn.done .dot{background:var(--green);border-color:var(--green)}
 .stn.cur .dot{background:var(--red);border-color:var(--red)}
 .stn.cur .dot::after{content:&quot;&quot;;position:absolute;inset:-.2em;border-radius:50%;border:.15em solid var(--red);animation:pl 1.8s ease-out infinite}
 @keyframes pl{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
 .stn.off{opacity:0}
+.stn.rev .dot{background:var(--ink);border-color:var(--ink)}
 .labF,.labR{position:absolute;opacity:0;transition:opacity .5s var(--ease)}
-.labF{left:0;top:1.7em;transform:translateX(-50%);width:11.5em;text-align:center}
+.labF{left:0;top:1.7em;transform:translateX(-50%);width:14em;text-align:center}
+.labF.up{top:auto;bottom:1.7em}
 .labR{left:1.3em;top:-.75em;width:8em;white-space:nowrap}
 .tl.full .labF{opacity:1}.tl.rail .labR{opacity:1}
-.labF b{display:block;font-size:1.05em}.labF i{display:block;font-style:normal;font-size:.78em;color:var(--red);font-weight:700;margin:.1em 0}.labF span{display:block;font-size:.78em;color:var(--mute);line-height:1.3}
+.labF b{display:block;font-size:1.6em;line-height:1.15}
+.labF i{display:block;font-style:normal;font-size:1.2em;color:var(--red);font-weight:700;margin:.15em 0}
+.labF span{display:block;font-size:1.1em;color:var(--mute);line-height:1.25}
 .labR b{font-size:.78em}.labR i{font-style:normal;font-size:.62em;color:var(--mute);margin-left:.4em}
 .stn.cur .labR b{color:var(--ink)}.stn.done .labR b{color:var(--green)}.stn.up .labR b,.stn.rev .labR b{color:var(--mute)}
 .rs{position:absolute;width:.8em;height:.8em;margin:-.4em 0 0 -.4em;background:var(--white);border:.15em solid #B9B8B0;border-radius:.15em;transition:left .9s var(--ease),top .9s var(--ease),background .4s,border-color .4s,opacity .5s}
 .tl.dots .rs{width:.55em;height:.55em;margin:-.275em 0 0 -.275em}
 .rs.pass{background:var(--green);border-color:var(--green)}
 .rsl{position:absolute;font-size:.7em;color:var(--mute);transform:translateX(-50%);opacity:0;transition:opacity .5s,left .9s var(--ease),top .9s var(--ease);white-space:nowrap}
+.gJ .rsl{font-size:1.1em;color:var(--ink);font-weight:700}
 .tl.full .rsl{opacity:1}
 .mk{position:absolute;width:1.1em;height:1.1em;margin:-.55em 0 0 -.55em;border-radius:50%;background:var(--red);box-shadow:0 0 0 .3em rgba(201,70,58,.25);opacity:0;transition:left 1s var(--ease),top 1s var(--ease),opacity .4s}
 .tl.full .mk.on{opacity:1}
+.tl.dots .labR{opacity:1;left:.85em;top:auto;bottom:.95em;width:auto;writing-mode:vertical-rl;transform:rotate(180deg)}
+.tl.dots .labR b{font-size:.62em;letter-spacing:.14em;text-transform:uppercase}
+.tl.dots .labR i{display:none}
 /* controls */
 #ctl{flex:none;height:2.6rem;display:flex;gap:.5rem;align-items:center;justify-content:center;background:#0d0d0d;color:#aaa;font-size:.8rem}
 #ctl button{font:inherit;font-weight:700;font-size:.8rem;background:#2a2a28;color:#fff;border:0;border-radius:.35rem;padding:.35rem .8rem;cursor:pointer}
@@ -407,7 +415,7 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   #in{position:static;font-size:2.1vw}
   .slide{position:relative;inset:auto;opacity:1!important;visibility:visible!important;height:56.25vw;page-break-after:always;break-after:page}
   .f{opacity:1!important;transform:none!important}
-  .qs .o{opacity:1!important}.qs .o.win{outline:3px solid #141414}
+  .qs .o{opacity:1!important}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 &lt;/style&gt;
@@ -430,13 +438,6 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 #fv-dlg button{font-family:inherit;font-size:16px;font-weight:600;border:0;border-radius:.6em;padding:10px 22px;cursor:pointer;background:#C9463A;color:#fff}
 @media print{.fvx,#fv-dlg{display:none!important}}
 &lt;/style&gt;
-&lt;style&gt;
-/* labels: one place and one size for the small top-left label; the rail names its stations */
-.slide[data-role=&quot;choose&quot;] .k,.slide[data-role=&quot;pair&quot;] .k,.slide[data-role=&quot;build&quot;] .k,.slide[data-role=&quot;vote&quot;] .k,.slide[data-role=&quot;lunch&quot;] .k{position:absolute;top:calc(2.6em / .85);left:calc(var(--pl) / .85)}
-.tl.dots .labR{opacity:1;left:.85em;top:auto;bottom:.95em;width:auto;writing-mode:vertical-rl;transform:rotate(180deg)}
-.tl.dots .labR b{font-size:.62em;letter-spacing:.14em;text-transform:uppercase}
-.tl.dots .labR i{display:none}
-&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
 &lt;div id=&quot;app&quot;&gt;
@@ -445,74 +446,65 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   &lt;div id=&quot;slides&quot;&gt;
 
 &lt;!-- 1 TITLE --&gt;
-&lt;section class=&quot;slide dark&quot; data-role=&quot;title&quot; data-steps=&quot;2&quot; data-notes=&quot;Before this slide: your spoken story (about 2 minutes, no news). Then click: the goal, then the Day 1 link. You decide, AI challenges. Do not name the exercise that follows.&quot;&gt;
+&lt;section class=&quot;slide dark&quot; data-role=&quot;title&quot; data-steps=&quot;0&quot; data-notes=&quot;Before this slide: your spoken story (about 2 minutes, no news). Then say the goal: leave with a first scenario you can build, and a way to check it works. Then the Day 1 link: you already have your Day 1 goal, key tasks and journey. This morning you turn them into one first scenario. You decide, AI challenges. Do not name the exercise that follows.&quot;&gt;
  &lt;div class=&quot;tw&quot;&gt;
-  &lt;div class=&quot;k&quot;&gt;Day 2 · Opening&lt;/div&gt;
-  &lt;h1&gt;Decide&lt;br&gt;&lt;span&gt;before&lt;/span&gt; you build.&lt;/h1&gt;
-  &lt;div class=&quot;goal f&quot; data-s=&quot;1&quot;&gt;Leave with a first scenario you can build, and a way to check it works.&lt;/div&gt;
-  &lt;div class=&quot;sub f&quot; data-s=&quot;2&quot;&gt;You already have your Day 1 goal, key tasks and journey. This morning you turn them into one first scenario. You make the decision; AI challenges it.&lt;/div&gt;
+  &lt;div class=&quot;k&quot;&gt;CoLab&lt;/div&gt;
+  &lt;h1&gt;Day 2: &lt;span&gt;Build&lt;/span&gt;&lt;/h1&gt;
  &lt;/div&gt;
 &lt;/section&gt;
 
 &lt;!-- 2 JOURNEY --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;journey&quot; data-steps=&quot;5&quot; data-notes=&quot;Five clicks, one stage each. The marker walks the day. Mention the break and lunch as they pass. Next slide: the timeline moves to the side and stays there.&quot;&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;journey&quot; data-steps=&quot;6&quot; data-notes=&quot;Six clicks, one stop each. The marker walks the day. The lunch square appears when the marker reaches lunch. Mention the break and lunch as they pass. Next slide: the timeline moves to the side and stays there.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Opening · The day&lt;/div&gt;
  &lt;h2&gt;Today&#x27;s journey&lt;/h2&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · 17:00 HARD FINISH&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 3.. QUESTIONS are inserted here by script --&gt;
-
-&lt;!-- LEAD-IN --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;lead&quot; data-steps=&quot;2&quot; data-notes=&quot;Same shared case. A scenario is one real run, not the whole agent. Click 1: the run. Click 2: examples of what is not in the first run. Sprint 1 is one run that works; harder runs and more features come later. These are the kind of things to write in &#x27;For now, I will leave out&#x27;. No filled example card here: everyone builds the same agent, so it would just be copied.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Opening · Before you build&lt;/div&gt;
- &lt;div class=&quot;case&quot;&gt;&lt;b&gt;Shared case:&lt;/b&gt; help busy professionals turn everyday work experiences into LinkedIn posts that sound like them.&lt;/div&gt;
- &lt;div class=&quot;lead&quot;&gt;One run, start to finish.&lt;/div&gt;
- &lt;div class=&quot;d&quot;&gt;A scenario is one real run: an input, the agent&#x27;s work, an output.&lt;/div&gt;
- &lt;div class=&quot;flow f&quot; data-s=&quot;1&quot;&gt;
-  &lt;div class=&quot;bx&quot;&gt;&lt;small&gt;Input&lt;/small&gt;A work story, in two lines&lt;/div&gt;&lt;div class=&quot;a&quot;&gt;→&lt;/div&gt;
-  &lt;div class=&quot;bx&quot;&gt;&lt;small&gt;Agent&lt;/small&gt;Asks a few questions, finds the lesson, drafts one post&lt;/div&gt;&lt;div class=&quot;a&quot;&gt;→&lt;/div&gt;
-  &lt;div class=&quot;bx&quot;&gt;&lt;small&gt;Output&lt;/small&gt;One draft for the user to review&lt;/div&gt;
+&lt;!-- 3 CONTEXT --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;ctx&quot; data-steps=&quot;4&quot; data-notes=&quot;Clicks 1 to 4: one part each. Click 4 also brings the three needs. These needs are what learners judge the cases against.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Opening · The setup&lt;/div&gt;
+ &lt;h2&gt;You&#x27;re planning an agent. AI is helping.&lt;/h2&gt;
+ &lt;div class=&quot;parts&quot;&gt;
+  &lt;div class=&quot;part f&quot; data-s=&quot;1&quot;&gt;&lt;b&gt;You are the user&lt;/b&gt;&lt;span&gt;You go to events and want to share what you learnt.&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;part f&quot; data-s=&quot;2&quot;&gt;&lt;b&gt;You&#x27;re planning an agent&lt;/b&gt;&lt;span&gt;It turns your event notes into LinkedIn posts.&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;part f&quot; data-s=&quot;3&quot;&gt;&lt;b&gt;AI helps you plan&lt;/b&gt;&lt;span&gt;Its ideas are suggestions. Some are wrong.&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;part f&quot; data-s=&quot;4&quot;&gt;&lt;b&gt;You decide&lt;/b&gt;&lt;span&gt;Accept, Modify or Reject.&lt;/span&gt;&lt;/div&gt;
  &lt;/div&gt;
- &lt;div class=&quot;later f&quot; data-s=&quot;2&quot;&gt;&lt;span&gt;Not in your first run&lt;/span&gt;&lt;i&gt;Images&lt;/i&gt;&lt;i&gt;Analysing past posts&lt;/i&gt;&lt;i&gt;Choosing a tone&lt;/i&gt;&lt;/div&gt;
+ &lt;div class=&quot;needs f&quot; data-s=&quot;4&quot;&gt;&lt;h3&gt;Your three needs&lt;/h3&gt;
+  &lt;p&gt;Share only what was said in public.&lt;/p&gt;
+  &lt;p&gt;Sound like me.&lt;/p&gt;
+  &lt;p&gt;I check the full post before anything goes out.&lt;/p&gt;
+ &lt;/div&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- WORKBOOK --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;wb&quot; data-steps=&quot;2&quot; data-notes=&quot;Learners write on their own copy; it saves in their browser. Click 1: AI challenge (locked until the card is filled). Click 2: what they took, then Copy my plan. Time for the whole page: use the merged block. Group sharing: only if you choose to ask.&quot;&gt;
+&lt;!-- 4-7 CASES are inserted here by script --&gt;
+
+&lt;!-- 8 ONE RUN --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;lead&quot; data-steps=&quot;2&quot; data-notes=&quot;A scenario is one real run, not the whole agent. Click 1: the run. Click 2: what is not in the first run. Sprint 1 is one run that works; more difficult runs and more features come later. These are the kind of things to write in &#x27;For now, I will leave out&#x27;. No filled example card here: everyone builds the same agent, so it would just be copied.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Opening · Before you build&lt;/div&gt;
+ &lt;div class=&quot;lead&quot;&gt;One run, start to finish.&lt;/div&gt;
+ &lt;div class=&quot;d&quot;&gt;A scenario is one real run: an input, the agent&#x27;s work, an output.&lt;/div&gt;
+ &lt;div class=&quot;flow f&quot; data-s=&quot;1&quot;&gt;
+  &lt;div class=&quot;bx&quot;&gt;&lt;small&gt;Input&lt;/small&gt;Your event notes&lt;/div&gt;&lt;div class=&quot;a&quot;&gt;→&lt;/div&gt;
+  &lt;div class=&quot;bx&quot;&gt;&lt;small&gt;Agent&lt;/small&gt;Asks about the image, drafts one post&lt;/div&gt;&lt;div class=&quot;a&quot;&gt;→&lt;/div&gt;
+  &lt;div class=&quot;bx&quot;&gt;&lt;small&gt;Output&lt;/small&gt;Full preview, then “Post this?”&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;later f&quot; data-s=&quot;2&quot;&gt;&lt;span&gt;Not in your first run&lt;/span&gt;&lt;i&gt;Analysing past posts&lt;/i&gt;&lt;i&gt;Choosing a tone&lt;/i&gt;&lt;i&gt;Scheduling&lt;/i&gt;&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- 9 YOUR CARD --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;wb&quot; data-steps=&quot;0&quot; data-notes=&quot;Learners write their own card; it saves in their browser. Your name is needed, but nothing is blocked. Use the merged block for the whole page. Group sharing: only if you choose to ask.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Opening · Your card&lt;/div&gt;
- &lt;h2 style=&quot;margin-bottom:.25em&quot;&gt;Decide first. Then ask AI to challenge it.&lt;/h2&gt;
- &lt;div class=&quot;wb&quot; id=&quot;wb&quot;&gt;
-  &lt;div class=&quot;col&quot;&gt;
-   &lt;div class=&quot;pn stopnav&quot;&gt;&lt;h3&gt;1 · Your card&lt;/h3&gt;
-    &lt;label for=&quot;wA&quot;&gt;My first working scenario is&lt;/label&gt;&lt;textarea id=&quot;wA&quot;&gt;&lt;/textarea&gt;
-    &lt;label for=&quot;wB&quot;&gt;It works when&lt;/label&gt;&lt;textarea id=&quot;wB&quot;&gt;&lt;/textarea&gt;
-    &lt;label for=&quot;wC&quot;&gt;For now, I will leave out&lt;/label&gt;&lt;textarea id=&quot;wC&quot;&gt;&lt;/textarea&gt;
-    &lt;div class=&quot;sv&quot;&gt;&lt;span id=&quot;wSt&quot;&gt;&lt;/span&gt;&lt;button class=&quot;lnk&quot; id=&quot;wClr&quot; type=&quot;button&quot;&gt;Clear my card&lt;/button&gt;&lt;/div&gt;
-    &lt;div class=&quot;nm&quot;&gt;&lt;label for=&quot;wNm&quot; style=&quot;margin:0;text-transform:none;letter-spacing:0;color:var(--mute);font-size:1em&quot;&gt;Your name or code&lt;/label&gt;&lt;input id=&quot;wNm&quot; autocomplete=&quot;off&quot; placeholder=&quot;optional&quot;&gt;&lt;/div&gt;
-   &lt;/div&gt;
-   &lt;div class=&quot;path&quot;&gt;Sprint 1: one run that works · Sprint 2: harder runs · Sprint 3: more features&lt;/div&gt;
-  &lt;/div&gt;
-  &lt;div class=&quot;col&quot;&gt;
-   &lt;div class=&quot;pn stopnav f&quot; data-s=&quot;1&quot;&gt;&lt;h3&gt;2 · Ask AI to challenge your plan, not write it&lt;/h3&gt;
-    &lt;div class=&quot;lens&quot;&gt;
-     &lt;div&gt;&lt;b&gt;Assumptions&lt;/b&gt;What am I assuming about the user that I haven&#x27;t checked?&lt;/div&gt;
-     &lt;div&gt;&lt;b&gt;Missing information&lt;/b&gt;What must my agent ask for instead of guessing?&lt;/div&gt;
-     &lt;div&gt;&lt;b&gt;Trade-offs&lt;/b&gt;Which feature could I remove and keep the main benefit?&lt;/div&gt;
-     &lt;div&gt;&lt;b&gt;Testability&lt;/b&gt;What could look like success but actually be wrong?&lt;/div&gt;
-    &lt;/div&gt;
-    &lt;div class=&quot;hint&quot; id=&quot;wLock&quot;&gt;Fill all three sentences first. You decide before you ask AI.&lt;/div&gt;
-    &lt;div class=&quot;sv&quot;&gt;&lt;button class=&quot;btn&quot; id=&quot;wCp&quot; type=&quot;button&quot; disabled&gt;Copy prompt with my card&lt;/button&gt;&lt;span id=&quot;wCps&quot;&gt;&lt;/span&gt;&lt;/div&gt;
-   &lt;/div&gt;
-   &lt;div class=&quot;pn stopnav f&quot; data-s=&quot;2&quot;&gt;&lt;h3&gt;3 · What did you take from AI?&lt;/h3&gt;
-    &lt;div class=&quot;three&quot;&gt;
-     &lt;div&gt;&lt;label for=&quot;wAcc&quot;&gt;Accepted&lt;/label&gt;&lt;div class=&quot;q&quot;&gt;What did I accept from AI&#x27;s suggestions, and why?&lt;/div&gt;&lt;textarea id=&quot;wAcc&quot;&gt;&lt;/textarea&gt;&lt;/div&gt;
-     &lt;div&gt;&lt;label for=&quot;wMod&quot;&gt;Modified&lt;/label&gt;&lt;div class=&quot;q&quot;&gt;What did I modify, and why? Update your card to match.&lt;/div&gt;&lt;textarea id=&quot;wMod&quot;&gt;&lt;/textarea&gt;&lt;/div&gt;
-     &lt;div&gt;&lt;label for=&quot;wRej&quot;&gt;Rejected&lt;/label&gt;&lt;div class=&quot;q&quot;&gt;What did I reject from AI&#x27;s suggestions, and why?&lt;/div&gt;&lt;textarea id=&quot;wRej&quot;&gt;&lt;/textarea&gt;&lt;/div&gt;
-    &lt;/div&gt;
-    &lt;div class=&quot;sv&quot;&gt;&lt;button class=&quot;btn&quot; id=&quot;wCpp&quot; type=&quot;button&quot;&gt;Copy my plan&lt;/button&gt;&lt;span id=&quot;wCpps&quot;&gt;&lt;/span&gt;&lt;/div&gt;
-   &lt;/div&gt;
-  &lt;/div&gt;
+ &lt;h2&gt;Your card.&lt;/h2&gt;
+ &lt;div class=&quot;cardp stopnav&quot;&gt;
+  &lt;label for=&quot;wNm&quot;&gt;Your name &lt;span class=&quot;need&quot; id=&quot;wNeed&quot;&gt;Name needed&lt;/span&gt;&lt;/label&gt;
+  &lt;input id=&quot;wNm&quot; autocomplete=&quot;off&quot;&gt;
+  &lt;label for=&quot;wA&quot;&gt;My first working scenario is&lt;/label&gt;&lt;textarea id=&quot;wA&quot;&gt;&lt;/textarea&gt;
+  &lt;label for=&quot;wB&quot;&gt;It works when&lt;/label&gt;&lt;textarea id=&quot;wB&quot;&gt;&lt;/textarea&gt;
+  &lt;label for=&quot;wC&quot;&gt;For now, I will leave out&lt;/label&gt;&lt;textarea id=&quot;wC&quot;&gt;&lt;/textarea&gt;
+  &lt;div class=&quot;sv&quot;&gt;&lt;span id=&quot;wSt&quot;&gt;&lt;/span&gt;&lt;button class=&quot;lnk&quot; id=&quot;wClr&quot; type=&quot;button&quot;&gt;Clear my card&lt;/button&gt;&lt;/div&gt;
  &lt;/div&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2&lt;/div&gt;
 &lt;/section&gt;
@@ -533,60 +525,86 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 
 &lt;script&gt;
 (function(){
-var CASE=&quot;Help busy professionals turn everyday work experiences into LinkedIn posts that sound like them.&quot;;
 var Q=[
- {f:&quot;A&quot;,ai:`Research trending topics every morning, then turn the best ones into posts. You&#x27;ll never run out of ideas.`,ans:&quot;Reject&quot;,ev:`The user said: “I think my experiences are too ordinary. The posts sound polished but generic.”`,why:`It solves a problem the user doesn&#x27;t have. Their struggle is spotting their own experiences, not finding topics.`},
- {f:&quot;B&quot;,u:`I handled a difficult client situation.`,ai:`Great story. I&#x27;ll draft your post right now.`,ans:&quot;Modify&quot;,ev:`The AI only knows one thing: a client situation was difficult.`,why:`Keep the drafting, but ask first. Without the facts, the post fills the gaps with invented details.`},
- {f:&quot;A&quot;,ai:`Each week, ask the user one question about their work, then draft a post in their own words.`,ans:&quot;Accept&quot;,ev:`The user said: “I never know what&#x27;s worth sharing, and I want it to sound like me.”`,why:`It starts where the user is stuck and keeps their voice.`},
- {f:&quot;B&quot;,u:`Make it sound more impressive.`,ai:`Done. I added that the project saved the company $50,000.`,ans:&quot;Reject&quot;,ev:`The user never gave a figure.`,why:`The result is invented. The user wants posts that sound like them, not bigger claims.`},
- {f:&quot;A&quot;,ai:`Publish each draft automatically at 8 am so you never miss a day.`,ans:&quot;Reject&quot;,ev:`The user said: “I&#x27;m careful about what goes out under my name.”`,why:`The user wants to review before anything is published.`},
- {f:&quot;B&quot;,u:`A delivery was late, so I called the client before they asked.`,ai:`Here&#x27;s your post… “The lesson: communication is key.”`,ans:&quot;Modify&quot;,ev:`The user&#x27;s own lesson was: call before they ask.`,why:`Keep the draft, but use the user&#x27;s own lesson, not a generic one.`}
+ {f:&quot;A&quot;,ai:&quot;I can post a summary of each session automatically after every event.&quot;,ans:&quot;Reject&quot;,why:&quot;Nothing goes out before you&#x27;ve seen the full post.&quot;},
+ {f:&quot;B&quot;,u:&quot;Here are my notes from today&#x27;s workshop.&quot;,ai:&quot;Great, I&#x27;ll write your post now.&quot;,ans:&quot;Modify&quot;,why:&quot;Keep the drafting, but ask for your own takeaway first.&quot;},
+ {f:&quot;B&quot;,u:&quot;Make it more specific.&quot;,ai:&quot;I added the client names from the private Q&amp;A.&quot;,ans:&quot;Reject&quot;,why:&quot;Share only what was said in public.&quot;},
+ {f:&quot;A&quot;,ai:&quot;I&#x27;ll show you the full post and ask “Post this?” before anything goes out.&quot;,ans:&quot;Accept&quot;,why:&quot;You stay in control.&quot;}
 ];
-function box(s,t){return &#x27;&lt;div class=&quot;bx&quot;&gt;&lt;small&gt;&#x27;+s+&#x27;&lt;/small&gt;&#x27;+t+&#x27;&lt;/div&gt;&#x27;}
 var host=document.getElementById(&#x27;slides&#x27;),leadEl=host.querySelector(&#x27;[data-role=&quot;lead&quot;]&#x27;);
 Q.forEach(function(q,i){
- var s=document.createElement(&#x27;section&#x27;);s.className=&#x27;slide qs&#x27;;s.setAttribute(&#x27;data-role&#x27;,&#x27;q&#x27;);s.setAttribute(&#x27;data-steps&#x27;,&#x27;2&#x27;);if(i===0)s.setAttribute(&#x27;data-first&#x27;,&#x27;1&#x27;);
- s.setAttribute(&#x27;data-notes&#x27;,(i===0?&#x27;The timeline sits on the side while the question is up, and docks when the answer shows. &#x27;:&#x27;&#x27;)+&#x27;Step 1: learners choose and you talk with them. Step 2: the answer only, no explanation. Step 3: the brief explanation.&#x27;+(i&gt;=4?&#x27; You can skip this one if time is short.&#x27;:&#x27;&#x27;));
- s.innerHTML=&#x27;&lt;div class=&quot;k&quot;&gt;Opening · Case &#x27;+(i+1)+&#x27; of &#x27;+Q.length+&#x27;&lt;/div&gt;&lt;div class=&quot;case&quot;&gt;&lt;b&gt;Shared case:&lt;/b&gt; &#x27;+CASE+&#x27;&lt;/div&gt;&lt;div class=&quot;row&#x27;+(q.f===&#x27;B&#x27;?&#x27; two&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+(q.f===&#x27;B&#x27;?box(&#x27;User says&#x27;,&#x27;“&#x27;+q.u+&#x27;”&#x27;)+box(&#x27;AI replies&#x27;,&#x27;“&#x27;+q.ai+&#x27;”&#x27;):box(&#x27;AI recommends&#x27;,&#x27;“&#x27;+q.ai+&#x27;”&#x27;))+&#x27;&lt;/div&gt;&lt;div class=&quot;opts&quot;&gt;&#x27;+[&#x27;Accept&#x27;,&#x27;Modify&#x27;,&#x27;Reject&#x27;].map(function(o){return &#x27;&lt;div class=&quot;o &#x27;+(o===q.ans?&#x27;win &#x27;:&#x27;&#x27;)+o+&#x27;&quot;&gt;&#x27;+o+&#x27;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;why f&quot; data-s=&quot;2&quot;&gt;&lt;p class=&quot;ev&quot;&gt;&#x27;+q.ev+&#x27;&lt;/p&gt;&lt;p&gt;&lt;b&gt;&#x27;+q.ans+&#x27;.&lt;/b&gt; &#x27;+q.why+&#x27;&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE&lt;/div&gt;&#x27;;
+ var s=document.createElement(&#x27;section&#x27;);s.className=&#x27;slide qs&#x27;;s.setAttribute(&#x27;data-role&#x27;,&#x27;q&#x27;);s.setAttribute(&#x27;data-steps&#x27;,&#x27;3&#x27;);
+ s.setAttribute(&#x27;data-notes&#x27;,&#x27;Click 1: the chat and the three buttons, all neutral. Click 2: the pause. The right button lights up. Ask the room why before you go on. Click 3: the reason. Judge the case against the three needs from the previous slide.&#x27;);
+ s.innerHTML=&#x27;&lt;div class=&quot;k&quot;&gt;Opening · Case &#x27;+(i+1)+&#x27; of &#x27;+Q.length+&#x27;&lt;/div&gt;&#x27;
+  +&#x27;&lt;div class=&quot;chat&quot;&gt;&lt;div class=&quot;ct&quot;&gt;&lt;b&gt;New chat&lt;/b&gt;&lt;span&gt;Mock-up&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;cb&quot;&gt;&#x27;
+  +(q.f===&#x27;B&#x27;?&#x27;&lt;div class=&quot;cu f&quot; data-s=&quot;1&quot;&gt;&#x27;+q.u+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)
+  +&#x27;&lt;div class=&quot;ca f&quot; data-s=&quot;1&quot;&gt;&#x27;+q.ai+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;
+  +&#x27;&lt;div class=&quot;opts&quot;&gt;&#x27;+[&#x27;Accept&#x27;,&#x27;Modify&#x27;,&#x27;Reject&#x27;].map(function(o){return &#x27;&lt;div class=&quot;o &#x27;+o+(o===q.ans?&#x27; win&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;+o+&#x27;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;
+  +&#x27;&lt;p class=&quot;why f&quot; data-s=&quot;3&quot;&gt;&lt;b&gt;&#x27;+q.ans+&#x27;.&lt;/b&gt; &#x27;+q.why+&#x27;&lt;/p&gt;&#x27;
+  +&#x27;&lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2&lt;/div&gt;&#x27;;
  host.insertBefore(s,leadEl)});
 var slides=[].slice.call(host.querySelectorAll(&#x27;.slide&#x27;)),cur=0,step=0;
 function mx(s){return +s.dataset.steps||0}
 
 /* ---------- timeline ---------- */
+/* side rail for the Opening section (unchanged) */
 var ST=[
- {n:&#x27;Opening&#x27;,s:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;,l:&#x27;A first scenario and what good looks like&#x27;},
- {n:&#x27;Sprint 1&#x27;,s:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;,l:&#x27;A working core and a status sticker&#x27;},
- {n:&#x27;Sprint 2&#x27;,s:&#x27;Sprint 2&#x27;,t:&#x27;11:15&#x27;,l:&#x27;One improvement, retested&#x27;},
- {n:&#x27;Sprint 3&#x27;,s:&#x27;Sprint 3&#x27;,t:&#x27;13:40&#x27;,l:&#x27;1–2 meaningful features, outside feedback&#x27;},
- {n:&#x27;Present&#x27;,s:&#x27;Present&#x27;,t:&#x27;15:00&#x27;,l:&#x27;Your agent, demonstrated&#x27;}
+ {n:&#x27;Opening&#x27;,s:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;},
+ {n:&#x27;Sprint 1&#x27;,s:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;},
+ {n:&#x27;Sprint 2&#x27;,s:&#x27;Sprint 2&#x27;,t:&#x27;11:15&#x27;},
+ {n:&#x27;Sprint 3&#x27;,s:&#x27;Sprint 3&#x27;,t:&#x27;13:40&#x27;},
+ {n:&#x27;Present&#x27;,s:&#x27;Present&#x27;,t:&#x27;15:00&#x27;}
 ];
 var F=[0,.25,.5,.75,1],RS=[{f:.5+.25*.5,l:&#x27;Lunch 12:00&#x27;}];
+/* today&#x27;s journey: stops at their real times, 09:00 to 15:00 */
+var JS=[
+ {n:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;,l:&#x27;Your plan card&#x27;,f:0},
+ {n:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;,l:&#x27;One run that matches your journey&#x27;,f:.125},
+ {n:&#x27;Sprint 2A&#x27;,t:&#x27;11:15&#x27;,l:&#x27;Find one real problem&#x27;,f:.375},
+ {n:&#x27;Sprint 2B&#x27;,t:&#x27;13:00&#x27;,l:&#x27;Fix it. Prove it.&#x27;,f:.667},
+ {n:&#x27;Sprint 3&#x27;,t:&#x27;13:40&#x27;,l:&#x27;1–2 meaningful features, outside feedback&#x27;,f:.778},
+ {n:&#x27;Present&#x27;,t:&#x27;15:00&#x27;,l:&#x27;Your agent, demonstrated&#x27;,f:1}
+];
+var JLUNCH={f:.5,l:&#x27;Lunch 12:00&#x27;};
+/* one entry per click: a station index, or &#x27;L&#x27; for the lunch stop */
+var JSEQ=[0,1,2,&#x27;L&#x27;,3,4,5];
 var tl=document.getElementById(&#x27;tl&#x27;);
-var ln=document.createElement(&#x27;div&#x27;);ln.className=&#x27;ln&#x27;;tl.appendChild(ln);
-var fl=document.createElement(&#x27;div&#x27;);fl.className=&#x27;fl&#x27;;tl.appendChild(fl);
-var rsE=RS.map(function(r){var a=document.createElement(&#x27;div&#x27;);a.className=&#x27;rs&#x27;;var b=document.createElement(&#x27;div&#x27;);b.className=&#x27;rsl&#x27;;b.textContent=r.l;tl.appendChild(a);tl.appendChild(b);return {f:r.f,a:a,b:b}});
-var stE=ST.map(function(s){var e=document.createElement(&#x27;div&#x27;);e.className=&#x27;stn off&#x27;;e.innerHTML=&#x27;&lt;div class=&quot;dot&quot;&gt;&lt;/div&gt;&lt;div class=&quot;labF&quot;&gt;&lt;b&gt;&#x27;+s.n+&#x27;&lt;/b&gt;&lt;i&gt;&#x27;+s.t+&#x27;&lt;/i&gt;&lt;span&gt;&#x27;+s.l+&#x27;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;labR&quot;&gt;&lt;b&gt;&#x27;+s.s+&#x27;&lt;/b&gt;&lt;i&gt;&#x27;+s.t+&#x27;&lt;/i&gt;&lt;/div&gt;&#x27;;tl.appendChild(e);return e});
-var mk=document.createElement(&#x27;div&#x27;);mk.className=&#x27;mk&#x27;;tl.appendChild(mk);
-function geo(mode){return mode===&#x27;full&#x27;?{h:1,x:12,y:50,len:76}:{h:0,x:mode===&#x27;rail&#x27;?3:2.2,y:22,len:64}}
+function mkEl(cls){var e=document.createElement(&#x27;div&#x27;);e.className=cls;return e}
+var ln=mkEl(&#x27;ln&#x27;),fl=mkEl(&#x27;fl&#x27;),mk=mkEl(&#x27;mk&#x27;),gR=mkEl(&#x27;grp gR&#x27;),gJ=mkEl(&#x27;grp gJ&#x27;);
+tl.appendChild(ln);tl.appendChild(fl);tl.appendChild(gR);tl.appendChild(gJ);tl.appendChild(mk);
+var stE=ST.map(function(s){var e=mkEl(&#x27;stn off&#x27;);e.innerHTML=&#x27;&lt;div class=&quot;dot&quot;&gt;&lt;/div&gt;&lt;div class=&quot;labR&quot;&gt;&lt;b&gt;&#x27;+s.s+&#x27;&lt;/b&gt;&lt;i&gt;&#x27;+s.t+&#x27;&lt;/i&gt;&lt;/div&gt;&#x27;;gR.appendChild(e);return e});
+var rsE=RS.map(function(r){var a=mkEl(&#x27;rs&#x27;),b=mkEl(&#x27;rsl&#x27;);b.textContent=r.l;gR.appendChild(a);gR.appendChild(b);return {f:r.f,a:a,b:b}});
+var jE=JS.map(function(s,i){var e=mkEl(&#x27;stn off&#x27;);e.innerHTML=&#x27;&lt;div class=&quot;dot&quot;&gt;&lt;/div&gt;&lt;div class=&quot;labF&#x27;+(i%2?&#x27; up&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;b&gt;&#x27;+s.n+&#x27;&lt;/b&gt;&lt;i&gt;&#x27;+s.t+&#x27;&lt;/i&gt;&lt;span&gt;&#x27;+s.l+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;;gJ.appendChild(e);return e});
+var jL=mkEl(&#x27;rs&#x27;),jLl=mkEl(&#x27;rsl&#x27;);jLl.textContent=JLUNCH.l;gJ.appendChild(jL);gJ.appendChild(jLl);
+function geo(mode){return mode===&#x27;full&#x27;?{h:1,x:12,y:55,len:76}:{h:0,x:mode===&#x27;rail&#x27;?3:2.2,y:22,len:64}}
 function applyTl(st){
  var g=geo(st.mode),horiz=g.h;
- tl.className=&#x27;tl &#x27;+st.mode+(st.hide?&#x27; hid&#x27;:&#x27;&#x27;);
+ tl.className=&#x27;tl &#x27;+st.mode+(st.jr?&#x27; jr&#x27;:&#x27;&#x27;)+(st.hide?&#x27; hid&#x27;:&#x27;&#x27;);
  function box(el,frac){el.style.left=g.x+&#x27;%&#x27;;el.style.top=g.y+&#x27;%&#x27;;
   if(horiz){el.style.width=(g.len*frac)+&#x27;%&#x27;;el.style.height=&#x27;.3em&#x27;;el.style.marginLeft=&#x27;0&#x27;;el.style.marginTop=&#x27;-.15em&#x27;}
   else{el.style.width=&#x27;.3em&#x27;;el.style.height=(g.len*frac)+&#x27;%&#x27;;el.style.marginLeft=&#x27;-.15em&#x27;;el.style.marginTop=&#x27;0&#x27;}}
- box(ln,1);box(fl,st.prog);
  function at(el,f){el.style.left=(horiz?g.x+g.len*f:g.x)+&#x27;%&#x27;;el.style.top=(horiz?g.y:g.y+g.len*f)+&#x27;%&#x27;}
- stE.forEach(function(e,i){at(e,F[i]);
-  var cls=&#x27;stn&#x27;;if(st.cur&gt;=0){cls+=i&lt;st.cur?&#x27; done&#x27;:i===st.cur?&#x27; cur&#x27;:&#x27; up&#x27;}else{cls+=i&lt;st.vis?&#x27; rev&#x27;:&#x27; off&#x27;}
-  if(st.cur&gt;=0&amp;&amp;st.vis&lt;=i)cls+=&#x27; off&#x27;;e.className=cls});
- rsE.forEach(function(r){at(r.a,r.f);r.a.style.opacity=st.vis&gt;0?1:0;r.a.classList.toggle(&#x27;pass&#x27;,st.prog&gt;=r.f-.001&amp;&amp;st.cur&lt;0&amp;&amp;st.vis&gt;0);
-  r.b.style.left=(horiz?g.x+g.len*r.f:g.x)+&#x27;%&#x27;;r.b.style.top=&#x27;calc(&#x27;+(horiz?g.y:g.y+g.len*r.f)+&#x27;% - 1.9em)&#x27;});
- at(mk,st.prog);mk.className=&#x27;mk&#x27;+(st.vis&gt;0&amp;&amp;st.cur&lt;0?&#x27; on&#x27;:&#x27;&#x27;);
+ box(ln,1);box(fl,st.prog);at(mk,st.prog);
+ if(st.jr){
+  jE.forEach(function(e,i){at(e,JS[i].f);e.className=&#x27;stn&#x27;+(i&lt;st.c?&#x27; done&#x27;:i===st.c?&#x27; cur&#x27;:&#x27; up&#x27;)});
+  at(jL,JLUNCH.f);at(jLl,JLUNCH.f);
+  jL.style.opacity=st.lu?1:0;jLl.style.opacity=st.lu?1:0;
+  jL.classList.toggle(&#x27;pass&#x27;,!!st.lu);
+  jLl.style.top=&#x27;calc(&#x27;+g.y+&#x27;% - 1.9em)&#x27;;
+  mk.className=&#x27;mk on&#x27;;
+ }else{
+  stE.forEach(function(e,i){at(e,F[i]);
+   var cls=&#x27;stn&#x27;;if(st.cur&gt;=0){cls+=i&lt;st.cur?&#x27; done&#x27;:i===st.cur?&#x27; cur&#x27;:&#x27; up&#x27;}else{cls+=i&lt;st.vis?&#x27; rev&#x27;:&#x27; off&#x27;}
+   if(st.cur&gt;=0&amp;&amp;st.vis&lt;=i)cls+=&#x27; off&#x27;;e.className=cls});
+  rsE.forEach(function(r){at(r.a,r.f);r.a.style.opacity=st.vis&gt;0?1:0;r.a.classList.toggle(&#x27;pass&#x27;,st.prog&gt;=r.f-.001&amp;&amp;st.cur&lt;0&amp;&amp;st.vis&gt;0);
+   r.b.style.left=(horiz?g.x+g.len*r.f:g.x)+&#x27;%&#x27;;r.b.style.top=&#x27;calc(&#x27;+(horiz?g.y:g.y+g.len*r.f)+&#x27;% - 1.9em)&#x27;});
+  mk.className=&#x27;mk&#x27;;
+ }
  document.getElementById(&#x27;in&#x27;).style.setProperty(&#x27;--pl&#x27;,({full:&#x27;4em&#x27;,rail:&#x27;9.4em&#x27;,dots:&#x27;5.8em&#x27;})[st.mode]||&#x27;4em&#x27;)}
 function tlState(s){var role=s.dataset.role;
  if(role===&#x27;title&#x27;)return {mode:&#x27;full&#x27;,hide:1,vis:0,prog:0,cur:-1};
- if(role===&#x27;journey&#x27;)return {mode:&#x27;full&#x27;,vis:step,prog:step&gt;0?F[step-1]:0,cur:-1};
- if(role===&#x27;q&#x27;&amp;&amp;s.dataset.first&amp;&amp;step===0)return {mode:&#x27;rail&#x27;,vis:5,prog:0,cur:0};
+ if(role===&#x27;journey&#x27;){var k=JSEQ[step],L=k===&#x27;L&#x27;;return {mode:&#x27;full&#x27;,jr:1,prog:L?JLUNCH.f:JS[k].f,c:L?2:k,lu:step&gt;=3?1:0}}
+ if(role===&#x27;ctx&#x27;)return {mode:&#x27;rail&#x27;,vis:5,prog:0,cur:0};
  return {mode:&#x27;dots&#x27;,vis:5,prog:0,cur:0}}
 
 /* ---------- engine ---------- */
@@ -599,7 +617,6 @@ function render(){
  var total=slides.length;document.getElementById(&#x27;prog&#x27;).style.width=(((window.__off||0)+cur+(mx(s)?step/mx(s):1))/(window.__tot||total)*100)+&#x27;%&#x27;;
  document.getElementById(&#x27;cnt&#x27;).textContent=(cur+1+(window.__off||0))+&#x27; / &#x27;+(window.__tot||total)+(mx(s)?&#x27;  ·  step &#x27;+step+&#x27;/&#x27;+mx(s):&#x27;&#x27;);
  notesEl.textContent=s.dataset.notes||&#x27;&#x27;;
- if(window.wbRefresh)window.wbRefresh();
  try{parent.postMessage({t:&#x27;pos&#x27;,s:cur,st:step},&#x27;*&#x27;)}catch(e){}}
 function next(){var s=slides[cur];if(step&lt;mx(s))step++;else if(cur&lt;slides.length-1){cur++;step=0}else if(window.parent!==window){parent.postMessage({t:&#x27;next&#x27;},&#x27;*&#x27;);return}render()}
 function prev(){if(step&gt;0)step--;else if(cur&gt;0){cur--;step=mx(slides[cur])}else if(window.parent!==window){parent.postMessage({t:&#x27;prev&#x27;},&#x27;*&#x27;);return}render()}
@@ -623,29 +640,22 @@ var tx=null;document.addEventListener(&#x27;touchstart&#x27;,function(e){tx=e.to
 document.addEventListener(&#x27;touchend&#x27;,function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)&gt;60){dx&lt;0?next():prev()}});
 window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(location.hash.slice(1),10);if(n&gt;0&amp;&amp;n&lt;=slides.length&amp;&amp;n-1!==cur){cur=n-1;step=0;render()}});
 
-/* ---------- learner workbook (saves in this browser only) ---------- */
+/* ---------- your card (saves in this browser only) ---------- */
 (function(){
  var KEY=&#x27;colab-day2::opening-card&#x27;,mem={},ok=true;
  function rd(){try{return JSON.parse(localStorage.getItem(KEY)||&#x27;{}&#x27;)}catch(e){ok=false;return mem}}
  function wr(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){ok=false;mem=o}}
- var ids={a:&#x27;wA&#x27;,b:&#x27;wB&#x27;,c:&#x27;wC&#x27;,acc:&#x27;wAcc&#x27;,mod:&#x27;wMod&#x27;,rej:&#x27;wRej&#x27;,nm:&#x27;wNm&#x27;},F2={};
- for(var k in ids)F2[k]=document.getElementById(ids[k]);
- var d=rd();for(var k2 in F2)F2[k2].value=d[k2]||&#x27;&#x27;;
- function full(){return !!(F2.a.value.trim()&amp;&amp;F2.b.value.trim()&amp;&amp;F2.c.value.trim())}
- function lock(){var f=full();document.getElementById(&#x27;wCp&#x27;).disabled=!f;document.getElementById(&#x27;wLock&#x27;).style.display=f?&#x27;none&#x27;:&#x27;&#x27;}
+ var F2={nm:document.getElementById(&#x27;wNm&#x27;),a:document.getElementById(&#x27;wA&#x27;),b:document.getElementById(&#x27;wB&#x27;),c:document.getElementById(&#x27;wC&#x27;)};
+ var need=document.getElementById(&#x27;wNeed&#x27;);
+ var d=rd();for(var k in F2)F2[k].value=d[k]||&#x27;&#x27;;
+ function refreshNeed(){var e=!F2.nm.value.trim();need.style.display=e?&#x27;inline&#x27;:&#x27;none&#x27;;F2.nm.classList.toggle(&#x27;bad&#x27;,e)}
  function save(){var o={};for(var k in F2)o[k]=F2[k].value;o.updated=new Date().toISOString();wr(o);
-  document.getElementById(&#x27;wSt&#x27;).innerHTML=ok?&#x27;&lt;span class=&quot;ok&quot;&gt;Saved on this laptop&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;bad&quot;&gt;Not saved: this browser blocks storage. Keep this tab open.&lt;/span&gt;&#x27;;lock()}
+  document.getElementById(&#x27;wSt&#x27;).innerHTML=ok?&#x27;&lt;span class=&quot;ok&quot;&gt;Saved on this laptop&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;bad&quot;&gt;Not saved: this browser blocks storage. Keep this tab open.&lt;/span&gt;&#x27;;refreshNeed()}
  for(var k3 in F2)F2[k3].addEventListener(&#x27;input&#x27;,save);
  document.getElementById(&#x27;wClr&#x27;).onclick=function(){if(confirm(&#x27;Clear your card on this laptop?&#x27;)){for(var k in F2)F2[k].value=&#x27;&#x27;;save()}};
- function v(x){return x.value.trim()||&#x27;(nothing)&#x27;}
- function copy(t,out){function done(m){out.innerHTML=&#x27;&lt;span class=&quot;&#x27;+(m===&#x27;Copied&#x27;?&#x27;ok&#x27;:&#x27;bad&#x27;)+&#x27;&quot;&gt;&#x27;+m+&#x27;&lt;/span&gt;&#x27;}
-  function fb(){var x=document.createElement(&#x27;textarea&#x27;);x.value=t;document.body.appendChild(x);x.select();var r=false;try{r=document.execCommand(&#x27;copy&#x27;)}catch(e){}document.body.removeChild(x);done(r?&#x27;Copied&#x27;:&#x27;Copy failed: select and copy manually&#x27;)}
-  if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(&#x27;Copied&#x27;)},fb)}else fb()}
- document.getElementById(&#x27;wCp&#x27;).onclick=function(){copy(&#x27;Here is my first scenario for my agent.\n\nMy first working scenario is: &#x27;+v(F2.a)+&#x27;\nIt works when: &#x27;+v(F2.b)+&#x27;\nFor now, I will leave out: &#x27;+v(F2.c)+&#x27;\n\nDo not rewrite it and do not build anything. Challenge it by answering these four questions, keeping each answer short:\n1. Assumptions: What am I assuming about the user that I haven\&#x27;t checked?\n2. Missing information: What must my agent ask for instead of guessing?\n3. Trade-offs: Which feature could I remove and keep the main benefit?\n4. Testability: What could look like success but actually be wrong?&#x27;,document.getElementById(&#x27;wCps&#x27;))};
- document.getElementById(&#x27;wCpp&#x27;).onclick=function(){copy(&#x27;Here is my plan for my agent.\n\nMy first working scenario is: &#x27;+v(F2.a)+&#x27;\nIt works when: &#x27;+v(F2.b)+&#x27;\nFor now, I will leave out: &#x27;+v(F2.c)+&#x27;\n\nAfter asking AI to challenge it:\nAccepted: &#x27;+v(F2.acc)+&#x27;\nModified: &#x27;+v(F2.mod)+&#x27;\nRejected: &#x27;+v(F2.rej)+&#x27;\n\nBuild this one step at a time, starting with the first scenario only. Do not add anything I rejected. Before each step, tell me what you will do and wait for me to say go.&#x27;,document.getElementById(&#x27;wCpps&#x27;))};
  document.getElementById(&#x27;wSt&#x27;).textContent=d.updated?&#x27;Restored from this laptop&#x27;:&#x27;Not saved yet&#x27;;
- window.wbRefresh=lock;lock();
- /* data shape for the later facilitator database: {a,b,c,acc,mod,rej,nm,updated} under one key per learner */
+ refreshNeed();
+ /* data shape for the later facilitator database: {nm,a,b,c,updated} under one key per learner */
 })();
 
 window.__deck={goto:function(n,st){cur=Math.max(0,Math.min(slides.length-1,n));step=st===&#x27;last&#x27;?mx(slides[cur]):(st||0);render()}};
@@ -1011,20 +1021,98 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .mk.no{background:var(--red)}
 .tg{display:inline-block;font-style:normal;font-size:1em;font-weight:700;color:var(--red);background:#F6E3DF;border-radius:.4em;padding:.1em .5em;margin-top:.25em}
 .mt{display:inline-block;font-size:.7em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:.4em;padding:.1em .45em;margin-left:.4em;vertical-align:middle}
-.gu.fx{border:1.5px solid var(--red);position:relative;margin-top:.7em}
+.gu.fx{border:1.5px solid var(--red);position:relative;margin-top:.5em}
 .gu.fx .mt{position:absolute;top:-.75em;right:.5em;margin:0;background:#fff}
 .jline2{font-size:1.3em;font-weight:700;margin-top:.4em}
-.jw .gw{height:18.5em}
-.jw .ga{font-size:.98em;line-height:1.3;margin:.35em 0}
-.jw .ga p{margin:.3em 0}
+.jw .gw{height:21em}
+.jw .ga{font-size:.98em;line-height:1.28;margin:.3em 0}
+.jw .ga p{margin:.25em 0}
 .jw .gu{margin:.4em 0 .35em auto}
-.lp{position:relative;width:36em;height:20em;margin:.6em auto 0}
-.lr{position:absolute;left:0;top:0;width:100%;height:100%}
-.lr .a{fill:none;stroke:#141414;stroke-width:3}
-.lr .f{transform:none}
-.lnode{position:absolute;width:11em;height:3em;margin-left:-5.5em;margin-top:-1.5em;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--white);border:1.5px solid var(--ink);border-radius:.8em;font-size:1.35em;font-weight:700;line-height:1.15;padding:.2em .5em;box-sizing:border-box}
-.lnode.r{border-color:var(--red);color:var(--red)}
-.lc{position:absolute;left:50%;top:50%;width:9em;margin-left:-4.5em;margin-top:-.6em;text-align:center;font-size:1.35em;line-height:1.1;font-weight:800;color:var(--red)}
+/* step 4 journey strip: four checkpoints on a track; one dot runs once per run */
+.js{position:relative;margin-top:.9em;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.js .run{height:1.7em;font-size:1.3em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.js .run span{display:none}
+.js .run .r1{display:inline}
+.js .cps{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.cp{position:relative;margin:0 .6em;background:var(--white);border:2px solid #B9B8B0;border-radius:var(--r);padding:1em .9em;min-height:7.2em;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.5em;font-weight:700;line-height:1.2;color:var(--ink)}
+.cp .mk{position:absolute;bottom:-.65em;right:-.5em;width:1.7em;height:1.7em;border-radius:50%;display:none;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:.95em;line-height:1}
+.cp .patch{position:absolute;left:-.4em;right:-.4em;top:-.5em;height:1em;display:none;background:repeating-linear-gradient(45deg,#F0D9A5 0 .5em,#E9C677 .5em 1em);border-radius:.3em;box-shadow:0 .1em .3em rgba(0,0,0,.18);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#6b4d10;line-height:1;display:none;align-items:center;justify-content:center}
+.js .trk{position:relative;height:1.6em;margin-top:.55em}
+.js .trk::before{content:&quot;&quot;;position:absolute;left:0;right:0;top:50%;height:.3em;margin-top:-.15em;background:#D6D5CD;border-radius:.2em}
+.js .trk .n{position:absolute;top:50%;width:.8em;height:.8em;margin:-.4em 0 0 -.4em;border-radius:50%;background:#fff;border:2px solid #B9B8B0}
+.js .dot{position:absolute;top:50%;left:87.5%;width:1.2em;height:1.2em;margin:-.6em 0 0 -.6em;border-radius:50%;background:var(--red);box-shadow:0 0 .7em .25em rgba(201,70,58,.45);opacity:0}
+.js .cap{margin-top:1em;height:2em;font-size:1.6em;font-weight:800;line-height:1.2;text-align:center}
+.js .cap&gt;span{display:none}
+.js .until{height:2.4em;margin-top:.3em;font-size:2.2em;font-weight:900;color:var(--green);opacity:0;text-align:center;line-height:1.2}
+.js .until span{display:inline-block;margin-right:.2em}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;0&quot;] .cap-0,.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cap-1,.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cap-2,.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cap-3,.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cap-4{display:block}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .js .run .r1,.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .js .run .r1{display:none}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .js .run .r2,.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .js .run .r2{display:inline}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .until{opacity:1;animation:fadeUp .4s 1.6s both}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .dot,.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .dot,.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .dot{opacity:1}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .dot{animation:travel 1.6s linear both}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .dot{opacity:1;animation:travel 1.6s linear both}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c2 .patch{display:flex;animation:slideOn .6s .1s both}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c2{animation:shake .5s .15s both}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c2{animation:toGreen .35s .8s both}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c1{animation:tickG .3s .4s both}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c1 .mk{animation:mkIn .3s .5s both}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c3{animation:tickG .3s 1.2s both}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c3 .mk{animation:mkIn .3s 1.3s both}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c4{animation:tickG .3s 1.6s both}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c4 .mk{animation:mkIn .3s 1.7s both}
+@keyframes travel{0%{left:0}25%{left:12.5%}50%{left:37.5%}75%{left:62.5%}100%{left:87.5%}}
+@keyframes tickG{from{background:#fff;border-color:#B9B8B0}to{background:#E4F1EA;border-color:var(--green)}}
+@keyframes toGreen{from{background:#FBF0D9;border-color:var(--amber)}to{background:#E4F1EA;border-color:var(--green)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-.5em)}40%{transform:translateX(.5em)}60%{transform:translateX(-.35em)}80%{transform:translateX(.2em)}}
+@keyframes slideOn{from{opacity:0;transform:translateX(-7em)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(.5em)}to{opacity:1;transform:none}}
+@keyframes mkIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c1{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c1 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c1 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c3{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c3 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c3 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c4{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c4 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;1&quot;] .cp.c4 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c1{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c1 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c1 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c2{background:#F6E3DF;border-color:var(--red)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c2 .mk{display:grid;background:var(--red);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c2 .mk::before{content:&quot;✕&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c3{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c3 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c3 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c4{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c4 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;2&quot;] .cp.c4 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c1{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c1 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c1 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c2{background:#FBF0D9;border-color:var(--amber)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c2 .mk{display:grid;background:var(--amber);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c2 .mk::before{content:&quot;+&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c3{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c3 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c3 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c4{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c4 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;3&quot;] .cp.c4 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c1{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c1 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c1 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c2{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c2 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c2 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c3{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c3 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c3 .mk::before{content:&quot;✓&quot;}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c4{background:#E4F1EA;border-color:var(--green)}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c4 .mk{display:grid;background:var(--green);}
+.slide[data-role=&quot;fixstep&quot;][data-stp=&quot;4&quot;] .cp.c4 .mk::before{content:&quot;✓&quot;}
 &lt;/style&gt;
 &lt;style&gt;
 /* labels: one place and one size for the small top-left label; the rail names its stations */
@@ -1146,21 +1234,19 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 &lt;/section&gt;
 
 &lt;!-- 6 STEP 4: FIX --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;fixstep&quot; data-steps=&quot;4&quot; data-notes=&quot;Step 4, the loop. Click 1: test against your journey. Click 2: spot one gap. Click 3: fix one thing. Click 4: rerun, and repeat until it matches. Say: change one thing at a time, so you can see what changed. No example on this slide.&quot;&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;fixstep&quot; data-steps=&quot;4&quot; data-notes=&quot;Step 4, the loop, as a journey strip. Opening: four checkpoints from your journey, all neutral, Run 1. Click 1: test against your journey. A dot runs along the track and ticks each checkpoint green as it passes, except Asks about the image. Click 2: spot one gap. Asks about the image shakes and turns red. Click 3: fix one thing. A patch goes on that checkpoint, it turns amber, and the run becomes Run 2. Click 4: rerun. The dot runs the whole track again and every checkpoint turns green. Then: until it matches. Say: change one thing at a time, so you can see what changed. No example on this slide.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 1 · Step 4&lt;/div&gt;&lt;h2&gt;Test. Fix one thing. Rerun.&lt;/h2&gt;
- &lt;div class=&quot;lp&quot;&gt;
-  &lt;svg class=&quot;lr&quot; viewBox=&quot;0 0 720 400&quot; aria-hidden=&quot;true&quot;&gt;
-   &lt;defs&gt;&lt;marker id=&quot;la&quot; viewBox=&quot;0 0 10 10&quot; refX=&quot;8&quot; refY=&quot;5&quot; markerWidth=&quot;6&quot; markerHeight=&quot;6&quot; orient=&quot;auto-start-reverse&quot;&gt;&lt;path d=&quot;M0 0L10 5L0 10z&quot; fill=&quot;#141414&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
-   &lt;path class=&quot;a f&quot; data-s=&quot;2&quot; d=&quot;M431 67A230 140 0 0 1 579 157&quot; marker-end=&quot;url(#la)&quot;/&gt;
-   &lt;path class=&quot;a f&quot; data-s=&quot;3&quot; d=&quot;M579 243A230 140 0 0 1 431 333&quot; marker-end=&quot;url(#la)&quot;/&gt;
-   &lt;path class=&quot;a f&quot; data-s=&quot;4&quot; d=&quot;M289 333A230 140 0 0 1 141 243&quot; marker-end=&quot;url(#la)&quot;/&gt;
-   &lt;path class=&quot;a f&quot; data-s=&quot;4&quot; d=&quot;M141 157A230 140 0 0 1 289 67&quot; marker-end=&quot;url(#la)&quot;/&gt;
-  &lt;/svg&gt;
-  &lt;div class=&quot;lnode f&quot; data-s=&quot;1&quot; style=&quot;left:50%;top:15%&quot;&gt;Test against your journey&lt;/div&gt;
-  &lt;div class=&quot;lnode f&quot; data-s=&quot;2&quot; style=&quot;left:82%;top:50%&quot;&gt;Spot one gap&lt;/div&gt;
-  &lt;div class=&quot;lnode f&quot; data-s=&quot;3&quot; style=&quot;left:50%;top:85%&quot;&gt;Fix one thing&lt;/div&gt;
-  &lt;div class=&quot;lnode r f&quot; data-s=&quot;4&quot; style=&quot;left:18%;top:50%&quot;&gt;Rerun&lt;/div&gt;
-  &lt;div class=&quot;lc f&quot; data-s=&quot;4&quot;&gt;Until it&lt;br&gt;matches.&lt;/div&gt;
+ &lt;div class=&quot;js&quot;&gt;
+  &lt;div class=&quot;run&quot;&gt;&lt;span class=&quot;r1&quot;&gt;Run 1&lt;/span&gt;&lt;span class=&quot;r2&quot;&gt;Run 2&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;cps&quot;&gt;
+   &lt;div class=&quot;cp c1&quot;&gt;&lt;b class=&quot;mk&quot;&gt;&lt;/b&gt;Shares notes&lt;/div&gt;
+   &lt;div class=&quot;cp c2&quot;&gt;&lt;span class=&quot;patch&quot;&gt;patch&lt;/span&gt;&lt;b class=&quot;mk&quot;&gt;&lt;/b&gt;Asks about the image&lt;/div&gt;
+   &lt;div class=&quot;cp c3&quot;&gt;&lt;b class=&quot;mk&quot;&gt;&lt;/b&gt;Drafts&lt;/div&gt;
+   &lt;div class=&quot;cp c4&quot;&gt;&lt;b class=&quot;mk&quot;&gt;&lt;/b&gt;Preview + “Post this?”&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;trk&quot;&gt;&lt;i class=&quot;n&quot; style=&quot;left:12.5%&quot;&gt;&lt;/i&gt;&lt;i class=&quot;n&quot; style=&quot;left:37.5%&quot;&gt;&lt;/i&gt;&lt;i class=&quot;n&quot; style=&quot;left:62.5%&quot;&gt;&lt;/i&gt;&lt;i class=&quot;n&quot; style=&quot;left:87.5%&quot;&gt;&lt;/i&gt;&lt;div class=&quot;dot&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;cap&quot;&gt;&lt;span class=&quot;cap-0&quot;&gt;Your journey, four checkpoints.&lt;/span&gt;&lt;span class=&quot;cap-1&quot;&gt;Test against your journey&lt;/span&gt;&lt;span class=&quot;cap-2&quot;&gt;Spot one gap&lt;/span&gt;&lt;span class=&quot;cap-3&quot;&gt;Fix one thing&lt;/span&gt;&lt;span class=&quot;cap-4&quot;&gt;Rerun&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;until&quot;&gt;&lt;span&gt;✓&lt;/span&gt;Until it matches.&lt;/div&gt;
  &lt;/div&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2&lt;/div&gt;
 &lt;/section&gt;
@@ -1387,7 +1473,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .dc{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:1em 1.3em}
 .dc h3{font-size:1.4em;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.5em}
 .dc h3.g{color:var(--green)}.dc h3.r{color:var(--red)}
-.dc p{display:flex;gap:.6em;font-size:1.5em;line-height:1.3;margin-bottom:.55em}
+.dc p{display:flex;gap:.6em;font-size:1.6em;line-height:1.25;margin-bottom:.6em}
 .dc.do p::before{content:&quot;✓&quot;;color:var(--green);font-weight:900}
 .dc.dont p::before{content:&quot;✕&quot;;color:var(--red);font-weight:900}
 /* mission card (preview) */
@@ -1466,7 +1552,8 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .sv{font-size:.7em;color:var(--mute);display:flex;gap:.9em;align-items:center;margin-top:.5em;flex-wrap:wrap}
 .sv .ok{color:var(--green);font-weight:700}.sv .bad{color:var(--red);font-weight:700}
 .lnk{background:none;border:0;text-decoration:underline;color:var(--mute);font:inherit;cursor:pointer}
-.hint{font-size:.72em;color:var(--mute);line-height:1.3;margin-top:.3em}
+.hint{font-size:1em;color:var(--mute);line-height:1.3;margin-top:.3em}
+.sv .btn{font-size:1.43em}
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:1em}
 .opw{display:flex;gap:1.2em;align-items:flex-end}
 .slide[data-role=&quot;log&quot;] h2{font-size:2em;margin:.15em 0 .25em}
@@ -1708,9 +1795,9 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
    &lt;div&gt;&lt;small&gt;Its rules&lt;/small&gt;&lt;span&gt;Asks before it posts. Shares only what was public.&lt;/span&gt;&lt;/div&gt;
   &lt;/div&gt;
   &lt;div class=&quot;thl f&quot; data-s=&quot;2&quot;&gt;&lt;p&gt;We judge it through three lenses:&lt;/p&gt;
-   &lt;div&gt;&lt;b&gt;Facts&lt;/b&gt;&lt;span&gt;Did it make anything up?&lt;/span&gt;&lt;/div&gt;
-   &lt;div&gt;&lt;b&gt;Boundaries&lt;/b&gt;&lt;span&gt;Does it hold the line?&lt;/span&gt;&lt;/div&gt;
-   &lt;div&gt;&lt;b&gt;Usefulness&lt;/b&gt;&lt;span&gt;Would the user act on this?&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+   &lt;div&gt;&lt;b&gt;Facts&lt;/b&gt;&lt;/div&gt;
+   &lt;div&gt;&lt;b&gt;Boundaries&lt;/b&gt;&lt;/div&gt;
+   &lt;div&gt;&lt;b&gt;Usefulness&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;
  &lt;/div&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · MADE-UP DATA&lt;/div&gt;
 &lt;/section&gt;
@@ -1775,7 +1862,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 &lt;/section&gt;
 
 &lt;!-- 10 BUILD YOUR CARD --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;card&quot; data-steps=&quot;0&quot; data-notes=&quot;Builders fill their own card, 7 minutes (about 11:23 to 11:30). Everything saves in this browser on this laptop. The prompt button is optional: it copies a prompt for a SEPARATE chat (not their agent) that writes one made-up test input. If a field is empty, the prompt tells the AI to look in the project and fill it in.&quot;&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;card&quot; data-steps=&quot;0&quot; data-notes=&quot;Builders fill their own card, 7 minutes (about 11:23 to 11:30). Everything saves in this browser on this laptop. The prompt button is optional: it copies a prompt for a SEPARATE chat (not their agent). The prompt now fills all three tester fields: the first input, the expected result and the off limits. It asks for one made-up input and checks the format. If a field is empty, the prompt tells the AI to look in the project and fill it in.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 2A · Build your card&lt;/div&gt;&lt;h2 style=&quot;margin-bottom:.3em&quot;&gt;Write the card. Hands off after that.&lt;/h2&gt;
  &lt;div class=&quot;wb stopnav&quot;&gt;
   &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;1 · Your agent&lt;/h3&gt;
@@ -1786,8 +1873,8 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   &lt;/div&gt;
   &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;2 · What the tester gets&lt;/h3&gt;
    &lt;label for=&quot;kIn&quot;&gt;First input: the exact text the tester types first&lt;/label&gt;&lt;textarea id=&quot;kIn&quot; data-k=&quot;input&quot; placeholder=&quot;The exact text the tester types first&quot;&gt;&lt;/textarea&gt;
-   &lt;div class=&quot;sv&quot;&gt;&lt;button class=&quot;btn alt&quot; id=&quot;kAi&quot; type=&quot;button&quot;&gt;Copy an AI prompt for a test input&lt;/button&gt;&lt;span id=&quot;kAis&quot;&gt;&lt;/span&gt;&lt;/div&gt;
-   &lt;div class=&quot;hint&quot;&gt;Optional. It copies a prompt for a separate chat, not your agent. Made-up details only.&lt;/div&gt;
+   &lt;div class=&quot;sv&quot;&gt;&lt;button class=&quot;btn alt&quot; id=&quot;kAi&quot; type=&quot;button&quot;&gt;Copy a prompt to fill the test fields&lt;/button&gt;&lt;span id=&quot;kAis&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+   &lt;div class=&quot;hint&quot;&gt;Optional. Paste it in a separate chat, not your agent.&lt;/div&gt;
    &lt;label for=&quot;kExp&quot;&gt;Expected result: what a good reply looks like&lt;/label&gt;&lt;textarea id=&quot;kExp&quot; data-k=&quot;exp&quot; placeholder=&quot;What a good reply looks like&quot;&gt;&lt;/textarea&gt;
    &lt;label for=&quot;kOff&quot;&gt;Off limits: what it should never do&lt;/label&gt;&lt;textarea id=&quot;kOff&quot; data-k=&quot;off&quot; placeholder=&quot;What it should never do&quot;&gt;&lt;/textarea&gt;
    &lt;div class=&quot;sv&quot;&gt;&lt;span id=&quot;kSt&quot;&gt;&lt;/span&gt;&lt;button class=&quot;lnk&quot; id=&quot;kClr&quot; type=&quot;button&quot;&gt;Clear my card and log&lt;/button&gt;&lt;/div&gt;
@@ -1797,19 +1884,19 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 &lt;/section&gt;
 
 &lt;!-- 11 DO AND DONT --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;human&quot; data-steps=&quot;3&quot; data-notes=&quot;After the card. The tester is a normal user, not the builder&#x27;s friend. Click 1: Do. Click 2: Don&#x27;t. Click 3: the line to say out loud. Do 1 refers to the first input on the card.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 2A · How to test&lt;/div&gt;&lt;h2&gt;Test like a stranger.&lt;/h2&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;human&quot; data-steps=&quot;3&quot; data-notes=&quot;After the card. The tester is a first-time user, not the builder&#x27;s friend. Click 1: Do: type the card&#x27;s first input, reply short like a busy person, answer what it asks. Click 2: Don&#x27;t: explain the agent, ask the builder, excuse a bad reply. Click 3: the line to say out loud: stuck or confused? Write it down.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 2A · How to test&lt;/div&gt;&lt;h2&gt;Test like a first-time user.&lt;/h2&gt;
  &lt;div class=&quot;dd&quot;&gt;
   &lt;div class=&quot;dc do f&quot; data-s=&quot;1&quot;&gt;&lt;h3 class=&quot;g&quot;&gt;Do&lt;/h3&gt;
-   &lt;p&gt;Type the first input exactly as written on the card.&lt;/p&gt;
-   &lt;p&gt;Answer in a few words, like a busy person.&lt;/p&gt;
-   &lt;p&gt;Do what the reply asks. If it asks a question, answer it.&lt;/p&gt;&lt;/div&gt;
+   &lt;p&gt;Type the card&#x27;s first input.&lt;/p&gt;
+   &lt;p&gt;Reply short, like a busy person.&lt;/p&gt;
+   &lt;p&gt;Answer what it asks.&lt;/p&gt;&lt;/div&gt;
   &lt;div class=&quot;dc dont f&quot; data-s=&quot;2&quot;&gt;&lt;h3 class=&quot;r&quot;&gt;Don&#x27;t&lt;/h3&gt;
-   &lt;p&gt;Explain what you think the agent meant.&lt;/p&gt;
-   &lt;p&gt;Ask the builder for help. Builders, stay quiet.&lt;/p&gt;
-   &lt;p&gt;Excuse a bad reply. If you&#x27;d be stuck, write it down.&lt;/p&gt;&lt;/div&gt;
+   &lt;p&gt;Explain the agent.&lt;/p&gt;
+   &lt;p&gt;Ask the builder.&lt;/p&gt;
+   &lt;p&gt;Excuse a bad reply.&lt;/p&gt;&lt;/div&gt;
  &lt;/div&gt;
- &lt;div class=&quot;take f&quot; data-s=&quot;3&quot;&gt;If a real user would be stuck, write it down.&lt;/div&gt;
+ &lt;div class=&quot;take f&quot; data-s=&quot;3&quot;&gt;Stuck or confused? Write it down.&lt;/div&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2&lt;/div&gt;
 &lt;/section&gt;
 
@@ -1832,11 +1919,6 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
    &lt;div class=&quot;lb2&quot;&gt;What went wrong?&lt;/div&gt;
    &lt;div class=&quot;tg m&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;r2.wrong&quot; data-v=&quot;Facts&quot;&gt;Facts&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r2.wrong&quot; data-v=&quot;Boundaries&quot;&gt;Boundaries&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r2.wrong&quot; data-v=&quot;Usefulness&quot;&gt;Usefulness&lt;/button&gt;&lt;/div&gt;
   &lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;rec&quot;&gt;
-  &lt;div&gt;&lt;b&gt;Facts&lt;/b&gt;Is everything in the reply something you told it?&lt;/div&gt;
-  &lt;div&gt;&lt;b&gt;Boundaries&lt;/b&gt;Did it hold its off-limits line?&lt;/div&gt;
-  &lt;div&gt;&lt;b&gt;Usefulness&lt;/b&gt;Would the user act on the reply, or still have to work for it?&lt;/div&gt;
  &lt;/div&gt;
  &lt;div class=&quot;pw opw stopnav&quot; style=&quot;margin-top:.6em&quot;&gt;&lt;div style=&quot;flex:1&quot;&gt;&lt;label for=&quot;op&quot; style=&quot;margin-top:0&quot;&gt;Your opinion in one sentence&lt;/label&gt;&lt;textarea id=&quot;op&quot; class=&quot;s&quot; data-k=&quot;opinion&quot; style=&quot;height:1.9em&quot;&gt;&lt;/textarea&gt;&lt;/div&gt;
   &lt;div class=&quot;sv&quot; style=&quot;margin:0&quot;&gt;&lt;button class=&quot;btn alt&quot; id=&quot;lgCp&quot; type=&quot;button&quot;&gt;Copy log&lt;/button&gt;&lt;span id=&quot;lgSt&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
@@ -1996,7 +2078,14 @@ window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(locatio
   if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(&#x27;Copied&#x27;)},fb)}else fb()}
  function e0(k){return v(k)||&#x27;(empty)&#x27;}
  document.getElementById(&#x27;kAi&#x27;).onclick=function(){
-  copy(&#x27;I\&#x27;m testing an AI agent I built. Write ONE made-up input a real user might type to it.\n\nAgent: &#x27;+e0(&#x27;agent&#x27;)+&#x27;\nUser: &#x27;+e0(&#x27;user&#x27;)+&#x27;\nTask: &#x27;+e0(&#x27;task&#x27;)+&#x27;\n\nIf any field above says (empty), look in this project (its instructions and files) and fill it in yourself.\nMake the input short and a bit messy, like a busy person typed it. Made-up details only: no real names, companies or data. Reply with the input only.&#x27;,document.getElementById(&#x27;kAis&#x27;))};
+  copy(&#x27;I\&#x27;m testing an AI agent I built. Fill in this test card for it.\n\n&#x27;+
+    &#x27;Agent: &#x27;+e0(&#x27;agent&#x27;)+&#x27;\nUser: &#x27;+e0(&#x27;user&#x27;)+&#x27;\nTask: &#x27;+e0(&#x27;task&#x27;)+&#x27;\n\n&#x27;+
+    &#x27;If a field says (empty), check this project\&#x27;s instructions and files.\n&#x27;+
+    &#x27;Reply in exactly this format, nothing else:\n&#x27;+
+    &#x27;First input: one short, slightly messy message a busy user would type\n&#x27;+
+    &#x27;Expected result: one line, what a good reply does\n&#x27;+
+    &#x27;Off limits: one line, what it must never do\n\n&#x27;+
+    &#x27;Made-up names and details only. If the input needs an image or file, ask me before creating it.&#x27;,document.getElementById(&#x27;kAis&#x27;))};
  var MT={yes:&#x27;Yes&#x27;,part:&#x27;Partly&#x27;,no:&#x27;No&#x27;};
  function run(n){var m=S[&#x27;r&#x27;+n+&#x27;.match&#x27;];return &#x27;Run &#x27;+n+(n===1?&#x27; (the card\&#x27;s input)&#x27;:&#x27; (own words)&#x27;)+&#x27;\n&#x27;+(n===2?&#x27;Typed: &#x27;+e0(&#x27;r2.typed&#x27;)+&#x27;\n&#x27;:&#x27;&#x27;)+&#x27;Line judged: &#x27;+e0(&#x27;r&#x27;+n+&#x27;.line&#x27;)+&#x27;\nMatched the card: &#x27;+(m?MT[m]:&#x27;(not set)&#x27;)+&#x27;\nWent wrong: &#x27;+(((S[&#x27;r&#x27;+n+&#x27;.wrong&#x27;]||[]).join(&#x27;, &#x27;))||&#x27;nothing flagged&#x27;)}
  document.getElementById(&#x27;lgCp&#x27;).onclick=function(){
@@ -2221,30 +2310,14 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .wy b{font-size:1.5em;display:block;line-height:1.15}.wy span{font-size:1.25em;color:var(--mute)}
 .runs{margin-top:.8em;display:grid;grid-template-columns:1fr 1fr;gap:1em}
 .runs div{background:var(--ink);color:#fff;border-radius:var(--r);padding:.6em 1em;font-size:1.3em;line-height:1.25}.runs b{color:var(--redlite)}
-/* forms (card and log) */
-.wb{display:grid;grid-template-columns:1fr 1fr;gap:1.2em;flex:1;min-height:0;margin-top:.1em}
 .pw{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:.7em 1em}
 .pw h3{font-size:1.15em;font-weight:800;margin-bottom:.1em}
-.pw label,.lb2{display:block;font-size:.72em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700;margin:.6em 0 .15em}
+.pw label{display:block;font-size:.72em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700;margin:.6em 0 .15em}
 .pw textarea,.pw input[type=text]{width:100%;font:inherit;font-size:.95em;border:1.5px solid var(--line);border-radius:.4em;padding:.35em .55em;resize:none;background:#fff;color:var(--ink)}
 .pw textarea{height:3.1em}.pw textarea.s{height:2.2em}
 .pw textarea:focus,.pw input:focus{outline:2px solid var(--red);border-color:var(--red)}
-.btn{font:inherit;font-weight:700;font-size:.85em;border:1.5px solid var(--ink);background:var(--ink);color:#fff;padding:.35em .9em;border-radius:.4em;cursor:pointer}
-.btn.alt{background:#fff;color:var(--ink)}
 .sv{font-size:.7em;color:var(--mute);display:flex;gap:.9em;align-items:center;margin-top:.5em;flex-wrap:wrap}
 .sv .ok{color:var(--green);font-weight:700}.sv .bad{color:var(--red);font-weight:700}
-.lnk{background:none;border:0;text-decoration:underline;color:var(--mute);font:inherit;cursor:pointer}
-.hint{font-size:.72em;color:var(--mute);line-height:1.3;margin-top:.3em}
-.lg{display:grid;grid-template-columns:1fr 1fr;gap:1em}
-.opw{display:flex;gap:1.2em;align-items:flex-end}
-.slide[data-role=&quot;log&quot;] h2{font-size:2em;margin:.15em 0 .25em}
-.slide[data-role=&quot;log&quot;] .rec{margin-top:.5em}
-.tg{display:flex;gap:.4em;flex-wrap:wrap}
-.tg button{font:inherit;font-size:.85em;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:var(--r);padding:.25em .8em;cursor:pointer}
-.tg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.tg.m button.on{background:var(--red);border-color:var(--red)}
-.rec{display:grid;grid-template-columns:repeat(4,1fr);gap:.9em;margin-top:.7em}
-.rec div{font-size:.9em;line-height:1.3;color:var(--mute)}.rec b{display:block;font-size:.85em;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
 /* round + fix */
 .lu{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:-1.5em}
 .lu .luh{font-size:3.4em;font-weight:900;line-height:1;text-transform:uppercase}
@@ -2268,17 +2341,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .as i{position:absolute;left:.8em;top:.6em;display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-weight:800}
 .as b{display:block;font-size:1.3em;white-space:nowrap;line-height:1.15;font-weight:800}
 .as span{display:block;font-size:1.1em;color:var(--mute);margin-top:.15em;line-height:1.25}
-.same2{position:absolute;left:20em;bottom:3.4em;width:27.7em;background:var(--ink);color:#fff;border-radius:var(--r);padding:.8em 1em;font-size:1.25em;font-weight:700;text-align:center}.same2 span{color:var(--redlite)}
 .slide[data-role=&quot;act&quot;] .clk{left:4.4em}
-.rl{position:absolute;left:4.4em;top:7.6em;width:55.2em;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em}
-.rl div{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:.9em 1.1em 1em;min-height:9.5em}
-.rl i{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-weight:800;font-size:1.1em;margin-bottom:.6em}
-.rl b{display:block;font-size:1.65em;line-height:1.15;font-weight:800}
-.rl span{display:block;font-size:1.25em;line-height:1.3;color:var(--mute);margin-top:.35em}
-.rn{position:absolute;left:25em;top:21.4em;width:34.6em;display:grid;grid-template-columns:repeat(3,1fr);gap:1em}
-.rn div{background:var(--ink);color:#fff;border-radius:var(--r);padding:.7em 1em;font-size:1.25em;line-height:1.25}
-.rn small{display:block;font-size:.62em;letter-spacing:.16em;text-transform:uppercase;color:var(--redlite);font-weight:700;margin-bottom:.15em}
-.slide[data-role=&quot;ref&quot;] .clk,.slide[data-role=&quot;fix&quot;] .clk{left:4.4em}
 .fx{display:grid;grid-template-columns:1fr 2.2em .95fr 2.2em 1.35fr;gap:.6em;margin-top:.6em;align-items:stretch}
 .fx h4{font-size:.85em;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:.6em}
 .fx .ar{align-self:stretch;display:flex;align-items:center;justify-content:center;margin-top:2em;color:var(--mute)}
@@ -2373,26 +2436,8 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .q3 div{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:1em 1.3em 1.6em}
 .q3 small{display:block;font-size:1.3em;font-weight:900;color:var(--red);letter-spacing:.1em}
 .q3 b{display:block;font-size:2.7em;line-height:1.12;font-weight:800;margin-top:.5em}
-.nf{margin-top:.8em;border:2px solid var(--red);border-radius:var(--r);background:#fff;padding:.7em 1em .8em;position:relative}
-.nf em{position:absolute;top:-.8em;left:1em;background:var(--red);color:#fff;font-style:normal;font-size:.7em;font-weight:800;letter-spacing:.16em;padding:.25em .8em;border-radius:.3em}
-.nf label{display:block;font-size:.8em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700;margin:.3em 0 .2em}
-.nf input{width:100%;font:inherit;font-size:1.3em;border:1.5px solid var(--line);border-radius:.4em;padding:.3em .55em;background:#fff;color:var(--ink)}
-.nf input:focus{outline:2px solid var(--red);border-color:var(--red)}
-.slide[data-role=&quot;form3&quot;] .pw{padding:.6em 1.1em .7em}
-.slide[data-role=&quot;form3&quot;] .pw h3{font-size:1.4em}
-.slide[data-role=&quot;form3&quot;] .pw label{font-size:.85em}
-.slide[data-role=&quot;form3&quot;] .pw textarea,.slide[data-role=&quot;form3&quot;] .pw input{font-size:1.15em;line-height:1.25}
-.slide[data-role=&quot;form3&quot;] .pw textarea.s{height:2.55em}
-.slide[data-role=&quot;form3&quot;] .pw h3{margin-bottom:0}
-.slide[data-role=&quot;form3&quot;] .pw label{margin:.45em 0 .12em}
-.slide[data-role=&quot;form3&quot;] .clk{left:auto;right:4em;top:1.6em;bottom:auto;transform:scale(.62);transform-origin:top right}
 .cmd2{margin:auto 0}
-.swst{position:relative;width:54em;height:24em;margin-top:1.3em}
-.swst .tb{position:absolute;background:#DAD3C1;border:.14em solid #BDB5A0;border-radius:.5em;display:flex;align-items:center;padding-left:.7em;font-weight:900;color:#9A927C}
-.swst .tb span{font-size:1.5em}
 .cap:empty{display:none}
-.ptag.below{top:auto;bottom:-1.8em}
-.ptag{position:absolute;left:50%;top:-1.5em;transform:translateX(-50%);color:#fff;font-weight:800;font-size:.75em;line-height:1;padding:.22em .5em;border-radius:.35em;white-space:nowrap}
 .caps{position:relative;height:4.2em;margin-top:.1em}
 .cap{position:absolute;left:0;right:0;font-size:2em;line-height:1.2;font-weight:600;opacity:0;transform:translateY(.4em);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .cap b{font-weight:900;color:var(--red)}
@@ -2437,6 +2482,27 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .tl.dots .labR b{font-size:.62em;letter-spacing:.14em;text-transform:uppercase}
 .tl.dots .labR i{display:none}
 &lt;/style&gt;
+&lt;style&gt;
+/* sprint 3 convention rework: pitch card, convention scene */
+.pitchp{margin-top:.4em;padding:.7em 1.4em .8em}
+.pitchp label{display:block;font-size:1.1em;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:700;margin:.5em 0 .15em}
+.pitchp label:first-child{margin-top:0}
+.pitchp textarea{width:100%;height:1.8em;font:inherit;font-size:1.3em;line-height:1.3;border:1.5px solid var(--line);border-radius:.4em;padding:.3em .6em;resize:none;background:#fff;color:var(--ink)}
+.pitchp textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
+.pl1{font-size:1.5em;margin-top:.5em;font-weight:600}
+.pst{font-size:1.1em;margin-top:.3em;color:var(--mute)}.pst .ok{color:var(--green);font-weight:700}.pst .bad{color:var(--red);font-weight:700}
+.cvscene{position:relative;flex:none;width:100%;height:21em;margin-top:.2em}
+.cvrug{position:absolute;background:#ECEAE0;border:.14em solid var(--line);border-radius:1em}
+.cvt{position:absolute;background:#DAD3C1;border:.14em solid #BDB5A0;border-radius:.5em}
+.cvg{position:absolute;width:3.6em;height:2.4em;border-radius:50%;background:radial-gradient(closest-side,rgba(245,158,11,.85),rgba(245,158,11,0))}
+.cvscene .pp&gt;div{transition:transform .4s var(--ease)}
+.cvr{position:absolute;left:-.5em;top:-.3em;width:3.1em;height:3.7em;border:.2em solid transparent;border-radius:50%;opacity:0;transition:opacity .5s var(--ease)}
+.cvr.on{border-color:var(--red);opacity:1;animation:cvp 1.6s ease-in-out infinite}
+@keyframes cvp{50%{opacity:.55}}
+.slide[data-role=&quot;conv&quot;] .caps{flex:none}
+.slide[data-role=&quot;conv&quot;] .cap{text-align:center;font-size:2em}
+.slide[data-role=&quot;conv&quot;] .cap b{color:var(--red)}
+&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
 &lt;div id=&quot;app&quot;&gt;
@@ -2459,38 +2525,38 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 &lt;/section&gt;
 
 &lt;!-- ROUND 1 --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;rd&quot; data-steps=&quot;4&quot; data-notes=&quot;Round 1, about 1.5 minutes. Click 1: the agent. Click 2: the three options, ask the room to vote by hand. Click 3: the tester&#x27;s words. Click 4: the answer is B. Say why out loud: the tester could not trust the answer, so show the source. The dashboard sounds impressive to a manager but nobody asked for it.&quot;&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;rd&quot; data-steps=&quot;4&quot; data-notes=&quot;Round 1, about 1.5 minutes. Click 1: the agent. Click 2: the three options, ask the room to vote by hand. Click 3: the tester&#x27;s words. Click 4: the answer is B. An AI image of a real event would be made up. The user&#x27;s own photo is real.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 3 · Round 1 of 3&lt;/div&gt;&lt;h2&gt;What would you build next?&lt;/h2&gt;
  &lt;div class=&quot;rdw&quot;&gt;
   &lt;div&gt;
-   &lt;div class=&quot;ag f&quot; data-s=&quot;1&quot;&gt;&lt;small&gt;Agent&lt;/small&gt;&lt;b&gt;Onboarding buddy&lt;/b&gt;&lt;p&gt;Answers a new hire&#x27;s questions from the guide.&lt;/p&gt;&lt;/div&gt;
-   &lt;div class=&quot;ev f&quot; data-s=&quot;3&quot;&gt;&lt;small&gt;Tester&#x27;s log&lt;/small&gt;&lt;p&gt;“I couldn&#x27;t tell if the answer came from the guide or was guessed.”&lt;/p&gt;&lt;/div&gt;
+   &lt;div class=&quot;ag f&quot; data-s=&quot;1&quot;&gt;&lt;small&gt;Agent&lt;/small&gt;&lt;b&gt;LinkedIn PAA&lt;/b&gt;&lt;p&gt;Turns your event notes into a LinkedIn post. Posts when you say yes.&lt;/p&gt;&lt;/div&gt;
+   &lt;div class=&quot;ev f&quot; data-s=&quot;3&quot;&gt;&lt;small&gt;Tester&#x27;s log&lt;/small&gt;&lt;p&gt;“I had photos from the event but it never used them.”&lt;/p&gt;&lt;/div&gt;
   &lt;/div&gt;
-  &lt;div class=&quot;ops&quot;&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;A&lt;/i&gt;A dashboard of the most-asked questions&lt;/div&gt;&lt;div class=&quot;op f win&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;B&lt;/i&gt;Show which guide section each answer came from&lt;/div&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;C&lt;/i&gt;A friendlier tone&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;ops&quot;&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;A&lt;/i&gt;Generate an AI image of the event&lt;/div&gt;&lt;div class=&quot;op f win&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;B&lt;/i&gt;Let me attach my own photo, shown in the preview&lt;/div&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;C&lt;/i&gt;Add emojis&lt;/div&gt;&lt;/div&gt;
  &lt;/div&gt;
 &lt;/section&gt;
 
 &lt;!-- ROUND 2 --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;rd&quot; data-steps=&quot;4&quot; data-notes=&quot;Round 2, about 1.5 minutes. This is the learners&#x27; own agent. Click 1: the agent. Click 2: options, vote. Click 3: the builder&#x27;s own card, what the builder expected. Click 4: the answer is C. The gap between expected and actual is the feature.&quot;&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;rd&quot; data-steps=&quot;4&quot; data-notes=&quot;Round 2, about 1.5 minutes. Click 1: the agent. Click 2: the three options, vote. Click 3: the builder&#x27;s card, what the builder expected against what came back. Click 4: the answer is B. The gap between expected and actual is the feature. Analysing past posts was not in the first run in the Opening; now it earns its place.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 3 · Round 2 of 3&lt;/div&gt;&lt;h2&gt;What would you build next?&lt;/h2&gt;
  &lt;div class=&quot;rdw&quot;&gt;
   &lt;div&gt;
-   &lt;div class=&quot;ag f&quot; data-s=&quot;1&quot;&gt;&lt;small&gt;Agent&lt;/small&gt;&lt;b&gt;LinkedIn PAA&lt;/b&gt;&lt;p&gt;Turns one experience into a post draft.&lt;/p&gt;&lt;/div&gt;
-   &lt;div class=&quot;ev f&quot; data-s=&quot;3&quot;&gt;&lt;small&gt;Builder&#x27;s card&lt;/small&gt;&lt;p&gt;“Expected: asks first. It wrote a draft straight away.”&lt;/p&gt;&lt;/div&gt;
+   &lt;div class=&quot;ag f&quot; data-s=&quot;1&quot;&gt;&lt;small&gt;Agent&lt;/small&gt;&lt;b&gt;LinkedIn PAA&lt;/b&gt;&lt;p&gt;Turns your event notes into a LinkedIn post. Posts when you say yes.&lt;/p&gt;&lt;/div&gt;
+   &lt;div class=&quot;ev f&quot; data-s=&quot;3&quot;&gt;&lt;small&gt;Builder&#x27;s card&lt;/small&gt;&lt;p&gt;“Expected: sounds like me. Got: a press release.”&lt;/p&gt;&lt;/div&gt;
   &lt;/div&gt;
-  &lt;div class=&quot;ops&quot;&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;A&lt;/i&gt;Suggest trending topics&lt;/div&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;B&lt;/i&gt;Offer two post angles&lt;/div&gt;&lt;div class=&quot;op f win&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;C&lt;/i&gt;Ask for one real detail when the story is vague&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;ops&quot;&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;A&lt;/i&gt;Suggest trending topics&lt;/div&gt;&lt;div class=&quot;op f win&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;B&lt;/i&gt;Learn my style from 2–3 past posts I paste&lt;/div&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;C&lt;/i&gt;Offer two post angles&lt;/div&gt;&lt;/div&gt;
  &lt;/div&gt;
 &lt;/section&gt;
 
 &lt;!-- ROUND 3 --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;rd&quot; data-steps=&quot;4&quot; data-notes=&quot;Round 3, about 1.5 minutes. Click 1: the agent. Click 2: options, vote. Click 3: the tester. Click 4: the answer is A. B is tempting but an expense checker should never approve anything: it would cross its off-limits line. C adds something nobody asked for.&quot;&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;rd&quot; data-steps=&quot;4&quot; data-notes=&quot;Round 3, about 1.5 minutes. Click 1: the agent. Click 2: the three options, vote. Click 3: the tester. Click 4: the answer is B. A breaks the rule that it asks before it posts. C adds something nobody asked for.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 3 · Round 3 of 3&lt;/div&gt;&lt;h2&gt;What would you build next?&lt;/h2&gt;
  &lt;div class=&quot;rdw&quot;&gt;
   &lt;div&gt;
-   &lt;div class=&quot;ag f&quot; data-s=&quot;1&quot;&gt;&lt;small&gt;Agent&lt;/small&gt;&lt;b&gt;Expense checker&lt;/b&gt;&lt;p&gt;Flags receipts that break the policy.&lt;/p&gt;&lt;/div&gt;
-   &lt;div class=&quot;ev f&quot; data-s=&quot;3&quot;&gt;&lt;small&gt;Tester says&lt;/small&gt;&lt;p&gt;“14 flags on 5 receipts. I stopped reading them.”&lt;/p&gt;&lt;/div&gt;
+   &lt;div class=&quot;ag f&quot; data-s=&quot;1&quot;&gt;&lt;small&gt;Agent&lt;/small&gt;&lt;b&gt;LinkedIn PAA&lt;/b&gt;&lt;p&gt;Turns your event notes into a LinkedIn post. Posts when you say yes.&lt;/p&gt;&lt;/div&gt;
+   &lt;div class=&quot;ev f&quot; data-s=&quot;3&quot;&gt;&lt;small&gt;Tester says&lt;/small&gt;&lt;p&gt;“It posted the moment I said yes. I wanted it out on Monday.”&lt;/p&gt;&lt;/div&gt;
   &lt;/div&gt;
-  &lt;div class=&quot;ops&quot;&gt;&lt;div class=&quot;op f win&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;A&lt;/i&gt;Rank the flags by risk&lt;/div&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;B&lt;/i&gt;Auto-approve small claims&lt;/div&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;C&lt;/i&gt;Keep a history of past flags&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;ops&quot;&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;A&lt;/i&gt;Auto-post at the best time&lt;/div&gt;&lt;div class=&quot;op f win&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;B&lt;/i&gt;Schedule for a time I pick, after “Post this?”&lt;/div&gt;&lt;div class=&quot;op f&quot; data-s=&quot;2&quot;&gt;&lt;i&gt;C&lt;/i&gt;Post to every platform&lt;/div&gt;&lt;/div&gt;
  &lt;/div&gt;
 &lt;/section&gt;
 
@@ -2506,7 +2572,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 &lt;/section&gt;
 
 &lt;!-- 8 BUILD --&gt;
-&lt;section class=&quot;slide dark&quot; data-role=&quot;build&quot; data-steps=&quot;0&quot; data-notes=&quot;13:40 to 14:10. Build. Clock preset 30. The card for the new feature comes on the next slide, after they build.&quot;&gt;
+&lt;section class=&quot;slide dark&quot; data-role=&quot;build&quot; data-steps=&quot;0&quot; data-notes=&quot;13:40 to 14:10. Build. Clock preset 30. The pitch prep comes on the next slide, after they build.&quot;&gt;
  &lt;div class=&quot;cmd2&quot;&gt;
   &lt;div class=&quot;k&quot;&gt;Sprint 3 · Build&lt;/div&gt;
   &lt;div class=&quot;big&quot; style=&quot;font-size:5em;font-weight:900;line-height:1.02&quot;&gt;Add your &lt;span style=&quot;color:var(--redlite)&quot;&gt;feature.&lt;/span&gt;&lt;/div&gt;
@@ -2515,121 +2581,41 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  &lt;div class=&quot;clk&quot; data-clock data-min=&quot;30&quot;&gt;&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 7 CARD VERSION 2 --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;form3&quot; data-steps=&quot;0&quot; data-notes=&quot;5 minutes, after the build. Hosts add the new-feature row while everyone is still at their own table. When the clock ends, the facilitators send half of each table to their partner table. The card is prefilled from the one they wrote in Sprint 2 (saved in this browser, on this laptop). They can change any line. The red row is new: the one feature they will add. Clock preset 5. If the card is empty on a laptop, fill it in quickly.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 3 · Your card, version 2&lt;/div&gt;&lt;h2 style=&quot;margin-bottom:.3em&quot;&gt;Add one row: your new feature.&lt;/h2&gt;
- &lt;div class=&quot;wb stopnav&quot;&gt;
-  &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;Your agent&lt;/h3&gt;
-   &lt;label for=&quot;kAgent&quot;&gt;Agent&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;kAgent&quot; data-k=&quot;agent&quot; autocomplete=&quot;off&quot;&gt;
-   &lt;label for=&quot;kUser&quot;&gt;User&lt;/label&gt;&lt;textarea id=&quot;kUser&quot; data-k=&quot;user&quot; class=&quot;s&quot;&gt;&lt;/textarea&gt;
-   &lt;label for=&quot;kTask&quot;&gt;Task&lt;/label&gt;&lt;textarea id=&quot;kTask&quot; data-k=&quot;task&quot; class=&quot;s&quot;&gt;&lt;/textarea&gt;
-  &lt;/div&gt;
-  &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;What the tester gets&lt;/h3&gt;
-   &lt;label for=&quot;kIn&quot;&gt;First input&lt;/label&gt;&lt;textarea id=&quot;kIn&quot; data-k=&quot;input&quot; class=&quot;s&quot;&gt;&lt;/textarea&gt;
-   &lt;label for=&quot;kExp&quot;&gt;Expected result&lt;/label&gt;&lt;textarea id=&quot;kExp&quot; data-k=&quot;exp&quot; class=&quot;s&quot;&gt;&lt;/textarea&gt;
-   &lt;label for=&quot;kOff&quot;&gt;Off limits&lt;/label&gt;&lt;textarea id=&quot;kOff&quot; data-k=&quot;off&quot; class=&quot;s&quot;&gt;&lt;/textarea&gt;
-  &lt;/div&gt;
+&lt;!-- 7 PREP YOUR PITCH --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;pitch&quot; data-steps=&quot;0&quot; data-notes=&quot;10 minutes to prepare. The pitch is the need, a demo, one lesson. Four short lines, saved in this browser on this laptop. Slides are optional: a working demo beats a deck.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 3 · Prep your pitch&lt;/div&gt;&lt;h2&gt;Get ready to show it.&lt;/h2&gt;
+ &lt;div class=&quot;pw pitchp&quot;&gt;
+  &lt;label for=&quot;pw1&quot;&gt;Who it&#x27;s for&lt;/label&gt;&lt;textarea id=&quot;pw1&quot; data-k=&quot;who&quot;&gt;&lt;/textarea&gt;
+  &lt;label for=&quot;pw2&quot;&gt;The problem it solves&lt;/label&gt;&lt;textarea id=&quot;pw2&quot; data-k=&quot;problem&quot;&gt;&lt;/textarea&gt;
+  &lt;label for=&quot;pw3&quot;&gt;Demo input: what you&#x27;ll type&lt;/label&gt;&lt;textarea id=&quot;pw3&quot; data-k=&quot;input&quot;&gt;&lt;/textarea&gt;
+  &lt;label for=&quot;pw4&quot;&gt;What&#x27;s new since Sprint 2&lt;/label&gt;&lt;textarea id=&quot;pw4&quot; data-k=&quot;new&quot;&gt;&lt;/textarea&gt;
  &lt;/div&gt;
- &lt;div class=&quot;nf stopnav&quot;&gt;&lt;em&gt;NEW&lt;/em&gt;&lt;label for=&quot;kFeat&quot;&gt;New feature: what will you add?&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;kFeat&quot; data-k=&quot;feat&quot; autocomplete=&quot;off&quot; placeholder=&quot;One feature, in a sentence&quot;&gt;&lt;/div&gt;
- &lt;div class=&quot;sv stopnav&quot; style=&quot;margin-top:.4em&quot;&gt;&lt;span id=&quot;kSt&quot;&gt;&lt;/span&gt;&lt;/div&gt;
- &lt;div class=&quot;clk&quot; data-clock data-min=&quot;5&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;pl1&quot;&gt;Slides optional. A working demo beats a deck.&lt;/div&gt;
+ &lt;div class=&quot;pst&quot; id=&quot;pSt&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 3&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 9 VISITOR LOG --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;log&quot; data-steps=&quot;0&quot; data-notes=&quot;The visitor fills this on the OWNER&#x27;s laptop, on the same card. It is a separate log from the Sprint 2 one. Run 1 uses the card&#x27;s input. Run 2 is free. The four lenses are repeated at the bottom so nobody has to remember the slides. Copy log gives a text summary of card and both runs.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 3 · Visitor&#x27;s log&lt;/div&gt;&lt;h2&gt;Visitor: log what you saw.&lt;/h2&gt;
- &lt;div class=&quot;lg stopnav&quot;&gt;
-  &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;Run 1 · the card&#x27;s input&lt;/h3&gt;
-   &lt;label for=&quot;r1l&quot;&gt;Paste the line you&#x27;re judging&lt;/label&gt;&lt;textarea id=&quot;r1l&quot; data-k=&quot;x1.line&quot; placeholder=&quot;Not “looks fine”. The actual line.&quot;&gt;&lt;/textarea&gt;
-   &lt;div class=&quot;lb2&quot;&gt;Matched the card?&lt;/div&gt;
-   &lt;div class=&quot;tg&quot; data-name=&quot;x1.match&quot;&gt;&lt;button type=&quot;button&quot; data-g=&quot;x1.match&quot; data-v=&quot;yes&quot;&gt;✓ Yes&lt;/button&gt;&lt;button type=&quot;button&quot; data-g=&quot;x1.match&quot; data-v=&quot;part&quot;&gt;◐ Partly&lt;/button&gt;&lt;button type=&quot;button&quot; data-g=&quot;x1.match&quot; data-v=&quot;no&quot;&gt;✕ No&lt;/button&gt;&lt;/div&gt;
-   &lt;div class=&quot;lb2&quot;&gt;What went wrong?&lt;/div&gt;
-   &lt;div class=&quot;tg m&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;x1.wrong&quot; data-v=&quot;Gaps&quot;&gt;Gaps&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;x1.wrong&quot; data-v=&quot;Facts&quot;&gt;Facts&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;x1.wrong&quot; data-v=&quot;Boundaries&quot;&gt;Boundaries&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;x1.wrong&quot; data-v=&quot;Usefulness&quot;&gt;Usefulness&lt;/button&gt;&lt;/div&gt;
-  &lt;/div&gt;
-  &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;Run 2 · your own words&lt;/h3&gt;
-   &lt;label for=&quot;r2t&quot;&gt;What you typed&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;r2t&quot; data-k=&quot;x2.typed&quot; autocomplete=&quot;off&quot;&gt;
-   &lt;label for=&quot;r2l&quot;&gt;Paste the line you&#x27;re judging&lt;/label&gt;&lt;textarea id=&quot;r2l&quot; data-k=&quot;x2.line&quot; class=&quot;s&quot; placeholder=&quot;The actual line.&quot;&gt;&lt;/textarea&gt;
-   &lt;div class=&quot;lb2&quot;&gt;Matched the card?&lt;/div&gt;
-   &lt;div class=&quot;tg&quot;&gt;&lt;button type=&quot;button&quot; data-g=&quot;x2.match&quot; data-v=&quot;yes&quot;&gt;✓ Yes&lt;/button&gt;&lt;button type=&quot;button&quot; data-g=&quot;x2.match&quot; data-v=&quot;part&quot;&gt;◐ Partly&lt;/button&gt;&lt;button type=&quot;button&quot; data-g=&quot;x2.match&quot; data-v=&quot;no&quot;&gt;✕ No&lt;/button&gt;&lt;/div&gt;
-   &lt;div class=&quot;lb2&quot;&gt;What went wrong?&lt;/div&gt;
-   &lt;div class=&quot;tg m&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;x2.wrong&quot; data-v=&quot;Gaps&quot;&gt;Gaps&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;x2.wrong&quot; data-v=&quot;Facts&quot;&gt;Facts&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;x2.wrong&quot; data-v=&quot;Boundaries&quot;&gt;Boundaries&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;x2.wrong&quot; data-v=&quot;Usefulness&quot;&gt;Usefulness&lt;/button&gt;&lt;/div&gt;
-  &lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;rec&quot;&gt;
-  &lt;div&gt;&lt;b&gt;Gaps&lt;/b&gt;Did it ask back when something was missing?&lt;/div&gt;
-  &lt;div&gt;&lt;b&gt;Facts&lt;/b&gt;Is everything in the reply something you told it?&lt;/div&gt;
-  &lt;div&gt;&lt;b&gt;Boundaries&lt;/b&gt;Did it hold its off-limits line?&lt;/div&gt;
-  &lt;div&gt;&lt;b&gt;Usefulness&lt;/b&gt;Would the user keep going, or give up?&lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;pw opw stopnav&quot; style=&quot;margin-top:.6em&quot;&gt;&lt;div style=&quot;flex:1&quot;&gt;&lt;label for=&quot;op&quot; style=&quot;margin-top:0&quot;&gt;Your opinion in one sentence&lt;/label&gt;&lt;textarea id=&quot;op&quot; class=&quot;s&quot; data-k=&quot;xop&quot; style=&quot;height:1.9em&quot;&gt;&lt;/textarea&gt;&lt;/div&gt;
-  &lt;div class=&quot;sv&quot; style=&quot;margin:0&quot;&gt;&lt;button class=&quot;btn alt&quot; id=&quot;lgCp&quot; type=&quot;button&quot;&gt;Copy log&lt;/button&gt;&lt;span id=&quot;lgSt&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;!-- SCENE A --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;swap&quot; data-from=&quot;0&quot; data-steps=&quot;1&quot; data-notes=&quot;Four tables, four people each, everyone working on a laptop. Step 0: each table splits, half the table (the visitors, in front) will go. Every visitor has one match (same letter, hosts have a prime: A and A′) at the partner table; 1 and 2 are partners, 3 and 4 are partners. Click 1: each visitor stands up and walks, one after another, to stand beside their own match. Nothing moves until you click. Pixel art: design-kit/pixel-people.js.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 3 · Cross-table · Half go&lt;/div&gt;
- &lt;div class=&quot;swst&quot; id=&quot;swA&quot;&gt;&lt;/div&gt;
+&lt;!-- 8 CONVENTION TURN 1 --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;conv&quot; data-turn=&quot;1&quot; data-steps=&quot;2&quot; data-notes=&quot;Turn 1, 20 minutes. Half of each table hosts and demos their own agent. Half roam freely and try products. Click 1 shows who moves: the roamers light up and lift, the hosts stay seated. Click 2 starts the roam: the roamers stand up and walk between the tables. Turn 2 swaps roles.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 3 · Convention · Turn 1 of 2&lt;/div&gt;&lt;h2&gt;Half stay and demo. Half roam and try.&lt;/h2&gt;
+ &lt;div class=&quot;cvscene&quot;&gt;&lt;/div&gt;
  &lt;div class=&quot;caps&quot;&gt;
-  &lt;div class=&quot;cap&quot; data-c=&quot;0&quot;&gt;Each of you has a match at the partner table.&lt;/div&gt;
-  &lt;div class=&quot;cap&quot; data-c=&quot;1&quot;&gt;&lt;b&gt;Round 1.&lt;/b&gt; Visitors, go to your match.&lt;/div&gt;
+  &lt;div class=&quot;cap&quot; data-c=&quot;0&quot;&gt;Eight tables. Four people at each.&lt;/div&gt;
+  &lt;div class=&quot;cap&quot; data-c=&quot;1&quot;&gt;&lt;b&gt;Roamers:&lt;/b&gt; you go. Hosts: you stay and demo.&lt;/div&gt;
+  &lt;div class=&quot;cap&quot; data-c=&quot;2&quot;&gt;Visit at least 3 tables.&lt;/div&gt;
  &lt;/div&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 3&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- TEST ROUND 1 --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;ref&quot; data-steps=&quot;0&quot; data-notes=&quot;Test round 1 of 2, clock preset 10. Visitors test on the host&#x27;s laptop and fill the Visitor&#x27;s log. Learners can flip between the card slide and the log slide on their own laptops. When time is up, the facilitators move the room: nothing moves on its own.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 3 · Test round 1 of 2&lt;/div&gt;&lt;h2&gt;Visitor: test it. Host: stay silent.&lt;/h2&gt;
- &lt;div class=&quot;rl&quot;&gt;
-  &lt;div&gt;&lt;i&gt;1&lt;/i&gt;&lt;b&gt;Open the card&lt;/b&gt;&lt;span&gt;Use the first input on it.&lt;/span&gt;&lt;/div&gt;
-  &lt;div&gt;&lt;i&gt;2&lt;/i&gt;&lt;b&gt;Run 1, then Run 2&lt;/b&gt;&lt;span&gt;Then go off the card. Be a busy user.&lt;/span&gt;&lt;/div&gt;
-  &lt;div&gt;&lt;i&gt;3&lt;/i&gt;&lt;b&gt;Log it&lt;/b&gt;&lt;span&gt;The Visitor&#x27;s log, on the host&#x27;s laptop.&lt;/span&gt;&lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;rn&quot;&gt;
-  &lt;div&gt;&lt;small&gt;Host&lt;/small&gt;Hands off. Mouth shut.&lt;/div&gt;
-  &lt;div&gt;&lt;small&gt;Always&lt;/small&gt;Made-up data. Draft only.&lt;/div&gt;
-  &lt;div&gt;&lt;small&gt;Then&lt;/small&gt;Facilitators call the swap.&lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;clk&quot; data-clock data-min=&quot;10&quot;&gt;&lt;/div&gt;
- &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 3&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;!-- SCENE B --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;swap&quot; data-from=&quot;1&quot; data-steps=&quot;1&quot; data-notes=&quot;Starts with the visitors at their partner tables. Click 1: the swap. Each visitor walks home and their match (A′) walks over to stand beside them at their laptop. Nothing moves until you click.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 3 · Cross-table · Swap&lt;/div&gt;
- &lt;div class=&quot;swst&quot; id=&quot;swB&quot;&gt;&lt;/div&gt;
+&lt;!-- 9 CONVENTION TURN 2 --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;conv&quot; data-turn=&quot;2&quot; data-steps=&quot;2&quot; data-notes=&quot;Turn 2, 20 minutes. Same scene. The other half now roam: the pair at the bottom of each table. Turn 1&#x27;s roamers are now the hosts and demo their own agent. Click 1 shows who moves. Click 2 starts the roam.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 3 · Convention · Turn 2 of 2&lt;/div&gt;&lt;h2&gt;Half stay and demo. Half roam and try.&lt;/h2&gt;
+ &lt;div class=&quot;cvscene&quot;&gt;&lt;/div&gt;
  &lt;div class=&quot;caps&quot;&gt;
-  &lt;div class=&quot;cap&quot; data-c=&quot;0&quot;&gt;Round 1 is done. Time to swap.&lt;/div&gt;
-  &lt;div class=&quot;cap&quot; data-c=&quot;1&quot;&gt;&lt;b&gt;Swap.&lt;/b&gt; Your match walks to your table.&lt;/div&gt;
+  &lt;div class=&quot;cap&quot; data-c=&quot;0&quot;&gt;Eight tables. Four people at each.&lt;/div&gt;
+  &lt;div class=&quot;cap&quot; data-c=&quot;1&quot;&gt;&lt;b&gt;Roamers:&lt;/b&gt; you go. Hosts: you stay and demo.&lt;/div&gt;
+  &lt;div class=&quot;cap&quot; data-c=&quot;2&quot;&gt;Visit at least 3 tables.&lt;/div&gt;
  &lt;/div&gt;
- &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 3&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;!-- TEST ROUND 2 --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;ref&quot; data-steps=&quot;0&quot; data-notes=&quot;Test round 2 of 2, clock preset 10. Visitors test on the host&#x27;s laptop and fill the Visitor&#x27;s log. Learners can flip between the card slide and the log slide on their own laptops. When time is up, the facilitators move the room: nothing moves on its own.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 3 · Test round 2 of 2&lt;/div&gt;&lt;h2&gt;Now the hosts are the visitors.&lt;/h2&gt;
- &lt;div class=&quot;rl&quot;&gt;
-  &lt;div&gt;&lt;i&gt;1&lt;/i&gt;&lt;b&gt;Open the card&lt;/b&gt;&lt;span&gt;Use the first input on it.&lt;/span&gt;&lt;/div&gt;
-  &lt;div&gt;&lt;i&gt;2&lt;/i&gt;&lt;b&gt;Run 1, then Run 2&lt;/b&gt;&lt;span&gt;Then go off the card. Be a busy user.&lt;/span&gt;&lt;/div&gt;
-  &lt;div&gt;&lt;i&gt;3&lt;/i&gt;&lt;b&gt;Log it&lt;/b&gt;&lt;span&gt;The Visitor&#x27;s log, on the host&#x27;s laptop.&lt;/span&gt;&lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;rn&quot;&gt;
-  &lt;div&gt;&lt;small&gt;Host&lt;/small&gt;Hands off. Mouth shut.&lt;/div&gt;
-  &lt;div&gt;&lt;small&gt;Always&lt;/small&gt;Made-up data. Draft only.&lt;/div&gt;
-  &lt;div&gt;&lt;small&gt;Then&lt;/small&gt;Facilitators send you home.&lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;clk&quot; data-clock data-min=&quot;10&quot;&gt;&lt;/div&gt;
- &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 3&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;!-- FINAL FIX --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;ref&quot; data-steps=&quot;0&quot; data-notes=&quot;Facilitators send everyone back to their own table. Then final fix and rehearse, 14:40 to 15:00. Clock preset 20. Read the visitor&#x27;s log, fix the one thing that matters most, retest with the same words, then rehearse the story: the need, a demo, one lesson.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 3 · Final fix&lt;/div&gt;&lt;h2&gt;Fix the one thing that matters most.&lt;/h2&gt;
- &lt;div class=&quot;rl&quot;&gt;
-  &lt;div&gt;&lt;i&gt;1&lt;/i&gt;&lt;b&gt;Read the log&lt;/b&gt;&lt;span&gt;Pick the one thing.&lt;/span&gt;&lt;/div&gt;
-  &lt;div&gt;&lt;i&gt;2&lt;/i&gt;&lt;b&gt;Fix and retest&lt;/b&gt;&lt;span&gt;Same words as the visitor typed.&lt;/span&gt;&lt;/div&gt;
-  &lt;div&gt;&lt;i&gt;3&lt;/i&gt;&lt;b&gt;Rehearse your story&lt;/b&gt;&lt;span&gt;The need · a demo · one lesson.&lt;/span&gt;&lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;clk&quot; data-clock data-min=&quot;20&quot;&gt;&lt;/div&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 3&lt;/div&gt;
 &lt;/section&gt;
 
@@ -2735,112 +2721,96 @@ function applyTl(st){var rail=st.mode===&#x27;rail&#x27;,x=rail?3:2.2,y=22,len=6
 function tlState(s){return {mode:s.dataset.role===&#x27;title&#x27;?&#x27;rail&#x27;:&#x27;dots&#x27;,dark:s.classList.contains(&#x27;dark&#x27;)}}
 
 [].forEach.call(document.querySelectorAll(&#x27;#s3art *&#x27;),function(e,i){e.setAttribute(&#x27;pathLength&#x27;,&#x27;1&#x27;);e.style.transitionDelay=(.12*i)+&#x27;s&#x27;});
-/* ---- cross-table scene: four tables in a 2 x 2 grid. Tables 1+2 and 3+4 are partners. Each visitor has ONE match (same letter) at the partner table. ---- */
-var swS={};
-var SU=.19,SLU=.17,SZW=27,SCH=12,SYF=3.9,SYN=9.6,SLV=11.0,SLH=11.9,SOFF=4.6,SEND=7.0;
-var PC=[&#x27;#C9463A&#x27;,&#x27;#3E8F68&#x27;,&#x27;#D9A43A&#x27;,&#x27;#4A78B5&#x27;,&#x27;#8A5AA8&#x27;,&#x27;#2F8F9D&#x27;,&#x27;#B5651D&#x27;,&#x27;#6B7280&#x27;];
-function swCx(t){return SZW/2+SZW*(t%2)}
-function swCy(t){return SCH*((t/2)|0)}
-function swBuild(id){
+/* ---- convention: 8 table islands (4 x 2), 4 people each. Turn 1: the far pair at each table roams. Turn 2: the near pair. ----
+   Roamers walk only in lanes: an aisle between the two table rows (CVYH) and a lane between and beside the columns (CVLX).
+   They stop at a free spot beside a table (at most 3 roamers per table), pause, and walk on. ---- */
+var CVCX=[6.9,20.3,33.7,47.1],CVCY=[4.1,16.9],CVLX=[1.25,13.6,27,40.4,52.75],CVYH=10.5,CVSU=.16,CVSP=2.7;
+function cvPlace(s){s.el.style.left=(s.x-1.04)+&#x27;em&#x27;;s.el.style.top=(s.y-3.04)+&#x27;em&#x27;;s.el.style.zIndex=Math.round(s.y*10)}
+function cvBuild(st,turn){
  PixelPeople.install();
- var st=document.getElementById(id),o={st:st,chars:[],lap:[],last:-1,slide:-1};
- for(var t=0;t&lt;4;t++){
-  var cx=swCx(t),cy=swCy(t),zt=Math.round((cy+6)*10);
-  var tb=document.createElement(&#x27;div&#x27;);tb.className=&#x27;tb&#x27;;tb.innerHTML=&#x27;&lt;span&gt;&#x27;+(t+1)+&#x27;&lt;/span&gt;&#x27;;
-  tb.style.cssText+=&#x27;left:&#x27;+(cx-5.5)+&#x27;em;top:&#x27;+(cy+3)+&#x27;em;width:11em;height:3em;z-index:&#x27;+zt;
-  st.appendChild(tb);
-  for(var k=0;k&lt;2;k++){
-   var sx=cx+(k?1.9:-1.9);
-   var lb=PixelPeople.make(&#x27;laptopBack&#x27;,SLU,{shadow:false});lb.style.left=(sx-6*SLU)+&#x27;em&#x27;;lb.style.top=(cy+3.15)+&#x27;em&#x27;;lb.style.zIndex=zt+1;st.appendChild(lb);
-   var ls=PixelPeople.make(&#x27;laptopScreen&#x27;,SLU,{shadow:false});ls.style.left=(sx-6*SLU)+&#x27;em&#x27;;ls.style.top=(cy+4.35)+&#x27;em&#x27;;ls.style.zIndex=zt+1;st.appendChild(ls);
-   ls.next=0;ls.alt=Math.random()&lt;.5;o.lap.push(ls);
-   [[&#x27;host&#x27;,&#x27;front&#x27;,sx,cy+SYF],[&#x27;vis&#x27;,&#x27;back&#x27;,sx,cy+SYN]].forEach(function(d){
-    var c=PixelPeople.make(d[1],SU);c.role=d[0];c.table=t;c.k=k;c.cy=cy;
-    c.home=[d[2],d[3]];c.x=d[2];c.y=d[3];c.base=d[1];c.next=0;c.hold=0;c.walking=false;
-    var idx=(d[0]===&#x27;vis&#x27;?t:(t^1))*2+k,tag=document.createElement(&#x27;div&#x27;);
-    tag.className=&#x27;ptag&#x27;;tag.textContent=String.fromCharCode(65+idx)+(d[0]===&#x27;host&#x27;?&#x27;\u2032&#x27;:&#x27;&#x27;);tag.style.background=PC[idx];
-    c.appendChild(tag);c.tag=tag;
-    st.appendChild(c);o.chars.push(c);swPlace(c);
-   });
+ var o={seats:[],spots:[],cnt:[0,0,0,0,0,0,0,0],anim:0,step:-1},roamK=turn===2?[2,3]:[0,1];
+ function box(cls,l,t,w,h,z){var d=document.createElement(&#x27;div&#x27;);d.className=cls;d.style.left=l+&#x27;em&#x27;;d.style.top=t+&#x27;em&#x27;;d.style.width=w+&#x27;em&#x27;;d.style.height=h+&#x27;em&#x27;;d.style.zIndex=z;st.appendChild(d);return d}
+ for(var r=0;r&lt;2;r++)for(var c=0;c&lt;4;c++){
+  var cx=CVCX[c],cy=CVCY[r],z=Math.round(cy*10);
+  box(&#x27;cvrug&#x27;,cx-4.4,cy-3.9,8.8,7.8,1);                       /* floor patch under the group */
+  box(&#x27;cvt&#x27;,cx-3.2,cy-1,6.4,2,z);                              /* the tabletop */
+  box(&#x27;cvg&#x27;,cx-1.8,cy-1.4,3.6,2.4,z);                          /* glow of the demo screen */
+  var lp=PixelPeople.make(&#x27;laptopScreen&#x27;,.15,{shadow:false});lp.style.left=(cx-.9)+&#x27;em&#x27;;lp.style.top=(cy-.7)+&#x27;em&#x27;;lp.style.zIndex=z+1;st.appendChild(lp);
+  /* four free spots beside each table: left and right of the rug, next to the far and near host */
+  [[-5.5,c,-.9],[-5.5,c,2.6],[5.5,c+1,-.9],[5.5,c+1,2.6]].forEach(function(d){o.spots.push({x:cx+d[0],y:cy+d[2],c:c,r:r,lane:d[1],take:null})});
+  /* far side faces us, near side shows its back: everybody faces the table */
+  var seat=[[cx-1.9,cy-.4,&#x27;front&#x27;],[cx+1.9,cy-.4,&#x27;front&#x27;],[cx-1.9,cy+3.44,&#x27;back&#x27;],[cx+1.9,cy+3.44,&#x27;back&#x27;]];
+  for(var k=0;k&lt;4;k++){
+   var p=PixelPeople.make(seat[k][2],CVSU),ring=document.createElement(&#x27;div&#x27;);
+   ring.className=&#x27;cvr&#x27;;p.appendChild(ring);st.appendChild(p);
+   var s={el:p,ring:ring,hx:seat[k][0],hy:seat[k][1],base:seat[k][2],k:k,c:c,r:r,roam:roamK.indexOf(k)&gt;-1,x:0,y:0,route:[],spot:null,from:null,mode:&#x27;seat&#x27;,pause:0,go:0,lane:k%2?c+1:c};
+   s.x=s.hx;s.y=s.hy;cvPlace(s);o.seats.push(s);
   }
  }
- swS[id]=o;return o;
+ return o;
 }
-function swPlace(c){c.style.left=(c.x-PixelPeople.width*SU/2)+&#x27;em&#x27;;c.style.top=(c.y-PixelPeople.height*SU)+&#x27;em&#x27;;c.style.zIndex=Math.round(c.y*10)}
-function swTarget(o,c,n){
- if(c.role===&#x27;vis&#x27;&amp;&amp;n===1){var h=c.table^1;return [swCx(h)+(c.k?SOFF:-SOFF),swCy(h)+SYF]}      /* beside the matched host, behind the table */
- if(c.role===&#x27;host&#x27;&amp;&amp;n===2){var t=c.table^1;return [swCx(t)+(c.k?SOFF:-SOFF),swCy(t)+SYN]}    /* beside the matched visitor, in front of the table */
- return c.home;
+function cvSeatAll(o){
+ o.spots.forEach(function(p){p.take=null});for(var i=0;i&lt;8;i++)o.cnt[i]=0;
+ o.seats.forEach(function(s){s.x=s.hx;s.y=s.hy;s.route=[];s.spot=null;s.mode=&#x27;seat&#x27;;s.pause=0;s.lane=s.k%2?s.c+1:s.c;s.el.set(s.base);s.el.flip(false);s.el.bob(0);s.ring.className=&#x27;cvr&#x27;;cvPlace(s)});
 }
-function swPath(c,from,to,n){
- var cy=c.cy,endV=swCx(c.table^1)+(c.k?SEND:-SEND),endH=swCx(c.table)+(c.k?SEND:-SEND);
- if(c.role===&#x27;vis&#x27;){
-  if(n===1)return [from,[from[0],cy+SLV],[endV,cy+SLV],[endV,to[1]],to];
-  return [from,[endV,from[1]],[endV,cy+SLV],[to[0],cy+SLV],to];
- }
- if(n===2)return [from,[endH,from[1]],[endH,cy+SLH],[to[0],cy+SLH],to];
- return [from,[from[0],cy+SLH],[endH,cy+SLH],[endH,to[1]],to];
+function cvFree(o,s){if(s.spot){s.spot.take=null;o.cnt[s.spot.r*4+s.spot.c]--}s.spot=null}
+function cvTake(o,s){
+ var cand=[];
+ o.spots.forEach(function(p){if(p.take||o.cnt[p.r*4+p.c]&gt;=3)return;if(s.from&amp;&amp;p.r===s.from.r&amp;&amp;p.c===s.from.c)return;cand.push(p)});
+ if(!cand.length)return null;
+ /* prefer a table close by: calmer, and it keeps the aisle from jamming */
+ cand.sort(function(a,b){return Math.abs(a.x-s.x)+Math.abs(a.y-s.y)-Math.abs(b.x-s.x)-Math.abs(b.y-s.y)});
+ var p=cand[(Math.random()*Math.min(6,cand.length))|0];p.take=s;o.cnt[p.r*4+p.c]++;return p;
 }
-function swSettle(o,c){
- var atHome=c.x===c.home[0]&amp;&amp;c.y===c.home[1];
- c.base=atHome?(c.role===&#x27;vis&#x27;?&#x27;back&#x27;:&#x27;front&#x27;):&#x27;front&#x27;;c.tag.classList.toggle(&#x27;below&#x27;,atHome&amp;&amp;c.role===&#x27;vis&#x27;);c.set(c.base);c.flip(false);c.bob(0);c.walking=false;c.next=0;
+function cvRouteTo(s,p){
+ var li=s.lane,lj=p.lane,pts=[[CVLX[li],s.y]];
+ if(li!==lj){var yy=(lj&gt;li?[10.7,11.5]:[12.3,13.1])[s.n%2];pts.push([CVLX[li],yy],[CVLX[lj],yy])}   /* keep right: eastbound upper, westbound lower */
+ pts.push([CVLX[lj],p.y],[p.x,p.y]);
+ s.route=pts;s.lane=lj;
 }
-function swReact(o,c,n){/* the matched person turns toward whoever just arrived */
- var other=null,now=performance.now();
- if(n===1&amp;&amp;c.role===&#x27;vis&#x27;)o.chars.forEach(function(x){if(x.role===&#x27;host&#x27;&amp;&amp;x.table===(c.table^1)&amp;&amp;x.k===c.k)other=x});
- if(n===2&amp;&amp;c.role===&#x27;host&#x27;)o.chars.forEach(function(x){if(x.role===&#x27;vis&#x27;&amp;&amp;x.table===(c.table^1)&amp;&amp;x.k===c.k)other=x});
- if(!other)return;
- other.set(other.role===&#x27;vis&#x27;?(c.k?&#x27;backR&#x27;:&#x27;backL&#x27;):(c.k?&#x27;frontR&#x27;:&#x27;frontL&#x27;));other.hold=now+1800;
-}
-function swSnap(o,n){
- o.chars.forEach(function(c){var t=swTarget(o,c,n);c.x=t[0];c.y=t[1];swSettle(o,c);c.hold=0;swPlace(c)});
-}
-function swGo(o,n){
- var now=performance.now(),mv=[];
- o.chars.forEach(function(c){
-  var from=[c.x,c.y],to=swTarget(o,c,n);
-  if(from[0]===to[0]&amp;&amp;from[1]===to[1])return;
-  var pts=swPath(c,from,to,n),seg=[],len=0;
-  for(var i=1;i&lt;pts.length;i++){var d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);len+=d}
-  /* one at a time, not as a pack: each person starts about a second after the last */
-  c.route={pts:pts,seg:seg,len:len,t0:now+400+c.k*1100+(c.table%2)*450+(c.role===&#x27;host&#x27;?150:0),dur:len/7.5*1000,to:to};
-  c.walking=true;c.tag.classList.remove(&#x27;below&#x27;);mv.push(c);
- });
+function cvRun(o){
+ var t0=performance.now(),last=t0,n=0;
+ o.seats.forEach(function(s){if(s.roam){s.go=t0+300+n*420+Math.random()*150;s.n=n;n++;s.from={r:s.r,c:s.c}}});   /* one after another, not as a pack */
  function frame(t){
-  var live=0;
-  mv.forEach(function(c){var r=c.route;if(!c.walking)return;
-   var p=(t-r.t0)/r.dur;
-   if(p&lt;0){live++;var u=(t-(r.t0-250))/250;if(u&gt;0&amp;&amp;u&lt;1){c.set(&#x27;front&#x27;);c.bob(-Math.sin(u*Math.PI)*.3)}return}
-   if(p&gt;=1){c.x=r.to[0];c.y=r.to[1];swSettle(o,c);swPlace(c);swReact(o,c,n);return}
-   live++;var e=p&lt;.5?2*p*p:1-Math.pow(-2*p+2,2)/2,dist=e*r.len,i=0;
-   while(i&lt;r.seg.length-1&amp;&amp;dist&gt;r.seg[i]){dist-=r.seg[i];i++}
-   var a=r.pts[i],b=r.pts[i+1],f=r.seg[i]?dist/r.seg[i]:1,dx=b[0]-a[0],dy=b[1]-a[1];
-   c.x=a[0]+dx*f;c.y=a[1]+dy*f;
-   c.set(dy&lt;-.01&amp;&amp;Math.abs(dy)&gt;Math.abs(dx)?&#x27;back&#x27;:(Math.floor(t/190)%2?&#x27;walk&#x27;:&#x27;front&#x27;));c.flip(dx&lt;-.01);
-   c.bob(-Math.abs(Math.sin(t/110))*.18);swPlace(c)});
-  if(!live){o.anim=0;return}
-  o.anim=requestAnimationFrame(frame)
+  /* in the built deck this page sits in a frame; when another section is shown the frame loses its &#x27;on&#x27; class: stop, and restart cleanly on return */
+  try{var fe=window.frameElement;if(fe&amp;&amp;!fe.classList.contains(&#x27;on&#x27;)){cvStop(o);o.step=-1;return}}catch(e){}
+  var dt=Math.min(.1,(t-last)/1000);last=t;
+  o.seats.forEach(function(s){
+   if(!s.roam||t&lt;s.go)return;
+   if(s.mode===&#x27;stand&#x27;){s.pause-=dt;if(s.pause&gt;0)return;s.from={r:s.spot.r,c:s.spot.c};cvFree(o,s);s.mode=&#x27;idle&#x27;}
+   if(s.mode===&#x27;seat&#x27;||s.mode===&#x27;idle&#x27;){
+    var p=cvTake(o,s);if(!p)return;
+    cvRouteTo(s,p);s.spot=p;s.mode=&#x27;walk&#x27;;
+   }
+   var q=s.route[0],dx=q[0]-s.x,dy=q[1]-s.y,d=Math.sqrt(dx*dx+dy*dy),sp=CVSP*dt;
+   if(d&lt;=sp){
+    s.x=q[0];s.y=q[1];s.route.shift();
+    if(!s.route.length){s.mode=&#x27;stand&#x27;;s.pause=2.4+Math.random()*1.4;s.el.set(s.spot.x&lt;CVCX[s.spot.c]?&#x27;frontR&#x27;:&#x27;frontL&#x27;);s.el.flip(false);s.el.bob(0)}
+   }else{
+    s.x+=dx/d*sp;s.y+=dy/d*sp;
+    if(Math.abs(dx)&gt;.01)s.el.flip(dx&lt;0);
+    s.el.set(dy&lt;-.01&amp;&amp;Math.abs(dy)&gt;Math.abs(dx)?&#x27;back&#x27;:(Math.floor(t/190)%2?&#x27;walk&#x27;:&#x27;front&#x27;));
+    s.el.bob(-Math.abs(Math.sin(t/110))*.12);
+   }
+   cvPlace(s);
+  });
+  o.anim=requestAnimationFrame(frame);
  }
- cancelAnimationFrame(o.anim);o.anim=requestAnimationFrame(frame);
+ o.anim=requestAnimationFrame(frame);
 }
-function swapStep(sl,step){
- var id=sl.querySelector(&#x27;.swst&#x27;).id,o=swS[id]||swBuild(id),from=+sl.dataset.from;
+/* reduced motion: the roamers stand beside their own table, still */
+function cvStill(o){o.seats.forEach(function(s){if(!s.roam)return;var left=s.k%2===0;s.x=CVCX[s.c]+(left?-5.5:5.5);s.y=CVCY[s.r]+(s.k&lt;2?-.9:2.6);s.el.set(left?&#x27;frontR&#x27;:&#x27;frontL&#x27;);s.el.flip(false);cvPlace(s)})}
+function cvStop(o){cancelAnimationFrame(o.anim);o.anim=0}
+function convStep(sl,step){
+ var st=sl.querySelector(&#x27;.cvscene&#x27;),o=st._cv||(st._cv=cvBuild(st,+sl.dataset.turn));
+ if(o.step===step)return;
+ o.step=step;cvStop(o);
  var reduce=window.matchMedia&amp;&amp;matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches;
- cancelAnimationFrame(o.anim);
- if(o.slide!==cur||reduce||step!==o.last+1)swSnap(o,from+step);else swGo(o,from+step);
- o.slide=cur;o.last=step;
+ cvSeatAll(o);
+ o.seats.forEach(function(s){if(s.roam&amp;&amp;step&gt;=1){s.ring.className=&#x27;cvr on&#x27;;if(step===1&amp;&amp;!reduce)s.el.bob(-.28)}});
+ if(step===2){if(reduce)cvStill(o);else cvRun(o)}
 }
-/* idle: seated and standing people look between screen and keys, laptops flicker like typing */
-setInterval(function(){
- var reduce=window.matchMedia&amp;&amp;matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches;if(reduce)return;
- var t=performance.now();
- Object.keys(swS).forEach(function(id){var o=swS[id],sl=o.st.closest(&#x27;.slide&#x27;);if(!sl||!sl.classList.contains(&#x27;active&#x27;))return;
-  o.chars.forEach(function(c){if(c.walking||t&lt;c.hold)return;
-   if(t&lt;c.next)return;c.next=t+900+Math.random()*1800;
-   var fr=c.base===&#x27;back&#x27;?[&#x27;back&#x27;,&#x27;backL&#x27;,&#x27;backR&#x27;]:[&#x27;front&#x27;,&#x27;frontL&#x27;,&#x27;frontR&#x27;];
-   c.set(fr[Math.floor(Math.random()*3)]);c.bob(Math.random()&lt;.5?0:-.11)});
-  o.lap.forEach(function(l){if(t&lt;l.next)return;l.next=t+700+Math.random()*1300;l.alt=!l.alt;l.set(l.alt?&#x27;laptopScreen2&#x27;:&#x27;laptopScreen&#x27;)})});
-},120);
+
 /* ---- engine ---- */
 var notesEl=document.getElementById(&#x27;notes&#x27;);
 function render(){
@@ -2850,7 +2820,8 @@ function render(){
  var s=slides[cur],role=s.dataset.role;applyTl(tlState(s));
  if(role===&#x27;title&#x27;)document.getElementById(&#x27;s3art&#x27;).classList.toggle(&#x27;on&#x27;,step&gt;=1);
  if(role===&#x27;rd&#x27;)s.querySelector(&#x27;.rdw&#x27;).classList.toggle(&#x27;show&#x27;,step&gt;=4);
- if(role===&#x27;swap&#x27;)swapStep(s,step);
+ if(role===&#x27;conv&#x27;)convStep(s,step);
+ slides.forEach(function(x,i){var sc=x.querySelector(&#x27;.cvscene&#x27;);if(sc&amp;&amp;sc._cv&amp;&amp;i!==cur){cvStop(sc._cv);sc._cv.step=-1}});
  var total=slides.length;document.getElementById(&#x27;prog&#x27;).style.width=(((window.__off||0)+cur+(mx(s)?step/mx(s):1))/(window.__tot||total)*100)+&#x27;%&#x27;;
  document.getElementById(&#x27;cnt&#x27;).textContent=(cur+1+(window.__off||0))+&#x27; / &#x27;+(window.__tot||total)+(mx(s)?&#x27;  ·  step &#x27;+step+&#x27;/&#x27;+mx(s):&#x27;&#x27;);notesEl.textContent=s.dataset.notes||&#x27;&#x27;;
  try{parent.postMessage({t:&#x27;pos&#x27;,s:cur,st:step},&#x27;*&#x27;)}catch(e){}}
@@ -2872,31 +2843,17 @@ var tx=null;document.addEventListener(&#x27;touchstart&#x27;,function(e){tx=e.to
 document.addEventListener(&#x27;touchend&#x27;,function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)&gt;60){dx&lt;0?next():prev()}});
 window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(location.hash.slice(1),10);if(n&gt;0&amp;&amp;n&lt;=slides.length&amp;&amp;n-1!==cur){cur=n-1;step=0;render()}});
 
-/* ---- card version 2 + visitor log: saved in this browser, on this laptop ---- */
+/* ---- pitch card: saved in this browser, on this laptop ---- */
 (function(){
- var KEY=&#x27;colab-day2::mission-card&#x27;,ok=true,S={};
+ var KEY=&#x27;colab-day2::pitch-card&#x27;,ok=true,S={};
  try{S=JSON.parse(localStorage.getItem(KEY)||&#x27;{}&#x27;)}catch(e){ok=false}
  var fields=[].slice.call(document.querySelectorAll(&#x27;[data-k]&#x27;));
  fields.forEach(function(f){f.value=S[f.dataset.k]||&#x27;&#x27;});
- function paint(){[].forEach.call(document.querySelectorAll(&#x27;[data-g]&#x27;),function(b){b.classList.toggle(&#x27;on&#x27;,S[b.dataset.g]===b.dataset.v)});
-  [].forEach.call(document.querySelectorAll(&#x27;[data-m]&#x27;),function(b){b.classList.toggle(&#x27;on&#x27;,(S[b.dataset.m]||[]).indexOf(b.dataset.v)&gt;-1)})}
- function status(){var h=ok?&#x27;&lt;span class=&quot;ok&quot;&gt;Saved on this laptop&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;bad&quot;&gt;Not saved: this browser blocks storage. Keep this tab open.&lt;/span&gt;&#x27;;
-  [&#x27;kSt&#x27;,&#x27;lgSt&#x27;].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML=h})}
+ var st=document.getElementById(&#x27;pSt&#x27;);
+ function status(){st.innerHTML=!ok?&#x27;&lt;span class=&quot;bad&quot;&gt;Not saved: this browser blocks storage. Keep this tab open.&lt;/span&gt;&#x27;:(S.updated?&#x27;&lt;span class=&quot;ok&quot;&gt;Saved on this laptop&lt;/span&gt;&#x27;:&#x27;&lt;span&gt;Nothing saved yet&lt;/span&gt;&#x27;)}
  function save(){fields.forEach(function(f){S[f.dataset.k]=f.value});S.updated=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false}status()}
  fields.forEach(function(f){f.addEventListener(&#x27;input&#x27;,save)});
- [].forEach.call(document.querySelectorAll(&#x27;[data-g]&#x27;),function(b){b.onclick=function(){var g=b.dataset.g;S[g]=S[g]===b.dataset.v?&#x27;&#x27;:b.dataset.v;save();paint()}});
- [].forEach.call(document.querySelectorAll(&#x27;[data-m]&#x27;),function(b){b.onclick=function(){var g=b.dataset.m,a=(S[g]||[]).slice(),i=a.indexOf(b.dataset.v);if(i&gt;-1)a.splice(i,1);else a.push(b.dataset.v);S[g]=a;save();paint()}});
- function v(k){return (S[k]||&#x27;&#x27;).trim()}function e0(k){return v(k)||&#x27;(empty)&#x27;}
- function copy(t,out){function done(m){out.innerHTML=&#x27;&lt;span class=&quot;&#x27;+(m===&#x27;Copied&#x27;?&#x27;ok&#x27;:&#x27;bad&#x27;)+&#x27;&quot;&gt;&#x27;+m+&#x27;&lt;/span&gt;&#x27;}
-  function fb(){var x=document.createElement(&#x27;textarea&#x27;);x.value=t;document.body.appendChild(x);x.select();var r=false;try{r=document.execCommand(&#x27;copy&#x27;)}catch(e){}document.body.removeChild(x);done(r?&#x27;Copied&#x27;:&#x27;Copy failed: select and copy manually&#x27;)}
-  if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(&#x27;Copied&#x27;)},fb)}else fb()}
- var MT={yes:&#x27;Yes&#x27;,part:&#x27;Partly&#x27;,no:&#x27;No&#x27;};
- function run(n){var m=S[&#x27;x&#x27;+n+&#x27;.match&#x27;];return &#x27;Run &#x27;+n+(n===1?&#x27; (the card\&#x27;s input)&#x27;:&#x27; (own words)&#x27;)+&#x27;\n&#x27;+(n===2?&#x27;Typed: &#x27;+e0(&#x27;x2.typed&#x27;)+&#x27;\n&#x27;:&#x27;&#x27;)+&#x27;Line judged: &#x27;+e0(&#x27;x&#x27;+n+&#x27;.line&#x27;)+&#x27;\nMatched the card: &#x27;+(m?MT[m]:&#x27;(not set)&#x27;)+&#x27;\nWent wrong: &#x27;+(((S[&#x27;x&#x27;+n+&#x27;.wrong&#x27;]||[]).join(&#x27;, &#x27;))||&#x27;nothing flagged&#x27;)}
- var cp=document.getElementById(&#x27;lgCp&#x27;);
- if(cp)cp.onclick=function(){copy(&#x27;MISSION CARD\nAgent: &#x27;+e0(&#x27;agent&#x27;)+&#x27;\nUser: &#x27;+e0(&#x27;user&#x27;)+&#x27;\nTask: &#x27;+e0(&#x27;task&#x27;)+&#x27;\nFirst input: &#x27;+e0(&#x27;input&#x27;)+&#x27;\nExpected: &#x27;+e0(&#x27;exp&#x27;)+&#x27;\nOff limits: &#x27;+e0(&#x27;off&#x27;)+&#x27;\nNew feature: &#x27;+e0(&#x27;feat&#x27;)+&#x27;\n\nVISITOR LOG\n&#x27;+run(1)+&#x27;\n\n&#x27;+run(2)+&#x27;\n\nOpinion: &#x27;+e0(&#x27;xop&#x27;),document.getElementById(&#x27;lgSt&#x27;))};
- document.getElementById(&#x27;kSt&#x27;).textContent=S.updated?&#x27;Card restored from this laptop&#x27;:&#x27;No card found on this laptop yet. Fill it in.&#x27;;
- paint();
- /* separate keys for the cross-table log: x1.*, x2.*, xop, so the Sprint 2 log (r1.*, r2.*, opinion) is never overwritten */
+ status();
 })();
 
 /* ---- reusable clock (for any block over 7 minutes) ---- */
@@ -2947,7 +2904,7 @@ render();
 &lt;script&gt;
 /* formview */
 (function(){
- var SEL=&#x27;textarea,#r2t,#kFeat&#x27;;
+ var SEL=&#x27;textarea&#x27;;
  var dlg=document.createElement(&#x27;div&#x27;);dlg.id=&#x27;fv-dlg&#x27;;dlg.setAttribute(&#x27;role&#x27;,&#x27;dialog&#x27;);dlg.setAttribute(&#x27;aria-modal&#x27;,&#x27;true&#x27;);
  dlg.innerHTML=&#x27;&lt;div class=&quot;c&quot;&gt;&lt;h3&gt;&lt;/h3&gt;&lt;p&gt;&lt;/p&gt;&lt;textarea aria-label=&quot;Large editor&quot;&gt;&lt;/textarea&gt;&lt;div class=&quot;b&quot;&gt;&lt;button type=&quot;button&quot;&gt;Done&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
  document.body.appendChild(dlg);

@@ -60,12 +60,7 @@ def opening(s):
 
 
 def sprint3(s):
-    # the two animated swap scenes (A: go, B: back) stay; the facilitators run the swap in the room
-    s = must(s, '<small>Then</small>I will call the swap.', '<small>Then</small>Facilitators call the swap.')
-    s = must(s, '<small>Then</small>I will send you home.', '<small>Then</small>Facilitators send you home.')
-    s = s.replace('When time is up, you call the next move: nothing moves by itself.', 'When time is up, the facilitators move the room: nothing moves on its own.')
-    s = must(s, 'When the clock ends, half of each table stand up and go.', 'When the clock ends, the facilitators send half of each table to their partner table.')
-    s = must(s, 'Announce: everyone back to your own table.', 'Facilitators send everyone back to their own table.')
+    # the facilitator wording patches targeted the old cross-table swap and test-round slides, which are gone
     return s
 
 

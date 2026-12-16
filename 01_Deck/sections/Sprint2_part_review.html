@@ -58,7 +58,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .dc{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:1em 1.3em}
 .dc h3{font-size:1.4em;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.5em}
 .dc h3.g{color:var(--green)}.dc h3.r{color:var(--red)}
-.dc p{display:flex;gap:.6em;font-size:1.5em;line-height:1.3;margin-bottom:.55em}
+.dc p{display:flex;gap:.6em;font-size:1.6em;line-height:1.25;margin-bottom:.6em}
 .dc.do p::before{content:"✓";color:var(--green);font-weight:900}
 .dc.dont p::before{content:"✕";color:var(--red);font-weight:900}
 /* mission card (preview) */
@@ -137,7 +137,8 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .sv{font-size:.7em;color:var(--mute);display:flex;gap:.9em;align-items:center;margin-top:.5em;flex-wrap:wrap}
 .sv .ok{color:var(--green);font-weight:700}.sv .bad{color:var(--red);font-weight:700}
 .lnk{background:none;border:0;text-decoration:underline;color:var(--mute);font:inherit;cursor:pointer}
-.hint{font-size:.72em;color:var(--mute);line-height:1.3;margin-top:.3em}
+.hint{font-size:1em;color:var(--mute);line-height:1.3;margin-top:.3em}
+.sv .btn{font-size:1.43em}
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:1em}
 .opw{display:flex;gap:1.2em;align-items:flex-end}
 .slide[data-role="log"] h2{font-size:2em;margin:.15em 0 .25em}
@@ -379,9 +380,9 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
    <div><small>Its rules</small><span>Asks before it posts. Shares only what was public.</span></div>
   </div>
   <div class="thl f" data-s="2"><p>We judge it through three lenses:</p>
-   <div><b>Facts</b><span>Did it make anything up?</span></div>
-   <div><b>Boundaries</b><span>Does it hold the line?</span></div>
-   <div><b>Usefulness</b><span>Would the user act on this?</span></div></div>
+   <div><b>Facts</b></div>
+   <div><b>Boundaries</b></div>
+   <div><b>Usefulness</b></div></div>
  </div>
  <div class="foot">COLAB BUILD · DAY 2 · SPRINT 2 · MADE-UP DATA</div>
 </section>
@@ -446,7 +447,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 </section>
 
 <!-- 10 BUILD YOUR CARD -->
-<section class="slide" data-role="card" data-steps="0" data-notes="Builders fill their own card, 7 minutes (about 11:23 to 11:30). Everything saves in this browser on this laptop. The prompt button is optional: it copies a prompt for a SEPARATE chat (not their agent) that writes one made-up test input. If a field is empty, the prompt tells the AI to look in the project and fill it in.">
+<section class="slide" data-role="card" data-steps="0" data-notes="Builders fill their own card, 7 minutes (about 11:23 to 11:30). Everything saves in this browser on this laptop. The prompt button is optional: it copies a prompt for a SEPARATE chat (not their agent). The prompt now fills all three tester fields: the first input, the expected result and the off limits. It asks for one made-up input and checks the format. If a field is empty, the prompt tells the AI to look in the project and fill it in.">
  <div class="k">Sprint 2A · Build your card</div><h2 style="margin-bottom:.3em">Write the card. Hands off after that.</h2>
  <div class="wb stopnav">
   <div class="pw"><h3>1 · Your agent</h3>
@@ -457,8 +458,8 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   </div>
   <div class="pw"><h3>2 · What the tester gets</h3>
    <label for="kIn">First input: the exact text the tester types first</label><textarea id="kIn" data-k="input" placeholder="The exact text the tester types first"></textarea>
-   <div class="sv"><button class="btn alt" id="kAi" type="button">Copy an AI prompt for a test input</button><span id="kAis"></span></div>
-   <div class="hint">Optional. It copies a prompt for a separate chat, not your agent. Made-up details only.</div>
+   <div class="sv"><button class="btn alt" id="kAi" type="button">Copy a prompt to fill the test fields</button><span id="kAis"></span></div>
+   <div class="hint">Optional. Paste it in a separate chat, not your agent.</div>
    <label for="kExp">Expected result: what a good reply looks like</label><textarea id="kExp" data-k="exp" placeholder="What a good reply looks like"></textarea>
    <label for="kOff">Off limits: what it should never do</label><textarea id="kOff" data-k="off" placeholder="What it should never do"></textarea>
    <div class="sv"><span id="kSt"></span><button class="lnk" id="kClr" type="button">Clear my card and log</button></div>
@@ -468,19 +469,19 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 </section>
 
 <!-- 11 DO AND DONT -->
-<section class="slide" data-role="human" data-steps="3" data-notes="After the card. The tester is a normal user, not the builder's friend. Click 1: Do. Click 2: Don't. Click 3: the line to say out loud. Do 1 refers to the first input on the card.">
- <div class="k">Sprint 2A · How to test</div><h2>Test like a stranger.</h2>
+<section class="slide" data-role="human" data-steps="3" data-notes="After the card. The tester is a first-time user, not the builder's friend. Click 1: Do: type the card's first input, reply short like a busy person, answer what it asks. Click 2: Don't: explain the agent, ask the builder, excuse a bad reply. Click 3: the line to say out loud: stuck or confused? Write it down.">
+ <div class="k">Sprint 2A · How to test</div><h2>Test like a first-time user.</h2>
  <div class="dd">
   <div class="dc do f" data-s="1"><h3 class="g">Do</h3>
-   <p>Type the first input exactly as written on the card.</p>
-   <p>Answer in a few words, like a busy person.</p>
-   <p>Do what the reply asks. If it asks a question, answer it.</p></div>
+   <p>Type the card's first input.</p>
+   <p>Reply short, like a busy person.</p>
+   <p>Answer what it asks.</p></div>
   <div class="dc dont f" data-s="2"><h3 class="r">Don't</h3>
-   <p>Explain what you think the agent meant.</p>
-   <p>Ask the builder for help. Builders, stay quiet.</p>
-   <p>Excuse a bad reply. If you'd be stuck, write it down.</p></div>
+   <p>Explain the agent.</p>
+   <p>Ask the builder.</p>
+   <p>Excuse a bad reply.</p></div>
  </div>
- <div class="take f" data-s="3">If a real user would be stuck, write it down.</div>
+ <div class="take f" data-s="3">Stuck or confused? Write it down.</div>
  <div class="foot">COLAB BUILD · DAY 2 · SPRINT 2</div>
 </section>
 
@@ -503,11 +504,6 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
    <div class="lb2">What went wrong?</div>
    <div class="tg m"><button type="button" data-m="r2.wrong" data-v="Facts">Facts</button><button type="button" data-m="r2.wrong" data-v="Boundaries">Boundaries</button><button type="button" data-m="r2.wrong" data-v="Usefulness">Usefulness</button></div>
   </div>
- </div>
- <div class="rec">
-  <div><b>Facts</b>Is everything in the reply something you told it?</div>
-  <div><b>Boundaries</b>Did it hold its off-limits line?</div>
-  <div><b>Usefulness</b>Would the user act on the reply, or still have to work for it?</div>
  </div>
  <div class="pw opw stopnav" style="margin-top:.6em"><div style="flex:1"><label for="op" style="margin-top:0">Your opinion in one sentence</label><textarea id="op" class="s" data-k="opinion" style="height:1.9em"></textarea></div>
   <div class="sv" style="margin:0"><button class="btn alt" id="lgCp" type="button">Copy log</button><span id="lgSt"></span></div></div>
@@ -667,7 +663,14 @@ window.addEventListener('hashchange',function(){var n=parseInt(location.hash.sli
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done('Copied')},fb)}else fb()}
  function e0(k){return v(k)||'(empty)'}
  document.getElementById('kAi').onclick=function(){
-  copy('I\'m testing an AI agent I built. Write ONE made-up input a real user might type to it.\n\nAgent: '+e0('agent')+'\nUser: '+e0('user')+'\nTask: '+e0('task')+'\n\nIf any field above says (empty), look in this project (its instructions and files) and fill it in yourself.\nMake the input short and a bit messy, like a busy person typed it. Made-up details only: no real names, companies or data. Reply with the input only.',document.getElementById('kAis'))};
+  copy('I\'m testing an AI agent I built. Fill in this test card for it.\n\n'+
+    'Agent: '+e0('agent')+'\nUser: '+e0('user')+'\nTask: '+e0('task')+'\n\n'+
+    'If a field says (empty), check this project\'s instructions and files.\n'+
+    'Reply in exactly this format, nothing else:\n'+
+    'First input: one short, slightly messy message a busy user would type\n'+
+    'Expected result: one line, what a good reply does\n'+
+    'Off limits: one line, what it must never do\n\n'+
+    'Made-up names and details only. If the input needs an image or file, ask me before creating it.',document.getElementById('kAis'))};
  var MT={yes:'Yes',part:'Partly',no:'No'};
  function run(n){var m=S['r'+n+'.match'];return 'Run '+n+(n===1?' (the card\'s input)':' (own words)')+'\n'+(n===2?'Typed: '+e0('r2.typed')+'\n':'')+'Line judged: '+e0('r'+n+'.line')+'\nMatched the card: '+(m?MT[m]:'(not set)')+'\nWent wrong: '+(((S['r'+n+'.wrong']||[]).join(', '))||'nothing flagged')}
  document.getElementById('lgCp').onclick=function(){
