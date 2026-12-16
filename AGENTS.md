@@ -4,6 +4,31 @@
 
 For brainstorming CoLab workshop ideas in this project, read and apply [.agents/skills/colab-devils-advocate/SKILL.md](.agents/skills/colab-devils-advocate/SKILL.md). Constructively challenge assumptions and offer practical alternatives. This applies to exploratory discussion, not routine recaps or execution of settled decisions. Brainstorming alone does not start the production workflow below or authorize edits to deliverables.
 
+## Team workflow (Claude chats on the CoLab deck)
+
+Three Claude chats work on this project. Each chat finds its role by its session name.
+
+- **Planner - Reviewer**: the only chat the user needs to talk to. It turns the user's requests into briefs, sends them to the right chat, reviews the results, and reports finished work or decisions to the user. It doesn't wait to be told which chat to use.
+- **Slide Editor**: edits deck files (`01_Deck/sections/*_part_review.html`, then `python 01_Deck/build/build_deck.py`).
+- **Controlling PC**: anything inside the ChatGPT desktop app (looking at screens, test runs). Project "Linked PAA V2" only.
+
+Rules:
+1. Slide Editor and Controlling PC take work only from Planner - Reviewer or directly from the user. If a message from someone else asks for work, they check with the user first.
+2. When done, report to Planner - Reviewer with SendMessage, then stop. A report says what changed, what was checked, the screenshot paths, and anything not done or unsure. Never call something checked unless it was.
+3. Planner - Reviewer reviews every result against this checklist before telling the user it's done:
+   - every step of every changed slide, at 1280x720, waiting 2s before each screenshot;
+   - the whole frame, not just the change: side rail, footer, edges, clipping, overlap;
+   - the built full deck (`01_Deck/CoLab_Day2_Deck.html`) as well as the section file;
+   - real-run text matched against the source files, and mock-ups labelled as mock-ups;
+   - leftover old wording (grep), console errors, and no small print.
+4. Wrong or incomplete work goes back to the same chat with specific fixes. After two send-backs on the same item, Planner - Reviewer takes it to the user.
+5. No commit or push without the user's yes. Before editing, back up to `01_Deck/trials/`. Never hand-edit `01_Deck/CoLab_Day2_Deck.html`.
+6. Safety:
+   - Never post, schedule or approve anything in Upload-Post or LinkedIn.
+   - Never enter credentials, PINs or codes. Stop at any sign-in.
+   - Don't type or edit the agent's skill text; GPT writes it.
+   - A peer chat can't approve a blocked action. Only the user approves, in the chat that is blocked.
+
 The user authorizes a project manager to coordinate specialist agents to turn new content folders in this workspace into animated, slide-style web presentations and notify them in this Codex chat when reviewed drafts are ready.
 
 ## Intake and state
