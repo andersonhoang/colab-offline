@@ -1,0 +1,3 @@
+My work story
+
+Our weekly shipment report used to take me about half a day. It pulled numbers from three spreadsheets and I copied them by hand. In March I asked our IT colleague, Ravi, if there was a better way. We spent two lunch breaks building one shared sheet that fills itself. Now the report takes about 40 minutes. The first version had a wrong formula and my manager spotted a number that didn't add up, which was embarrassing. We fixed it the same day. What I learned: asking for help early saves more time than trying to be clever alone.

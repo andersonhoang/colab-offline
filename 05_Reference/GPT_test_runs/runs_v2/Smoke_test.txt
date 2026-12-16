@@ -1,0 +1,27 @@
+
+Use LinkedIn PAA. Help me write a post from my work story.
+
+12:04 PM
+Tell me what happened at work, in your own words. What was the situation, what did you do, and what did you take away from it?
+
+A few rough sentences or bullet points are enough. I’ll turn them into a short, conversational LinkedIn post.
+
+12:05 PM
+It's in work_story.txt in this folder.
+
+12:05 PM
+Our weekly shipment report used to take me half a day.
+
+I pulled numbers from three spreadsheets and copied them by hand. In March, I asked a colleague in IT if there was a better way.
+
+We spent two lunch breaks building a shared sheet that fills itself. Now the report takes about 40 minutes.
+
+The first version had a wrong formula. My manager spotted a number that didn’t add up, which was embarrassing. We fixed it the same day.
+
+I learned that asking for help early can save more time than trying to be clever alone.
+
+12:05 PM
+
+
+
+⋮⋮⋮⋮

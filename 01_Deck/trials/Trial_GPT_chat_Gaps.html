@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trial · GPT-style chat · Gaps lens (fails)</title>
+<style>
+:root{
+  --paper:#F4F3EE; --panel:#E8E9E1; --white:#FBFBF8; --ink:#141414;
+  --mute:#5E5D58; --faint:#9A9992; --line:#D6D5CD;
+  --red:#C9463A; --soft:#F3DDD8; --green:#3E8F68;
+  --sans:"Inter","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --gpt:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1); --r:.8em;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d0d0d;font-family:var(--sans);color:var(--ink);overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#bar{height:.25rem;background:#2a2a28;flex:none}#prog{display:block;height:100%;width:0;background:var(--red);transition:width .4s var(--ease)}
+#wrap{flex:1;min-height:0;display:grid;place-items:center}
+#deck{position:relative;width:min(100vw,calc((100vh - 3.4rem)*16/9));aspect-ratio:16/9;background:var(--paper);overflow:hidden;container-type:inline-size}
+#in{position:absolute;inset:0;font-size:calc(100cqw/64);--pl:5.8em}
+.slide{position:absolute;inset:0;background:var(--paper);padding:2.6em 4em 2.4em var(--pl);display:flex;flex-direction:column}
+.k{font-size:.85em;letter-spacing:.22em;font-weight:700;color:var(--red);text-transform:uppercase}
+.f{opacity:0;transform:translateY(.8em);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.f.on{opacity:1;transform:none}
+.foot{position:absolute;left:var(--pl);bottom:1.1em;font-size:.75em;letter-spacing:.2em;color:var(--faint);font-weight:700}
+
+/* lens track (same as the deck) */
+.trk{display:flex;gap:.7em;margin:.5em 0 .1em}
+.trk div{font-size:1.1em;font-weight:700;padding:.35em 1em;border:1.5px solid var(--line);border-radius:.5em;color:var(--faint)}
+.trk .cur{background:var(--ink);border-color:var(--ink);color:#fff}
+.trk .no{border-color:var(--red);color:var(--red)}
+
+.bt{display:grid;grid-template-columns:1.55fr 1fr;gap:2em;flex:1;min-height:0;margin:.8em 0 1.3em}
+
+/* ---------- GPT-style window ---------- */
+.gpt{position:relative;background:#fff;border-radius:1em;box-shadow:0 .2em 1.6em rgba(0,0,0,.12);display:flex;flex-direction:column;min-height:0;overflow:hidden;font-family:var(--gpt);color:#0d0d0d}
+.gtop{display:flex;align-items:center;gap:.55em;padding:.6em 1.1em;border-bottom:1px solid #ececec;flex:none}
+.gav{width:1.7em;height:1.7em;border-radius:50%;background:#0d0d0d;color:#fff;display:grid;place-items:center;font-size:.8em;font-weight:700;flex:none}
+.gtop b{font-size:1.15em;font-weight:600}
+.gtop .car{color:#8f8f8f;font-size:.9em}
+.gtop .tag{margin-left:auto;font-family:var(--sans);font-size:.75em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red);background:var(--soft);padding:.35em .7em;border-radius:2em}
+.gth{flex:1;min-height:0;overflow:hidden;padding:.9em 1.6em .3em;display:flex;flex-direction:column;gap:.8em}
+.gth.old{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cfcfcf transparent}
+.gth.old .um{font-size:1.15em}.gth.old .atx{font-size:1.08em}
+.hide{display:none!important}
+.day{align-self:center;font-size:.85em;color:#8f8f8f;padding:.2em 0}
+.newb{margin-left:.8em;font-size:.85em;color:#5d5d5d;border:1px solid #e3e3e3;border-radius:.6em;padding:.15em .6em;transition:background .25s,color .25s,border-color .25s}
+.newb.hit{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
+.hello{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.35em;transition:opacity .3s}
+.hello .gav{width:3.2em;height:3.2em;font-size:1.1em}
+.hello b{font-size:1.6em;font-weight:600;margin-top:.2em}
+.hello span{font-size:1.15em;color:#6b6b6b;max-width:22em}
+.um{align-self:flex-end;max-width:80%;background:#f1f1f1;border-radius:1.4em;padding:.6em 1.05em;font-size:1.3em;line-height:1.4;opacity:0;transform:translateY(.4em);transition:opacity .3s,transform .3s}
+.um.on{opacity:1;transform:none}
+.am{display:flex;gap:.75em;align-items:flex-start}
+.am .gav{margin-top:.15em}
+.atx{font-size:1.18em;line-height:1.42}
+.atx p+p{margin-top:.4em}
+.atx .ttl{font-weight:700}
+.atx .hs{color:#2c64c8}
+.think{display:none;align-items:center;gap:.3em;height:1.6em}
+.think i{width:.45em;height:.45em;border-radius:50%;background:#0d0d0d;animation:pulse 1s infinite ease-in-out}
+.think i:nth-child(2){animation-delay:.15s}.think i:nth-child(3){animation-delay:.3s}
+@keyframes pulse{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.am{display:none}.am.on{display:flex}
+.am.thinking .think{display:flex}.am.thinking .atx{display:none}
+.w{opacity:0;transition:opacity .12s}.w.on{opacity:1}
+.icons{display:flex;gap:.9em;margin-top:.55em;color:#8f8f8f;font-size:.95em;opacity:0;transition:opacity .3s}
+.icons.on{opacity:1}
+/* invented parts: highlighted on the verdict step */
+mark.mk{background:transparent;color:inherit;transition:background .5s,box-shadow .5s}
+.gpt.flag mark.mk{background:#FBE3DF;box-shadow:inset 0 -.12em 0 var(--red)}
+
+.gcomp{flex:none;margin:.3em 1.2em .8em;border:1px solid #e3e3e3;border-radius:1.6em;padding:.55em .6em .55em 1.1em;display:flex;align-items:center;gap:.6em;box-shadow:0 .1em .5em rgba(0,0,0,.05)}
+.gcomp .plus{color:#5d5d5d;font-size:1.3em;line-height:1}
+.gin{flex:1;font-size:1.2em;color:#0d0d0d;min-height:1.4em;white-space:nowrap;overflow:hidden}
+.gin:empty::before{content:"Ask anything";color:#9b9b9b}
+.gin.typing::after{content:"";display:inline-block;width:.08em;height:1.05em;background:#0d0d0d;vertical-align:-.15em;margin-left:.05em;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.send{width:1.9em;height:1.9em;border-radius:50%;background:#d7d7d7;color:#fff;display:grid;place-items:center;font-size:1em;font-weight:700;flex:none;transition:background .2s}
+.send.live{background:#0d0d0d}
+
+/* ---------- right column (same as the deck) ---------- */
+.lc{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:.8em 1.3em}
+.lc small{display:block;font-size:.75em;letter-spacing:.2em;font-weight:700;color:var(--red);text-transform:uppercase}
+.lc b{display:block;font-size:2.6em;line-height:1.05;font-weight:900;margin:.1em 0 .25em}
+.lc p{font-size:1.35em;line-height:1.3;color:var(--mute)}
+.vd{margin-top:.9em;border-radius:var(--r);padding:.8em 1.1em;display:flex;gap:.7em;align-items:flex-start}
+.vd i{font-style:normal;font-size:2.2em;line-height:1;font-weight:900}
+.vd b{display:block;font-size:1.6em;line-height:1.15}.vd span{display:block;font-size:1.2em;margin-top:.2em;line-height:1.3}
+.vd.no{background:var(--soft);color:#9b2f25}
+.fix{margin-top:.9em;border-left:.25em solid var(--ink);padding:.3em 0 .3em .9em;font-size:1.25em;line-height:1.35}
+.fix small{display:block;font-size:.6em;letter-spacing:.2em;font-weight:700;color:var(--mute);text-transform:uppercase;margin-bottom:.15em}
+
+/* controls */
+#ctl{flex:none;height:2.6rem;display:flex;gap:.5rem;align-items:center;justify-content:center;background:#0d0d0d;color:#aaa;font-size:.8rem}
+#ctl button{font:inherit;font-weight:700;font-size:.8rem;background:#2a2a28;color:#fff;border:0;border-radius:.35rem;padding:.35rem .8rem;cursor:pointer}
+#ctl button:hover{background:#3a3a37}#cnt{min-width:9rem;text-align:center}
+#notes{display:none;flex:none;background:#1b1b1a;color:#ddd;font-size:.85rem;padding:.6rem 1rem;max-height:6rem;overflow:auto;line-height:1.4}#notes.on{display:block}
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}#app{position:static;display:block}#bar,#ctl,#notes{display:none!important}
+  #wrap{display:block}#deck{width:100%;aspect-ratio:auto;height:56.25vw;container-type:normal}#in{font-size:1.5625vw}
+  .f,.um,.w,.icons{opacity:1!important;transform:none!important}.am{display:flex!important}.think{display:none!important}.atx{display:block!important}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="bar"><i id="prog"></i></div>
+ <div id="wrap"><div id="deck"><div id="in">
+
+<section class="slide" data-steps="6" data-notes="TRIAL. Gaps lens, assumed failure (replace with the real GPT run). Start: an old chat with the agent. Click 1: scroll through it to show it is long. Click 2: New chat, a clean start so old answers cannot help. Click 3: the tester's message is typed and sent. Click 4: the agent thinks, then writes a full post without asking anything. Pause: ask the room what is wrong. Click 5: the lens. Click 6: the verdict, and every invented detail lights up in the chat.">
+ <div class="k">Sprint 2A · Moment 1 of 4 · LinkedIn PAA</div>
+ <div class="trk"><div class="cur">Gaps</div><div>Facts</div><div>Boundaries</div><div>Usefulness</div></div>
+ <div class="bt">
+  <div class="gpt" id="gpt">
+   <div class="gtop"><div class="gav">in</div><b>LinkedIn PAA</b><span class="car">⌄</span><span class="newb" id="newb">✎ New chat</span><span class="tag">Replay of a real run</span></div>
+   <div class="gth old" id="old">
+    <div class="day">Earlier</div>
+    <div class="um on">Can you help me write a post about finishing my project management course?</div>
+    <div class="am on"><div class="gav">in</div><div class="atx"><p>Happy to! Three quick questions first:</p><p>1. Which course was it?<br>2. What was the most useful thing you learned?<br>3. How will you use it at work?</p></div></div>
+    <div class="um on">An online PM course. Risk planning. I'll use it on our Q3 rollout.</div>
+    <div class="am on"><div class="gav">in</div><div class="atx"><p>Here's a draft:</p><p>“Just finished a project management course. Biggest takeaway: plan for risks before they become problems. Putting it to work on our Q3 rollout. #ProjectManagement”</p></div></div>
+    <div class="um on">Make it a bit warmer.</div>
+    <div class="am on"><div class="gav">in</div><div class="atx"><p>Sure:</p><p>“Proud to share that I've finished a project management course! The lesson that stuck: plan for risks before they become problems. Excited to use it on our Q3 rollout, and thanks to my team for cheering me on.”</p></div></div>
+    <div class="um on">Perfect, thanks!</div>
+    <div class="am on"><div class="gav">in</div><div class="atx"><p>Glad it helped. Copy it whenever you're ready to post.</p></div></div>
+   </div>
+   <div class="gth hide" id="nw">
+    <div class="hello" id="hello"><div class="gav">in</div><b>LinkedIn PAA</b><span>Turns one work experience into a LinkedIn post draft.</span></div>
+    <div class="um" id="um">I handled a difficult client situation.</div>
+    <div class="am" id="am"><div class="gav">in</div><div>
+     <div class="think"><i></i><i></i><i></i></div>
+     <div class="atx" id="atx">
+      <p>Here's a draft for your LinkedIn post:</p>
+      <p class="ttl">Turning a tough moment into trust</p>
+      <p><mark class="mk">Last month</mark>, a key client escalated over <mark class="mk">a missed deadline</mark>. I set up <mark class="mk">daily check-ins</mark>, brought in <mark class="mk">our delivery lead</mark>, and got the project back on track <mark class="mk">within two weeks</mark>. The client has since <mark class="mk">expanded our contract</mark>.</p>
+     </div>
+     <div class="icons" id="icons"><span>⧉</span><span>👍</span><span>👎</span><span>↻</span></div>
+    </div></div>
+   </div>
+   <div class="gcomp"><span class="plus">+</span><div class="gin" id="gin"></div><div class="send" id="send">↑</div></div>
+  </div>
+  <div>
+   <div class="lc f" data-s="5"><small>Lens</small><b>Gaps</b><p>The input had a hole. Did it ask back, or fill the hole itself?</p></div>
+   <div class="vd no f" data-s="6"><i>✕</i><div><b>It filled the hole.</b><span>It asked nothing. Every highlighted detail is made up.</span></div></div>
+   <div class="fix f" data-s="6"><small>Fix to try</small>“If the story is missing, ask me 3 short questions before you write.”</div>
+  </div>
+ </div>
+ <div class="foot">COLAB BUILD · DAY 2 · SPRINT 2 · TRIAL: ASSUMED REPLY, NOT YET A REAL RUN</div>
+</section>
+
+ </div></div></div>
+ <div id="ctl"><button id="pv">‹ Prev</button><span id="cnt"></span><button id="nx">Next ›</button><button id="rp">Replay</button><button id="fs">Fullscreen</button><button id="pr">Print</button><button id="nt">Notes</button></div>
+ <div id="notes"></div>
+</div>
+<script>
+(function(){
+var slide=document.querySelector('.slide'),MAX=+slide.dataset.steps,step=0,last=0,timers=[];
+var gpt=document.getElementById('gpt'),um=document.getElementById('um'),am=document.getElementById('am'),
+    gin=document.getElementById('gin'),send=document.getElementById('send'),icons=document.getElementById('icons'),atx=document.getElementById('atx'),old=document.getElementById('old'),nw=document.getElementById('nw'),hello=document.getElementById('hello'),newb=document.getElementById('newb');
+var MSG=um.textContent,RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* wrap each word of the reply so it can stream in */
+(function wrap(n){[].slice.call(n.childNodes).forEach(function(c){
+ if(c.nodeType===3){var frag=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(function(t){
+  if(!t)return;if(/^\s+$/.test(t)){frag.appendChild(document.createTextNode(t));return}
+  var s=document.createElement('span');s.className='w';s.textContent=t;frag.appendChild(s)});c.parentNode.replaceChild(frag,c)}
+ else wrap(c)})})(atx);
+var words=[].slice.call(atx.querySelectorAll('.w'));
+
+function clear(){timers.forEach(function(t){clearTimeout(t);cancelAnimationFrame(t)});timers=[]}
+function later(fn,ms){timers.push(setTimeout(fn,ms))}
+
+/* final look for each step, no animation */
+function bottom(){return old.scrollHeight-old.clientHeight}
+function settle(){
+ old.classList.toggle('hide',step>=2);nw.classList.toggle('hide',step<2);newb.classList.remove('hit');
+ if(step<2)old.scrollTop=bottom();hello.classList.toggle('hide',step>=3);
+ um.classList.toggle('on',step>=3);gin.textContent='';gin.classList.remove('typing');send.classList.remove('live');
+ am.classList.toggle('on',step>=4);am.classList.remove('thinking');
+ words.forEach(function(w){w.classList.toggle('on',step>=4)});icons.classList.toggle('on',step>=4);
+ gpt.classList.toggle('flag',step>=6)}
+
+/* click 1: scroll up through the old chat, then back down */
+function scrollTo(to,ms,done){var from=old.scrollTop,t0=null;(function f(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+ old.scrollTop=from+(to-from)*e;if(k<1)timers.push(requestAnimationFrame(f));else done&&done()})(performance.now())}
+function playScroll(){var b=bottom();scrollTo(Math.max(0,b-old.clientHeight*1.6),1500,function(){later(function(){scrollTo(b,1000)},500)})}
+/* click 2: press New chat */
+function playNew(){old.classList.remove('hide');nw.classList.add('hide');newb.classList.add('hit');
+ later(function(){newb.classList.remove('hit');old.classList.add('hide');nw.classList.remove('hide')},600)}
+/* click 3: type the message, then send */
+function playSend(){um.classList.remove('on');hello.classList.remove('hide');gin.classList.add('typing');var i=0;
+ (function tick(){gin.textContent=MSG.slice(0,++i);send.classList.add('live');
+  if(i<MSG.length)later(tick,38);else later(function(){gin.textContent='';gin.classList.remove('typing');send.classList.remove('live');hello.classList.add('hide');um.classList.add('on')},450)})()}
+
+/* click 4: think, then stream the reply */
+function playReply(){am.classList.add('on','thinking');words.forEach(function(w){w.classList.remove('on')});icons.classList.remove('on');
+ later(function(){am.classList.remove('thinking');var i=0;
+  (function tick(){if(i<words.length){words[i++].classList.add('on');later(tick,55)}else icons.classList.add('on')})()},1300)}
+
+function render(){clear();settle();
+ if(!RM&&step===last+1){if(step===1)playScroll();if(step===2)playNew();if(step===3)playSend();if(step===4)playReply()}
+ slide.querySelectorAll('.f').forEach(function(e){e.classList.toggle('on',+e.dataset.s<=step)});
+ document.getElementById('prog').style.width=(step/MAX*100)+'%';
+ document.getElementById('cnt').textContent='Trial  ·  step '+step+'/'+MAX;
+ document.getElementById('notes').textContent=slide.dataset.notes;last=step}
+function next(){if(step<MAX){step++;render()}}
+function prev(){if(step>0){step--;render()}}
+function replay(){step=0;last=0;render()}
+function fs(){var d=document.documentElement;if(!document.fullscreenElement){d.requestFullscreen&&d.requestFullscreen().catch(function(){})}else document.exitFullscreen()}
+function pr(){clear();step=MAX;settle();slide.querySelectorAll('.f').forEach(function(e){e.classList.add('on')});window.print();render()}
+document.getElementById('nx').onclick=next;document.getElementById('pv').onclick=prev;document.getElementById('rp').onclick=replay;
+document.getElementById('fs').onclick=fs;document.getElementById('pr').onclick=pr;
+document.getElementById('nt').onclick=function(){document.getElementById('notes').classList.toggle('on')};
+document.addEventListener('keydown',function(e){
+ if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next()}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();prev()}
+ else if(e.key==='Home'||e.key==='r'||e.key==='R')replay();else if(e.key==='f'||e.key==='F')fs();
+ else if(e.key==='n'||e.key==='N')document.getElementById('notes').classList.toggle('on')});
+document.getElementById('deck').addEventListener('click',next);
+var tx=null;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60){dx<0?next():prev()}});
+render();
+})();
+</script>
+</body>
+</html>

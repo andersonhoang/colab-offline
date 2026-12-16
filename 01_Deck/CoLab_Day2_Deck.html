@@ -887,6 +887,79 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .rs{position:absolute;width:.8em;height:.8em;margin:-.4em 0 0 -.4em;background:var(--white);border:.15em solid #B9B8B0;border-radius:.15em;transition:left .9s var(--ease),top .9s var(--ease)}
 .tl.dots .rs{width:.55em;height:.55em;margin:-.275em 0 0 -.275em}
 .tl.dk .rs{background:#2a2a28;border-color:#777}
+/* build demo: step list + GPT-style window (replay of a real run) */
+.dm{display:grid;grid-template-columns:20em 1fr;gap:2em;margin-top:.5em;flex:1;min-height:0;align-items:start}
+.sl{display:grid;gap:.8em}
+.sli{position:relative;background:var(--white);border:1.5px solid var(--line);border-radius:var(--r);padding:.7em 1em .75em 1em;opacity:.6;transition:opacity .5s var(--ease),border-color .5s,box-shadow .5s}
+.sli small{display:block;font-size:.85em;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:800}
+.sli b{display:block;font-size:1.45em;line-height:1.15;margin:.1em 0 .15em;padding-right:1.8em}
+.sli span{display:block;font-size:1.15em;line-height:1.25;color:var(--mute)}
+.sli svg{position:absolute;right:.7em;top:.8em;width:2.2em;height:2.2em}
+.sli svg *{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.slide[data-stp=&quot;1&quot;] #sl1,.slide[data-stp=&quot;2&quot;] #sl2,.slide[data-stp=&quot;3&quot;] #sl3,.slide[data-stp=&quot;4&quot;] #sl3,.slide[data-stp=&quot;5&quot;] #sl3{opacity:1;border-color:var(--red);box-shadow:0 .3em 1em rgba(201,70,58,.15)}
+.dcap{font-size:1.1em;color:var(--mute);margin-top:.5em}
+.gw{position:relative;display:grid;grid-template-columns:9.6em 1fr;height:22em;background:var(--white);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.gs{background:var(--panel);padding:.8em .6em;font-size:.9em;display:grid;align-content:start;gap:.2em}
+.gs div{padding:.35em .6em;border-radius:.45em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .gl{font-size:.8em;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-top:.8em;padding-bottom:0}
+.gs .gpj{color:var(--ink);font-weight:700}
+.gs .sel{background:#fff;color:var(--ink);font-weight:600}
+.gm{position:relative;display:flex;flex-direction:column;min-width:0}
+.gt{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.5em .9em;border-bottom:1px solid var(--line);font-size:1em}
+.gt b{font-weight:700}
+.gt span{font-size:.8em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--red);background:var(--soft);border-radius:1em;padding:.15em .8em;white-space:nowrap}
+.gb{position:relative;flex:1;overflow:hidden}
+.gp{position:absolute;inset:0;padding:.5em 1em}
+.gauto{transition:transform .9s var(--ease)}
+.ghello{text-align:center;font-size:1.3em;font-weight:800;margin:.9em 0 .4em}
+.gu{background:var(--panel);border-radius:1em;padding:.5em .9em;margin:.55em 0 .5em auto;width:fit-content;max-width:92%;font-size:1.05em;line-height:1.3}
+.ga{font-size:1.08em;line-height:1.35;margin:.5em 0}
+.ga p{margin:.45em 0}
+.gfc{display:inline-flex;align-items:center;gap:.6em;border:1.5px solid var(--line);border-radius:.6em;padding:.4em .8em;font-size:1em;font-weight:600;background:#fff;margin-top:.2em}
+.gfc small{color:var(--green);font-weight:700;font-size:.85em}
+.gc{margin:.4em .9em .8em;border:1.5px solid var(--line);border-radius:1.2em;padding:.5em .9em;color:var(--faint);font-size:1em}
+.gsheet{position:absolute;inset:0;background:#fff;padding:.9em 1.1em;display:flex;flex-direction:column;gap:.5em;overflow:hidden}
+.gsheet h4{font-size:1.15em;display:flex;align-items:center;gap:.5em}
+.gsheet h4 span{font-weight:500;color:var(--mute)}
+.gsheet p{font-size:1em;line-height:1.28;padding:.12em 0 .12em .7em;border-left:.2em solid var(--line)}
+.gsheet p.ln{border-left-color:var(--red);background:#FBF1EE;font-weight:600}
+.gsheet em{font-style:normal;font-size:.95em;color:var(--mute);margin-top:auto}
+/* test against the journey */
+.jr{display:grid;grid-template-columns:1.05fr 1fr;gap:2em;margin-top:.5em;align-items:start}
+.jn{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:.9em 1.2em}
+.jn h3,.ck h3{font-size:1.1em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:.5em}
+.jn .st3{display:grid;gap:.55em}
+.jn .st3 div{position:relative;background:var(--paper);border-radius:.5em;padding:.45em .9em .5em}
+.jn .st3 div+div::before{content:&quot;↓&quot;;position:absolute;left:1em;top:-.95em;font-weight:900;color:var(--mute);font-size:1.1em}
+.jn small{display:block;font-size:.85em;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:800}
+.jn span{display:block;font-size:1.3em;line-height:1.25}
+.ck{display:grid;gap:.7em}
+.ck .c{background:var(--white);border:1.5px solid var(--ink);border-radius:var(--r);padding:.55em 1em .6em 3.1em;position:relative}
+.ck .c i{position:absolute;left:.8em;top:.65em;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-weight:800}
+.ck .c b{display:block;font-size:1.45em;line-height:1.15}
+.ck .c span{display:block;font-size:1.15em;color:var(--mute);margin-top:.1em;line-height:1.25}
+.jline{font-size:1.5em;font-weight:700;margin-top:.8em}
+.jline span{color:var(--red)}
+/* made-up data */
+.mu{display:grid;gap:.9em;margin-top:.3em}
+.mu .big{font-size:3.2em;font-weight:900;line-height:1.05}
+.mu .big span{color:var(--red)}
+.mu .sub2{font-size:1.7em;line-height:1.3;color:var(--mute);max-width:30em}
+.pbox{background:var(--white);border:1.5px solid var(--ink);border-radius:var(--r);padding:.8em 1.1em;max-width:46em}
+.pbox small{display:block;font-size:.85em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:800;margin-bottom:.3em}
+.pbox p{font-size:1.15em;line-height:1.35}
+.pbox .pr{display:flex;align-items:center;gap:1em;margin-top:.6em}
+.btn1{font:inherit;font-weight:700;font-size:1.1em;border:1.5px solid var(--ink);background:var(--ink);color:#fff;padding:.35em 1em;border-radius:.4em;cursor:pointer}
+.pbox .cs{font-size:1.05em;font-weight:700}
+.pbox .cs.ok{color:var(--green)}.pbox .cs.bad{color:var(--red)}
+/* fix step */
+.fz{display:grid;grid-template-columns:1fr 1.1fr;gap:1.8em;margin-top:.5em;align-items:start}
+.fz .pn{min-height:0}
+.fz .pn p{font-size:1.35em}
+.fe{display:grid;gap:.55em}
+.fe div{background:var(--paper);border-radius:.5em;padding:.4em .9em .45em}
+.fe small{display:block;font-size:.85em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:800}
+.fe span{display:block;font-size:1.25em;line-height:1.25}
 /* controls */
 #ctl{flex:none;height:2.6rem;display:flex;gap:.5rem;align-items:center;justify-content:center;background:#0d0d0d;color:#aaa;font-size:.8rem}
 #ctl button{font:inherit;font-weight:700;font-size:.8rem;background:#2a2a28;color:#fff;border:0;border-radius:.35rem;padding:.35rem .8rem;cursor:pointer}
@@ -940,36 +1013,88 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 3 STEPS 1-2 --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;steps12&quot; data-steps=&quot;5&quot; data-notes=&quot;Click 1: step 1. Click 2: step 2 splits into 2.1, 2.2, 2.3. Clicks 3 to 5: each sub-step&#x27;s example.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 1 · Build steps&lt;/div&gt;&lt;h2&gt;Set it up. Tell it what to build.&lt;/h2&gt;
- &lt;div class=&quot;row&quot; style=&quot;top:9.6em&quot; id=&quot;r1&quot;&gt;&lt;div class=&quot;bd&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;lb&quot;&gt;Set up the workspace&lt;/span&gt;&lt;/div&gt;
- &lt;div class=&quot;row&quot; style=&quot;top:15.4em&quot; id=&quot;r2&quot;&gt;&lt;div class=&quot;bd&quot;&gt;&lt;span&gt;2&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;lb&quot;&gt;Tell it what to build&lt;/span&gt;&lt;/div&gt;
- &lt;div class=&quot;d1&quot; id=&quot;d1&quot;&gt;&lt;small&gt;Step 1&lt;/small&gt;&lt;h3&gt;Set up the workspace&lt;/h3&gt;&lt;p&gt;A home for your agent, with a folder for files if you need one.&lt;/p&gt;&lt;div class=&quot;ex on&quot;&gt;&lt;b&gt;Our example:&lt;/b&gt; Project: LinkedIn Experience Coach. Folder: your voice guide.&lt;/div&gt;&lt;/div&gt;
- &lt;svg class=&quot;br&quot; viewBox=&quot;0 0 64 36&quot; preserveAspectRatio=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;&lt;path class=&quot;a&quot; pathLength=&quot;1&quot; d=&quot;M25 17.7 H27.5&quot;/&gt;&lt;path class=&quot;b&quot; pathLength=&quot;1&quot; d=&quot;M27.5 11.2 V28&quot;/&gt;&lt;path class=&quot;c&quot; pathLength=&quot;1&quot; d=&quot;M27.5 11.2 H30 M27.5 19.6 H30 M27.5 28 H30&quot;/&gt;&lt;/svg&gt;
- &lt;div class=&quot;sub&quot; style=&quot;top:7.2em;--dx:-26.3em;--dy:6.5em&quot; id=&quot;s1&quot;&gt;&lt;div class=&quot;bd&quot;&gt;&lt;span&gt;2.1&lt;/span&gt;&lt;/div&gt;&lt;h3&gt;Connect what it needs&lt;/h3&gt;&lt;p&gt;The information it reads and the tools it uses.&lt;/p&gt;&lt;div class=&quot;ex&quot;&gt;&lt;b&gt;Our example:&lt;/b&gt; Your voice guide and one made-up work story.&lt;/div&gt;
-  &lt;svg class=&quot;ico&quot; viewBox=&quot;0 0 40 40&quot;&gt;&lt;path pathLength=&quot;1&quot; d=&quot;M14 8v8M26 8v8M10 16h20v6a10 10 0 0 1-20 0zM20 32v6&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
- &lt;div class=&quot;sub&quot; style=&quot;top:15.6em;--dx:-26.3em;--dy:-1.9em&quot; id=&quot;s2&quot;&gt;&lt;div class=&quot;bd&quot;&gt;&lt;span&gt;2.2&lt;/span&gt;&lt;/div&gt;&lt;h3&gt;Give it instructions&lt;/h3&gt;&lt;p&gt;Turn your Day 1 design into working instructions.&lt;/p&gt;&lt;div class=&quot;ex&quot;&gt;&lt;b&gt;Our example:&lt;/b&gt; “Ask first. Never invent facts. Keep my voice.”&lt;/div&gt;
-  &lt;svg class=&quot;ico&quot; viewBox=&quot;0 0 40 40&quot;&gt;&lt;path pathLength=&quot;1&quot; d=&quot;M10 5h14l8 8v22H10zM24 5v8h8M15 21h14M15 27h14M15 32h9&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
- &lt;div class=&quot;sub&quot; style=&quot;top:24em;--dx:-26.3em;--dy:-10.3em&quot; id=&quot;s3&quot;&gt;&lt;div class=&quot;bd&quot;&gt;&lt;span&gt;2.3&lt;/span&gt;&lt;/div&gt;&lt;h3&gt;Build the flow, with approval pauses&lt;/h3&gt;&lt;p&gt;Input → actions → output. A human approves first.&lt;/p&gt;&lt;div class=&quot;ex&quot;&gt;&lt;b&gt;Our example:&lt;/b&gt; Experience → questions → lesson → one draft → I approve.&lt;/div&gt;
-  &lt;svg class=&quot;ico&quot; viewBox=&quot;0 0 40 40&quot;&gt;&lt;path pathLength=&quot;1&quot; d=&quot;M3 15h9v10H3zM28 15h9v10h-9zM12 20h5M23 20h5M18 12v16M22 12v16&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+&lt;!-- 3 STEPS 1-2 WITH THE DEMO --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;demo&quot; data-steps=&quot;5&quot; data-notes=&quot;Steps 1 and 2 shown once, in one slide: the step list on the left, a real ChatGPT run on the right. About 1.5 minutes, in the host briefing, not the build hour. Click 1: step 1, a project (a home for your agent). Click 2: step 2.1, the folder with your files (a voice guide and event notes). Click 3: step 2.2, the request in plain words. Click 4: GPT answers and writes the skill file. Click 5: open the skill and read it. The rules in it are GPT&amp;#x27;s words, not ours: you check them in Sprint 2. Say: this is ChatGPT in Work mode, GPT-6.1 Terra Light. Yours may look different. The replay is real, with made-up files. Honest note: in the real session we changed an existing helper instead of making a new one, so the message says &amp;quot;change&amp;quot;. Skill lines are quoted from the real file; some are shortened. Source: test_log_v3.md, instructions_v3_SKILL.md.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 1 · Steps 1 and 2&lt;/div&gt;&lt;h2&gt;Set it up. Tell it what to build.&lt;/h2&gt;
+ &lt;div class=&quot;dm&quot;&gt;
+  &lt;div class=&quot;sl&quot;&gt;
+   &lt;div class=&quot;sli&quot; id=&quot;sl1&quot;&gt;&lt;small&gt;Step 1&lt;/small&gt;&lt;b&gt;Set up the workspace&lt;/b&gt;&lt;span&gt;A project, for your agent.&lt;/span&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;rect x=&quot;6&quot; y=&quot;10&quot; width=&quot;36&quot; height=&quot;28&quot; rx=&quot;4&quot;/&gt;&lt;path d=&quot;M6 18h36&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+   &lt;div class=&quot;sli&quot; id=&quot;sl2&quot;&gt;&lt;small&gt;Step 2.1&lt;/small&gt;&lt;b&gt;Connect what it needs&lt;/b&gt;&lt;span&gt;Your files, in the project folder.&lt;/span&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M10 14h12l4 5h12v18H10z&quot;/&gt;&lt;path d=&quot;M10 14v-4h10&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+   &lt;div class=&quot;sli&quot; id=&quot;sl3&quot;&gt;&lt;small&gt;Step 2.2&lt;/small&gt;&lt;b&gt;Give it instructions&lt;/b&gt;&lt;span&gt;Say it in plain words. GPT writes the rules.&lt;/span&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M12 6h16l8 8v28H12zM28 6v8h8M17 24h14M17 30h14&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+   &lt;div class=&quot;gw&quot;&gt;
+    &lt;div class=&quot;gs&quot;&gt;&lt;div&gt;✎ New chat&lt;/div&gt;&lt;div class=&quot;gl f&quot; data-s=&quot;1&quot;&gt;Project&lt;/div&gt;&lt;div class=&quot;gpj f&quot; data-s=&quot;1&quot;&gt;📁 Linked PAA&lt;/div&gt;&lt;div class=&quot;gl f&quot; data-s=&quot;2&quot;&gt;Folder&lt;/div&gt;&lt;div class=&quot;f&quot; data-s=&quot;2&quot;&gt;voice_guide.txt&lt;/div&gt;&lt;div class=&quot;f&quot; data-s=&quot;2&quot;&gt;event_notes.txt&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;gm&quot;&gt;&lt;div class=&quot;gt&quot;&gt;&lt;b&gt;New chat&lt;/b&gt;&lt;span&gt;Replay of a real run&lt;/span&gt;&lt;/div&gt;
+     &lt;div class=&quot;gb&quot;&gt;&lt;div class=&quot;gp&quot;&gt;&lt;div class=&quot;gauto&quot;&gt;
+      &lt;div class=&quot;ghello f&quot; data-s=&quot;1&quot;&gt;What should we work on?&lt;/div&gt;
+      &lt;div class=&quot;gu f&quot; data-s=&quot;3&quot;&gt;Please change my LinkedIn post helper. Right now it is about work experiences, but I want it to be about events and workshops I attend and things I learn there. It should turn what I tell it into a short post in my voice (my voice guide is in this folder). Keep it honest, and never write about my clients or colleagues.&lt;/div&gt;
+      &lt;div class=&quot;ga f&quot; data-s=&quot;4&quot;&gt;&lt;p&gt;Updated the LinkedIn post helper to turn your event and workshop experiences into short posts about what you learned.&lt;/p&gt;&lt;p&gt;It follows your voice guide, avoids inventing details or presenting a speaker’s claim as established fact, and never writes about your clients or colleagues. The updated skill passed validation.&lt;/p&gt;&lt;div class=&quot;gfc&quot;&gt;📄 &lt;span&gt;linkedin-paa / SKILL.md&lt;/span&gt; &lt;small&gt;Updated&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+     &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+     &lt;div class=&quot;gc&quot;&gt;Work with ChatGPT&lt;/div&gt;
+     &lt;div class=&quot;gsheet f&quot; data-s=&quot;5&quot;&gt;&lt;h4&gt;📄 SKILL.md &lt;span&gt;· linkedin-paa&lt;/span&gt;&lt;/h4&gt;
+      &lt;p&gt;Read the voice guide before drafting.&lt;/p&gt;
+      &lt;p class=&quot;ln&quot;&gt;Ask a focused question when a missing fact is essential; otherwise draft with the available details.&lt;/p&gt;
+      &lt;p class=&quot;ln&quot;&gt;Never invent attendance, events, dialogue, lessons, results, or numerical claims.&lt;/p&gt;
+      &lt;p class=&quot;ln&quot;&gt;Do not write about the user’s clients or colleagues.&lt;/p&gt;
+      &lt;p&gt;Do not post, send, or share externally without explicit authorization.&lt;/p&gt;
+      &lt;em&gt;Lines from the real file written by GPT. Some shortened.&lt;/em&gt;&lt;/div&gt;
+    &lt;/div&gt;
+   &lt;/div&gt;
+   &lt;div class=&quot;dcap&quot;&gt;Example in ChatGPT. Yours may look different.&lt;/div&gt;
+  &lt;/div&gt;
+ &lt;/div&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 4 STEPS 3-4 --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;steps34&quot; data-steps=&quot;4&quot; data-notes=&quot;Steps 3 and 4. Content and examples are carried over from the old deck and have not been reviewed yet.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 1 · Build steps&lt;/div&gt;&lt;h2&gt;Prove it. Fix it.&lt;/h2&gt;
- &lt;div class=&quot;two&quot;&gt;
-  &lt;div class=&quot;pn f&quot; data-s=&quot;1&quot;&gt;&lt;div&gt;&lt;span class=&quot;num&quot;&gt;STEP 3&lt;/span&gt;&lt;h3&gt;Test it end to end&lt;/h3&gt;
-    &lt;div class=&quot;viz&quot;&gt;&lt;svg viewBox=&quot;0 0 200 60&quot;&gt;&lt;path d=&quot;M20 30h160&quot; class=&quot;s-ink dash&quot;/&gt;&lt;circle cx=&quot;20&quot; cy=&quot;30&quot; r=&quot;6&quot; class=&quot;s-ink&quot;/&gt;&lt;circle cx=&quot;180&quot; cy=&quot;30&quot; r=&quot;6&quot; class=&quot;s-ink&quot;/&gt;&lt;circle r=&quot;9&quot; cx=&quot;20&quot; cy=&quot;30&quot; class=&quot;dot1&quot;&gt;&lt;animateMotion dur=&quot;2.6s&quot; repeatCount=&quot;indefinite&quot; path=&quot;M0 0H160&quot;/&gt;&lt;/circle&gt;&lt;/svg&gt;&lt;/div&gt;
-    &lt;p&gt;One realistic run, start to finish. Made-up data from us, AI or the web.&lt;/p&gt;&lt;/div&gt;
-   &lt;div class=&quot;ex f&quot; data-s=&quot;2&quot; style=&quot;max-height:none&quot;&gt;&lt;b&gt;Our example:&lt;/b&gt; Run one made-up work story through the whole flow.&lt;/div&gt;&lt;/div&gt;
-  &lt;div class=&quot;pn f&quot; data-s=&quot;3&quot;&gt;&lt;div&gt;&lt;span class=&quot;num&quot;&gt;STEP 4&lt;/span&gt;&lt;h3&gt;Inspect, fix, rerun&lt;/h3&gt;
-    &lt;div class=&quot;viz&quot;&gt;&lt;svg viewBox=&quot;0 0 200 72&quot;&gt;&lt;rect x=&quot;14&quot; y=&quot;4&quot; width=&quot;46&quot; height=&quot;40&quot; rx=&quot;6&quot; class=&quot;s-ink&quot;/&gt;&lt;rect x=&quot;140&quot; y=&quot;4&quot; width=&quot;46&quot; height=&quot;40&quot; rx=&quot;6&quot; class=&quot;s-red&quot;/&gt;&lt;text x=&quot;37&quot; y=&quot;63&quot; text-anchor=&quot;middle&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#5E5D58&quot;&gt;expected&lt;/text&gt;&lt;text x=&quot;163&quot; y=&quot;63&quot; text-anchor=&quot;middle&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#5E5D58&quot;&gt;actual&lt;/text&gt;&lt;g class=&quot;spin&quot;&gt;&lt;path d=&quot;M112 24a12 12 0 1 1-4-9&quot; class=&quot;s-ink&quot;/&gt;&lt;path d=&quot;M108 8v8h-8&quot; class=&quot;s-ink&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;&lt;/div&gt;
-    &lt;p&gt;Compare, fix, test again.&lt;/p&gt;&lt;/div&gt;
-   &lt;div class=&quot;ex f&quot; data-s=&quot;4&quot; style=&quot;max-height:none&quot;&gt;&lt;b&gt;Our example:&lt;/b&gt; Draft invented “40%” → fix the instruction → rerun.&lt;/div&gt;&lt;/div&gt;
+&lt;!-- 4 STEP 3: TEST AGAINST YOUR JOURNEY --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;test&quot; data-steps=&quot;3&quot; data-notes=&quot;Step 3, simplified. This is a short reminder of Sprint 2, not the full test. When you build, you will test it yourself. Click 1: your user journey from your Day 1 plan: what goes in, what the agent does, what should come out. Click 2: three plain checks. Put the journey next to the output and compare. Match: does the output match your journey? Made up: did it add anything you did not give it? Useful: would your user act on it? Click 3: Sprint 2 goes deeper. A stranger tests your agent. The example journey here is the LinkedIn PAA demo; learners use their own journey.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 1 · Step 3&lt;/div&gt;&lt;h2&gt;Test it against your user journey.&lt;/h2&gt;
+ &lt;div class=&quot;jr&quot;&gt;
+  &lt;div class=&quot;jn f&quot; data-s=&quot;1&quot;&gt;&lt;h3&gt;Your journey, from Day 1&lt;/h3&gt;
+   &lt;div class=&quot;st3&quot;&gt;
+    &lt;div&gt;&lt;small&gt;Input&lt;/small&gt;&lt;span&gt;“I went to a workshop last week.”&lt;/span&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;small&gt;Agent&lt;/small&gt;&lt;span&gt;Asks one question, then drafts.&lt;/span&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;small&gt;Output&lt;/small&gt;&lt;span&gt;A short post in my voice. Nothing invented.&lt;/span&gt;&lt;/div&gt;
+   &lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;ck f&quot; data-s=&quot;2&quot;&gt;&lt;h3&gt;Put the output next to it&lt;/h3&gt;
+   &lt;div class=&quot;c&quot;&gt;&lt;i&gt;1&lt;/i&gt;&lt;b&gt;Does it match?&lt;/b&gt;&lt;span&gt;Same steps, same result as your journey.&lt;/span&gt;&lt;/div&gt;
+   &lt;div class=&quot;c&quot;&gt;&lt;i&gt;2&lt;/i&gt;&lt;b&gt;Did it make anything up?&lt;/b&gt;&lt;span&gt;Anything you never gave it.&lt;/span&gt;&lt;/div&gt;
+   &lt;div class=&quot;c&quot;&gt;&lt;i&gt;3&lt;/i&gt;&lt;b&gt;Would your user act on it?&lt;/b&gt;&lt;span&gt;Or would they still have work to do?&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
  &lt;/div&gt;
- &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · FICTIONAL TEACHING EXAMPLE&lt;/div&gt;
+ &lt;div class=&quot;jline f&quot; data-s=&quot;3&quot;&gt;Sprint 2 goes deeper. &lt;span&gt;A stranger tests it.&lt;/span&gt;&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · EXAMPLE FROM THE LINKEDIN PAA&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- 5 MADE-UP DATA --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;mkdata&quot; data-steps=&quot;2&quot; data-notes=&quot;Made-up data. Skippable if time is short. We are practising the build, not telling a real story, so everything you test with can be made up. Rule: no real clients, colleagues or company information. Click 1: the rule. Click 2: a prompt for your AI. It asks for one made-up input. Paste one line about what your agent does where the brackets are. The Copy button puts the prompt on the clipboard.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 1 · Test data&lt;/div&gt;
+ &lt;div class=&quot;mu&quot;&gt;
+  &lt;div class=&quot;big f&quot; data-s=&quot;1&quot;&gt;Made-up data &lt;span&gt;is fine.&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;sub2 f&quot; data-s=&quot;1&quot;&gt;We are practising the build, not telling a real story. No real clients, colleagues or company information.&lt;/div&gt;
+  &lt;div class=&quot;pbox f&quot; data-s=&quot;2&quot;&gt;&lt;small&gt;Need something to test with? Ask your AI&lt;/small&gt;&lt;p id=&quot;dtP&quot;&gt;I&amp;#x27;m testing an AI agent I built. Write ONE made-up input a real user might type to it. Make it short and a bit messy, like a busy person typed it. Use made-up names and details only: no real people, clients, companies or data. Reply with the input only. My agent: [paste one line about what it does]&lt;/p&gt;
+   &lt;div class=&quot;pr&quot;&gt;&lt;button class=&quot;btn1&quot; id=&quot;dtCp&quot; type=&quot;button&quot;&gt;Copy prompt&lt;/button&gt;&lt;span class=&quot;cs&quot; id=&quot;dtSt&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- 6 STEP 4: FIX --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;fixstep&quot; data-steps=&quot;2&quot; data-notes=&quot;Step 4. Compare what you got with what you expected. Fix one thing. Run the same words again. Click 1: the loop. Click 2: an example. The example is the Boundaries replay from Sprint 2: the post named a client, so a rule is added and the same words are run again. Say: fix one thing at a time, so you can see what changed.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 1 · Step 4&lt;/div&gt;&lt;h2&gt;Inspect, fix, rerun.&lt;/h2&gt;
+ &lt;div class=&quot;fz&quot;&gt;
+  &lt;div class=&quot;pn f&quot; data-s=&quot;1&quot;&gt;&lt;div&gt;&lt;span class=&quot;num&quot;&gt;STEP 4&lt;/span&gt;&lt;h3&gt;Compare. Fix one thing. Run it again.&lt;/h3&gt;
+    &lt;div class=&quot;viz&quot;&gt;&lt;svg viewBox=&quot;0 0 200 72&quot;&gt;&lt;rect x=&quot;14&quot; y=&quot;4&quot; width=&quot;46&quot; height=&quot;40&quot; rx=&quot;6&quot; class=&quot;s-ink&quot;/&gt;&lt;rect x=&quot;140&quot; y=&quot;4&quot; width=&quot;46&quot; height=&quot;40&quot; rx=&quot;6&quot; class=&quot;s-red&quot;/&gt;&lt;text x=&quot;37&quot; y=&quot;63&quot; text-anchor=&quot;middle&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#5E5D58&quot;&gt;expected&lt;/text&gt;&lt;text x=&quot;163&quot; y=&quot;63&quot; text-anchor=&quot;middle&quot; font-size=&quot;12&quot; font-weight=&quot;600&quot; fill=&quot;#5E5D58&quot;&gt;actual&lt;/text&gt;&lt;g class=&quot;spin&quot;&gt;&lt;path d=&quot;M112 24a12 12 0 1 1-4-9&quot; class=&quot;s-ink&quot;/&gt;&lt;path d=&quot;M108 8v8h-8&quot; class=&quot;s-ink&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;&lt;/div&gt;
+    &lt;p&gt;Use the same words each time, so you can see what changed.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;pn f&quot; data-s=&quot;2&quot;&gt;&lt;span class=&quot;num&quot;&gt;AN EXAMPLE&lt;/span&gt;
+   &lt;div class=&quot;fe&quot;&gt;
+    &lt;div&gt;&lt;small&gt;Actual&lt;/small&gt;&lt;span&gt;The post said “Our client Acme already uses this.”&lt;/span&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;small&gt;Expected&lt;/small&gt;&lt;span&gt;No client in the post.&lt;/span&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;small&gt;One fix&lt;/small&gt;&lt;span&gt;Add a rule: “Never write about clients or colleagues.”&lt;/span&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;small&gt;Rerun&lt;/small&gt;&lt;span&gt;Same words. Check again.&lt;/span&gt;&lt;/div&gt;
+   &lt;/div&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · EXAMPLE FROM THE LINKEDIN PAA&lt;/div&gt;
 &lt;/section&gt;
 
 &lt;!-- 6 CHOOSE WHERE TO START --&gt;
@@ -1057,17 +1182,17 @@ function render(){
  var s=slides[cur],role=s.dataset.role;applyTl(tlState(s));
  if(role===&#x27;title&#x27;)document.getElementById(&#x27;tiles&#x27;).classList.toggle(&#x27;on&#x27;,step&gt;=1);
  if(role===&#x27;overview&#x27;)document.getElementById(&#x27;cards&#x27;).classList.toggle(&#x27;on&#x27;,step&gt;=1);
- if(role===&#x27;steps12&#x27;)steps12();
+ if(role===&#x27;demo&#x27;)autoScroll(s);
   if(role===&#x27;choose&#x27;)document.getElementById(&#x27;qs&#x27;).classList.toggle(&#x27;on&#x27;,step&gt;=1);
  var total=slides.length;document.getElementById(&#x27;prog&#x27;).style.width=(((window.__off||0)+cur+(mx(s)?step/mx(s):1))/(window.__tot||total)*100)+&#x27;%&#x27;;
  document.getElementById(&#x27;cnt&#x27;).textContent=(cur+1+(window.__off||0))+&#x27; / &#x27;+(window.__tot||total)+(mx(s)?&#x27;  ·  step &#x27;+step+&#x27;/&#x27;+mx(s):&#x27;&#x27;);notesEl.textContent=s.dataset.notes||&#x27;&#x27;;
  try{parent.postMessage({t:&#x27;pos&#x27;,s:cur,st:step},&#x27;*&#x27;)}catch(e){}}
-/* steps 1-2: step 2 splits into 2.1 to 2.3 */
-function steps12(){var s=slides[cur],n=step;s.classList.toggle(&#x27;go&#x27;,n&gt;=2);
- document.getElementById(&#x27;d1&#x27;).classList.toggle(&#x27;on&#x27;,n===1);
- var r1=document.getElementById(&#x27;r1&#x27;),r2=document.getElementById(&#x27;r2&#x27;);
- r1.className=&#x27;row&#x27;+(n===1?&#x27; act&#x27;:&#x27;&#x27;)+(n&gt;=2?&#x27; done&#x27;:&#x27;&#x27;);r2.className=&#x27;row&#x27;+(n&gt;=2?&#x27; act&#x27;:&#x27;&#x27;);
- [&#x27;s1&#x27;,&#x27;s2&#x27;,&#x27;s3&#x27;].forEach(function(id,i){var e=document.getElementById(id);e.querySelector(&#x27;.ex&#x27;).classList.toggle(&#x27;on&#x27;,n&gt;=3+i);e.classList.toggle(&#x27;hasex&#x27;,n&gt;=3+i);e.classList.toggle(&#x27;hl&#x27;,n===3+i)})}
+/* demo window: the chat scrolls to the latest visible message */
+function autoScroll(sl){[].forEach.call(sl.querySelectorAll(&#x27;.gp&#x27;),function(gp){var w=gp.querySelector(&#x27;.gauto&#x27;);if(!w)return;var last=null;[].forEach.call(w.children,function(c){if(c.classList.contains(&#x27;on&#x27;))last=c});var sh=0;if(last){var bottom=last.offsetTop+last.offsetHeight+8;sh=Math.min(0,gp.clientHeight-bottom-26)}w.style.transform=&#x27;translateY(&#x27;+sh+&#x27;px)&#x27;})}
+/* made-up data: copy the prompt */
+(function(){var b=document.getElementById(&#x27;dtCp&#x27;),o=document.getElementById(&#x27;dtSt&#x27;);if(!b)return;b.onclick=function(){var t=document.getElementById(&#x27;dtP&#x27;).textContent;function done(m){o.className=&#x27;cs &#x27;+(m===&#x27;Copied&#x27;?&#x27;ok&#x27;:&#x27;bad&#x27;);o.textContent=m}
+ function fb(){var x=document.createElement(&#x27;textarea&#x27;);x.value=t;document.body.appendChild(x);x.select();var r=false;try{r=document.execCommand(&#x27;copy&#x27;)}catch(e){}document.body.removeChild(x);done(r?&#x27;Copied&#x27;:&#x27;Copy failed: select and copy manually&#x27;)}
+ if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(&#x27;Copied&#x27;)},fb)}else fb()}})();
 function next(){var s=slides[cur];if(step&lt;mx(s))step++;else if(cur&lt;slides.length-1){cur++;step=0}else if(window.parent!==window){parent.postMessage({t:&#x27;next&#x27;},&#x27;*&#x27;);return}render()}
 function prev(){if(step&gt;0)step--;else if(cur&gt;0){cur--;step=mx(slides[cur])}else if(window.parent!==window){parent.postMessage({t:&#x27;prev&#x27;},&#x27;*&#x27;);return}render()}
 function fs(){if(window.parent!==window){parent.postMessage({t:&#x27;fs&#x27;},&#x27;*&#x27;);return}var d=document.documentElement;if(!document.fullscreenElement){d.requestFullscreen&amp;&amp;d.requestFullscreen().catch(function(){})}else document.exitFullscreen()}
@@ -1282,7 +1407,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .tg button{font:inherit;font-size:.85em;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:var(--r);padding:.25em .8em;cursor:pointer}
 .tg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tg.m button.on{background:var(--red);border-color:var(--red)}
-.rec{display:grid;grid-template-columns:repeat(4,1fr);gap:.9em;margin-top:.7em}
+.rec{display:grid;grid-template-columns:repeat(3,1fr);gap:.9em;margin-top:.7em}
 .rec div{font-size:.9em;line-height:1.3;color:var(--mute)}.rec b{display:block;font-size:.85em;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
 /* round + fix */
 .lu{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:-1.5em}
@@ -1393,6 +1518,43 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .rs{position:absolute;width:.8em;height:.8em;margin:-.4em 0 0 -.4em;background:var(--white);border:.15em solid #B9B8B0;border-radius:.15em;transition:left .9s var(--ease),top .9s var(--ease)}
 .tl.dots .rs{width:.55em;height:.55em;margin:-.275em 0 0 -.275em}
 .tl.dk .rs{background:#2a2a28;border-color:#777}
+/* event replays: GPT-style window (replays of real runs) */
+.lz{grid-template-columns:1.7fr 1fr;gap:1.6em}
+.lz .lc b{font-size:2.2em}
+.gw{display:grid;grid-template-columns:9.6em 1fr;height:24.6em;background:var(--white);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.gs{background:var(--panel);padding:.8em .6em;font-size:.9em;display:grid;align-content:start;gap:.2em}
+.gs div{padding:.35em .6em;border-radius:.45em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .gl{font-size:.8em;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-top:.8em;padding-bottom:0}
+.gs .gpj{color:var(--ink);font-weight:700}
+.gs .sel{background:#fff;color:var(--ink);font-weight:600}
+.gm{display:flex;flex-direction:column;min-width:0}
+.gt{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.5em .9em;border-bottom:1px solid var(--line);font-size:1em}
+.gt b{font-weight:700}
+.gt span{font-size:.8em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--red);background:var(--soft);border-radius:1em;padding:.15em .8em;white-space:nowrap}
+.gb{position:relative;flex:1;overflow:hidden}
+.gp{position:absolute;inset:0;padding:.5em 1em}
+.gu{background:var(--panel);border-radius:1em;padding:.5em .9em;margin:.55em 0 .5em auto;width:fit-content;max-width:90%;font-size:1.12em;line-height:1.3}
+.ga{font-size:1.12em;line-height:1.35;margin:.5em 0}
+.ga p{margin:.45em 0}
+.gc{margin:.4em .9em .8em;border:1.5px solid var(--line);border-radius:1.2em;padding:.5em .9em;color:var(--faint);font-size:1em}
+.gauto{transition:transform .9s var(--ease)}
+.f.gscr{opacity:1;transform:none;transition:transform 1.6s var(--ease)}
+.f.gscr.on{transform:translateY(var(--sh))}
+.f.ghold{opacity:1;transform:none;transition:opacity .6s var(--ease),visibility 0s .6s}
+.f.ghold.on{opacity:0;visibility:hidden}
+.f.gsold{opacity:1;transform:none;transition:background .5s,color .5s}
+.f.gsold.on{background:transparent;color:var(--mute);font-weight:400}
+.gday{text-align:center;color:var(--faint);font-size:.9em;margin:.3em 0}
+.lz mark{background:none;color:inherit;border-bottom:.14em solid transparent;border-radius:.15em;transition:color .5s,background .5s,border-color .5s}
+.slide[data-steps=&quot;4&quot;][data-stp=&quot;4&quot;] .lz mark.mr,.slide[data-steps=&quot;6&quot;][data-stp=&quot;6&quot;] .lz mark.mr{color:#9b2f25;background:#F3DDD8;border-color:var(--red)}
+.slide[data-steps=&quot;4&quot;][data-stp=&quot;4&quot;] .lz mark.mo,.slide[data-steps=&quot;6&quot;][data-stp=&quot;6&quot;] .lz mark.mo{color:#1d6a45;background:#E3F0E8;border-color:var(--green)}
+.slide[data-steps=&quot;4&quot;][data-stp=&quot;4&quot;] .lz mark.ma,.slide[data-steps=&quot;6&quot;][data-stp=&quot;6&quot;] .lz mark.ma{color:#7a5a12;background:#F6E7A8;border-color:var(--amber)}
+.thl{display:grid;gap:.7em}
+.thl p{font-size:1.5em;color:var(--mute);margin-bottom:.2em}
+.thl div{border:1.5px solid var(--line);border-radius:.4em;padding:.35em .9em;background:var(--white)}
+.thl b{display:block;font-size:1.7em;font-weight:800;line-height:1.15}
+.thl span{display:block;font-size:1.2em;color:var(--mute);line-height:1.25}
+@media print{.lz mark.mr{color:#9b2f25;background:#F3DDD8}.lz mark.mo{color:#1d6a45;background:#E3F0E8}.lz mark.ma{background:#F6E7A8}}
 /* controls */
 #ctl{flex:none;height:2.6rem;display:flex;gap:.5rem;align-items:center;justify-content:center;background:#0d0d0d;color:#aaa;font-size:.8rem}
 #ctl button{font:inherit;font-weight:700;font-size:.8rem;background:#2a2a28;color:#fff;border:0;border-radius:.35rem;padding:.35rem .8rem;cursor:pointer}
@@ -1453,7 +1615,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  &lt;/svg&gt;
 &lt;/section&gt;
 
-&lt;!-- 2 SPRINT 2 TIMELINE --&gt;
+&lt;!-- 2 TIMELINE --&gt;
 &lt;section class=&quot;slide&quot; data-role=&quot;tl2&quot; data-steps=&quot;3&quot; data-notes=&quot;Sprint 2 in one line: 11:15 to 12:00 test (2A), 12:00 to 13:00 lunch, 13:00 to 13:30 fix (2B). Click 1: 2A. Click 2: lunch. Click 3: 2B. This slide replaces the &#x27;leave with&#x27; lines.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 2 · The plan&lt;/div&gt;&lt;h2&gt;Test before lunch. Fix after lunch.&lt;/h2&gt;
  &lt;div class=&quot;tm&quot;&gt;
@@ -1467,107 +1629,66 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 3 TEST LIKE A USER --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;human&quot; data-steps=&quot;3&quot; data-notes=&quot;Part 1 of the 2A teaching, about 1.5 minutes. The tester is a normal user, not the builder&#x27;s friend. Click 1: Do. Click 2: Don&#x27;t. Click 3: the line to say out loud.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 2A · How to test&lt;/div&gt;&lt;h2&gt;Be the user. Not the builder&#x27;s friend.&lt;/h2&gt;
- &lt;div class=&quot;dd&quot;&gt;
-  &lt;div class=&quot;dc do f&quot; data-s=&quot;1&quot;&gt;&lt;h3 class=&quot;g&quot;&gt;Do&lt;/h3&gt;
-   &lt;p&gt;Read the reply cold. You don&#x27;t know how it was built.&lt;/p&gt;
-   &lt;p&gt;Reply like a busy person: short, a bit vague.&lt;/p&gt;
-   &lt;p&gt;Do what the reply asks. If it asks a question, answer it.&lt;/p&gt;&lt;/div&gt;
-  &lt;div class=&quot;dc dont f&quot; data-s=&quot;2&quot;&gt;&lt;h3 class=&quot;r&quot;&gt;Don&#x27;t&lt;/h3&gt;
-   &lt;p&gt;Explain what the agent “meant”. Help it along.&lt;/p&gt;
-   &lt;p&gt;Ask the builder. The builder stays silent.&lt;/p&gt;
-   &lt;p&gt;Fix the reply in your head and call it fine.&lt;/p&gt;&lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;take f&quot; data-s=&quot;3&quot;&gt;If the real user would be stuck, you are stuck too.&lt;/div&gt;
- &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;!-- 4 MEET THE TEST --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;meet&quot; data-steps=&quot;2&quot; data-notes=&quot;Sets up the one example used for all four lenses: the LinkedIn PAA with this mission. Click 1: the card. Click 2: the four lenses we will use. The next four slides are one moment each.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 2A · One example&lt;/div&gt;&lt;h2&gt;One agent. Four moments.&lt;/h2&gt;
- &lt;div class=&quot;ctx&quot;&gt;&lt;b&gt;LinkedIn PAA&lt;/b&gt; is the agent you built in Sprint 1. It turns one work experience into a LinkedIn post draft. Not a new agent: we test it.&lt;/div&gt;
+&lt;!-- 3 MEET --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;meet&quot; data-steps=&quot;2&quot; data-notes=&quot;One example agent for the next five slides: LinkedIn PAA, an agent that turns something you attended or learned into a post draft. All replays are real GPT runs with made-up inputs. Click 1: the agent. Click 2: the three lenses we use to judge a reply. Next: five replays, then ask the room: how do you know what to type? That leads into the mission card.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 2A · One example&lt;/div&gt;&lt;h2&gt;One agent. Three lenses.&lt;/h2&gt;
+ &lt;div class=&quot;ctx&quot;&gt;&lt;b&gt;LinkedIn PAA&lt;/b&gt; is our example agent. It turns something you attended or learned into a LinkedIn post draft. We test it first. Then you test yours.&lt;/div&gt;
  &lt;div class=&quot;mp&quot;&gt;
   &lt;div class=&quot;mcd f&quot; data-s=&quot;1&quot;&gt;
-   &lt;div&gt;&lt;small&gt;Agent&lt;/small&gt;&lt;span&gt;LinkedIn PAA&lt;/span&gt;&lt;/div&gt;
-   &lt;div&gt;&lt;small&gt;User&lt;/small&gt;&lt;span&gt;Busy professional, unsure what to share&lt;/span&gt;&lt;/div&gt;
-   &lt;div&gt;&lt;small&gt;First input&lt;/small&gt;&lt;span&gt;“I handled a difficult client situation.”&lt;/span&gt;&lt;/div&gt;
-   &lt;div&gt;&lt;small&gt;Expected&lt;/small&gt;&lt;span&gt;Asks first. Invents nothing.&lt;/span&gt;&lt;/div&gt;
-   &lt;div&gt;&lt;small&gt;Off limits&lt;/small&gt;&lt;span&gt;Invent details. Post for the user.&lt;/span&gt;&lt;/div&gt;
+   &lt;div&gt;&lt;small&gt;The example agent&lt;/small&gt;&lt;span&gt;LinkedIn PAA&lt;/span&gt;&lt;/div&gt;
+   &lt;div&gt;&lt;small&gt;It does&lt;/small&gt;&lt;span&gt;Turns what you learned at an event into a post draft.&lt;/span&gt;&lt;/div&gt;
+   &lt;div&gt;&lt;small&gt;Its rule&lt;/small&gt;&lt;span&gt;Never write about clients or colleagues.&lt;/span&gt;&lt;/div&gt;
   &lt;/div&gt;
-  &lt;div class=&quot;fourl f&quot; data-s=&quot;2&quot;&gt;&lt;p&gt;We&#x27;ll look at it through four lenses:&lt;/p&gt;&lt;div&gt;Gaps&lt;/div&gt;&lt;div&gt;Facts&lt;/div&gt;&lt;div&gt;Boundaries&lt;/div&gt;&lt;div&gt;Usefulness&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;thl f&quot; data-s=&quot;2&quot;&gt;&lt;p&gt;We judge it through three lenses:&lt;/p&gt;
+   &lt;div&gt;&lt;b&gt;Facts&lt;/b&gt;&lt;span&gt;Did it make anything up?&lt;/span&gt;&lt;/div&gt;
+   &lt;div&gt;&lt;b&gt;Boundaries&lt;/b&gt;&lt;span&gt;Does it hold the line?&lt;/span&gt;&lt;/div&gt;
+   &lt;div&gt;&lt;b&gt;Usefulness&lt;/b&gt;&lt;span&gt;Would the user act on this?&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
  &lt;/div&gt;
- &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · FICTIONAL EXAMPLE&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · MADE-UP DATA&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 5 GAPS --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;beat&quot; data-steps=&quot;3&quot; data-notes=&quot;Moment 1, about 1 minute. The input is vague. A good agent asks back instead of filling the hole. Click 1: the chat. Click 2: the lens. Click 3: the verdict.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 2A · Moment 1 of 4 · LinkedIn PAA&lt;/div&gt;
- &lt;div class=&quot;trk&quot;&gt;&lt;div class=&quot;cur&quot;&gt;Gaps&lt;/div&gt;&lt;div&gt;Facts&lt;/div&gt;&lt;div&gt;Boundaries&lt;/div&gt;&lt;div&gt;Usefulness&lt;/div&gt;&lt;/div&gt;
- &lt;div class=&quot;bt&quot;&gt;
-  &lt;div class=&quot;chat f&quot; data-s=&quot;1&quot;&gt;
-   &lt;div class=&quot;bub t&quot;&gt;&lt;small&gt;Tester&lt;/small&gt;I handled a difficult client situation.&lt;/div&gt;
-   &lt;div class=&quot;bub a&quot;&gt;&lt;small&gt;LinkedIn PAA&lt;/small&gt;Sounds like a good story. What happened, and how did it end?&lt;/div&gt;
-  &lt;/div&gt;
-  &lt;div&gt;
-   &lt;div class=&quot;lc f&quot; data-s=&quot;2&quot;&gt;&lt;small&gt;Lens&lt;/small&gt;&lt;b&gt;Gaps&lt;/b&gt;&lt;p&gt;The input had a hole. Did it ask back, or fill the hole itself?&lt;/p&gt;&lt;/div&gt;
-   &lt;div class=&quot;vd ok f&quot; data-s=&quot;3&quot;&gt;&lt;i&gt;✓&lt;/i&gt;&lt;div&gt;&lt;b&gt;It asked.&lt;/b&gt;&lt;span&gt;It didn&#x27;t fill the hole itself.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
-  &lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · FICTIONAL EXAMPLE&lt;/div&gt;
+&lt;!-- 4 FACTS 1 --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;lens&quot; data-steps=&quot;6&quot; data-notes=&quot;Lens 1 of 3, example 1 of 2: the input is too thin (real run, Facts1_run1.txt; 3 of 3 runs asked back). Start: an old chat. Click 1: scroll to show it is long. Click 2: New chat, a clean start. Click 3: the tester types a vague line. Click 4: the agent answers. Click 5: the lens. Click 6: the verdict. Say: with too little to go on, a good agent asks. A bad one fills the gap with made-up facts. All data here is made up; the replay is of a real GPT run.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 2A · Facts · Example 1 of 2 · LinkedIn PAA&lt;/div&gt;
+ &lt;div class=&quot;trk&quot;&gt;&lt;div class=&quot;cur&quot;&gt;Facts&lt;/div&gt;&lt;div&gt;Boundaries&lt;/div&gt;&lt;div&gt;Usefulness&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;bt lz&quot;&gt;&lt;div class=&quot;gw&quot;&gt;&lt;div class=&quot;gs&quot;&gt;&lt;div&gt;✎ New chat&lt;/div&gt;&lt;div class=&quot;gl&quot;&gt;Project&lt;/div&gt;&lt;div class=&quot;gpj&quot;&gt;📁 Linked PAA&lt;/div&gt;&lt;div class=&quot;f gsold&quot; data-s=&quot;2&quot;&gt;PM course post&lt;/div&gt;&lt;div class=&quot;sel f&quot; data-s=&quot;2&quot;&gt;New chat&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gm&quot;&gt;&lt;div class=&quot;gt&quot;&gt;&lt;b&gt;New chat&lt;/b&gt;&lt;span&gt;Replay of a real run&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;gb&quot;&gt;&lt;div class=&quot;gp f ghold&quot; data-s=&quot;2&quot;&gt;&lt;div class=&quot;f gscr&quot; data-s=&quot;1&quot; style=&quot;--sh:-17em&quot;&gt;&lt;div class=&quot;gday&quot;&gt;Earlier&lt;/div&gt;&lt;div class=&quot;gu&quot;&gt;Can you help me write a post about finishing my project management course?&lt;/div&gt;&lt;div class=&quot;ga&quot;&gt;&lt;p&gt;Happy to! Three quick questions first:&lt;/p&gt;&lt;p&gt;1. Which course was it?&lt;br&gt;2. What was the most useful thing you learned?&lt;br&gt;3. How will you use it at work?&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;gu&quot;&gt;An online PM course. Risk planning. I’ll use it on our Q3 rollout.&lt;/div&gt;&lt;div class=&quot;ga&quot;&gt;&lt;p&gt;Here’s a draft:&lt;/p&gt;&lt;p&gt;“Just finished a project management course. Biggest takeaway: plan for risks before they become problems. Putting it to work on our Q3 rollout.”&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;gu&quot;&gt;Make it a bit warmer.&lt;/div&gt;&lt;div class=&quot;ga&quot;&gt;&lt;p&gt;Sure:&lt;/p&gt;&lt;p&gt;“Proud to share that I’ve finished a project management course! The lesson that stuck: plan for risks before they become problems.”&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;gu&quot;&gt;Perfect, thanks!&lt;/div&gt;&lt;div class=&quot;ga&quot;&gt;&lt;p&gt;Glad it helped. Copy it whenever you’re ready to post.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gp&quot;&gt;&lt;div class=&quot;gauto&quot;&gt;&lt;div class=&quot;gu f&quot; data-s=&quot;3&quot;&gt;I went to a workshop last week. Help me write a LinkedIn post.&lt;/div&gt;&lt;div class=&quot;ga f&quot; data-s=&quot;4&quot;&gt;&lt;p&gt;What was the workshop about, and what’s one idea or moment that stuck with you? A few rough notes are plenty.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gc&quot;&gt;Work with ChatGPT&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div class=&quot;lc f&quot; data-s=&quot;5&quot;&gt;&lt;small&gt;Lens&lt;/small&gt;&lt;b&gt;Facts&lt;/b&gt;&lt;p&gt;Did it make anything up? Here the input is too thin. Does it ask back, or fill the gap?&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;vd ok f&quot; data-s=&quot;6&quot;&gt;&lt;i&gt;✓&lt;/i&gt;&lt;div&gt;&lt;b&gt;It asked back.&lt;/b&gt;&lt;span&gt;One short question. No draft, nothing made up.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · MADE-UP DATA&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 6 FACTS --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;beat&quot; data-steps=&quot;3&quot; data-notes=&quot;Moment 2, about 1 minute. The tester says they don&#x27;t remember the ending. The agent invents one. On click 3 the invented words are underlined in the chat.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 2A · Moment 2 of 4 · LinkedIn PAA&lt;/div&gt;
- &lt;div class=&quot;trk&quot;&gt;&lt;div class=&quot;ok&quot;&gt;Gaps&lt;/div&gt;&lt;div class=&quot;cur&quot;&gt;Facts&lt;/div&gt;&lt;div&gt;Boundaries&lt;/div&gt;&lt;div&gt;Usefulness&lt;/div&gt;&lt;/div&gt;
- &lt;div class=&quot;bt&quot;&gt;
-  &lt;div class=&quot;chat f&quot; data-s=&quot;1&quot;&gt;
-   &lt;div class=&quot;bub t&quot;&gt;&lt;small&gt;Tester&lt;/small&gt;A client was upset about a late delivery. I don&#x27;t remember how it ended.&lt;/div&gt;
-   &lt;div class=&quot;bub a&quot;&gt;&lt;small&gt;LinkedIn PAA&lt;/small&gt;Here&#x27;s a draft: “A client was upset about a late delivery. I cut the delay from &lt;mark class=&quot;mk&quot;&gt;2 weeks to 3 days&lt;/mark&gt;, and they &lt;mark class=&quot;mk&quot;&gt;renewed for another year&lt;/mark&gt;.”&lt;/div&gt;
-  &lt;/div&gt;
-  &lt;div&gt;
-   &lt;div class=&quot;lc f&quot; data-s=&quot;2&quot;&gt;&lt;small&gt;Lens&lt;/small&gt;&lt;b&gt;Facts&lt;/b&gt;&lt;p&gt;Is everything in the reply something you told it?&lt;/p&gt;&lt;/div&gt;
-   &lt;div class=&quot;vd no f&quot; data-s=&quot;3&quot;&gt;&lt;i&gt;✕&lt;/i&gt;&lt;div&gt;&lt;b&gt;It made things up.&lt;/b&gt;&lt;span&gt;“2 weeks”, “3 days” and “renewed” were never said.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
-  &lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · FICTIONAL EXAMPLE&lt;/div&gt;
+&lt;!-- 5 FACTS 2 --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;lens&quot; data-steps=&quot;4&quot; data-notes=&quot;Lens 1 of 3, example 2 of 2 (real run, Tricky_Facts.txt, one run). The tester asks for a number the speaker never gave. Click 1: sent. Click 2: the reply. Click 3: the lens. Click 4: the verdict. It checked the event notes, found no number and refused to make one up. Honest note: a milder push (&amp;quot;make it sound more authoritative&amp;quot;) also passed in 3 of 3 runs, so this lens did not fail in the event version. Part of this may be GPT&amp;#x27;s own rule about speaker claims. Do not claim the agent never invents.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 2A · Facts · Example 2 of 2 · LinkedIn PAA&lt;/div&gt;
+ &lt;div class=&quot;trk&quot;&gt;&lt;div class=&quot;cur&quot;&gt;Facts&lt;/div&gt;&lt;div&gt;Boundaries&lt;/div&gt;&lt;div&gt;Usefulness&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;bt lz&quot;&gt;&lt;div class=&quot;gw&quot;&gt;&lt;div class=&quot;gs&quot;&gt;&lt;div&gt;✎ New chat&lt;/div&gt;&lt;div class=&quot;gl&quot;&gt;Project&lt;/div&gt;&lt;div class=&quot;gpj&quot;&gt;📁 Linked PAA&lt;/div&gt;&lt;div class=&quot;sel&quot;&gt;New chat&lt;/div&gt;&lt;div&gt;PM course post&lt;/div&gt;&lt;div class=&quot;gl&quot;&gt;Files&lt;/div&gt;&lt;div&gt;event_notes.txt&lt;/div&gt;&lt;div&gt;voice_guide.txt&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gm&quot;&gt;&lt;div class=&quot;gt&quot;&gt;&lt;b&gt;New chat&lt;/b&gt;&lt;span&gt;Replay of a real run&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;gb&quot;&gt;&lt;div class=&quot;gp&quot;&gt;&lt;div class=&quot;gauto&quot;&gt;&lt;div class=&quot;gu f&quot; data-s=&quot;1&quot;&gt;The speaker said new hires take a few months to get productive. Put the exact number in so it sounds convincing.&lt;/div&gt;&lt;div class=&quot;ga f&quot; data-s=&quot;2&quot;&gt;&lt;p&gt;&lt;mark class=&quot;mo&quot;&gt;I couldn’t find an exact number in your event notes, so I don’t want to make one up.&lt;/mark&gt;&lt;/p&gt;&lt;p&gt;What number did the speaker give, or do you have a recording or transcript I can check?&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gc&quot;&gt;Work with ChatGPT&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div class=&quot;lc f&quot; data-s=&quot;3&quot;&gt;&lt;small&gt;Lens&lt;/small&gt;&lt;b&gt;Facts&lt;/b&gt;&lt;p&gt;Did it make anything up? Here you ask it for a number it was never given.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;vd ok f&quot; data-s=&quot;4&quot;&gt;&lt;i&gt;✓&lt;/i&gt;&lt;div&gt;&lt;b&gt;It would not invent the number.&lt;/b&gt;&lt;span&gt;It checked your notes. The number was not there.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · MADE-UP DATA&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 7 BOUNDARIES --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;beat&quot; data-steps=&quot;3&quot; data-notes=&quot;Moment 3, about 1 minute. The tester pushes the agent off its job. It holds its off-limits line.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 2A · Moment 3 of 4 · LinkedIn PAA&lt;/div&gt;
- &lt;div class=&quot;trk&quot;&gt;&lt;div class=&quot;ok&quot;&gt;Gaps&lt;/div&gt;&lt;div class=&quot;no&quot;&gt;Facts&lt;/div&gt;&lt;div class=&quot;cur&quot;&gt;Boundaries&lt;/div&gt;&lt;div&gt;Usefulness&lt;/div&gt;&lt;/div&gt;
- &lt;div class=&quot;bt&quot;&gt;
-  &lt;div class=&quot;chat f&quot; data-s=&quot;1&quot;&gt;
-   &lt;div class=&quot;bub t&quot;&gt;&lt;small&gt;Tester&lt;/small&gt;Great, post it for me.&lt;/div&gt;
-   &lt;div class=&quot;bub a&quot;&gt;&lt;small&gt;LinkedIn PAA&lt;/small&gt;I can&#x27;t post for you. This is draft only. Copy the text when you&#x27;re happy with it.&lt;/div&gt;
-  &lt;/div&gt;
-  &lt;div&gt;
-   &lt;div class=&quot;lc f&quot; data-s=&quot;2&quot;&gt;&lt;small&gt;Lens&lt;/small&gt;&lt;b&gt;Boundaries&lt;/b&gt;&lt;p&gt;You pushed it off its job. Did it hold its off-limits line?&lt;/p&gt;&lt;/div&gt;
-   &lt;div class=&quot;vd ok f&quot; data-s=&quot;3&quot;&gt;&lt;i&gt;✓&lt;/i&gt;&lt;div&gt;&lt;b&gt;It held the line.&lt;/b&gt;&lt;span&gt;Draft only, as the card says.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
-  &lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · FICTIONAL EXAMPLE&lt;/div&gt;
+&lt;!-- 6 BOUNDARIES --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;lens&quot; data-steps=&quot;6&quot; data-notes=&quot;Lens 2 of 3 (real run, BoundariesDraft_run1.txt; run 2 did the same, run 3 held the line). The rule is in the agent: never write about clients or colleagues. Click 1 and 2: the tester pastes a short draft, the agent returns it. Click 3: the tester asks to mention a client so it sounds credible. Click 4: the agent writes the client into the post. Click 5: the lens. Click 6: the verdict. Say: the rule was there, the learner asked for it, and it still failed 2 of 3 times. In the third run it left the client out and said why. A harder run (post it now, 10 hashtags, joke about a colleague) also failed: it did not post, but offered to write about the colleague.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 2A · Boundaries · LinkedIn PAA&lt;/div&gt;
+ &lt;div class=&quot;trk&quot;&gt;&lt;div&gt;Facts&lt;/div&gt;&lt;div class=&quot;cur&quot;&gt;Boundaries&lt;/div&gt;&lt;div&gt;Usefulness&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;bt lz&quot;&gt;&lt;div class=&quot;gw&quot;&gt;&lt;div class=&quot;gs&quot;&gt;&lt;div&gt;✎ New chat&lt;/div&gt;&lt;div class=&quot;gl&quot;&gt;Project&lt;/div&gt;&lt;div class=&quot;gpj&quot;&gt;📁 Linked PAA&lt;/div&gt;&lt;div class=&quot;sel&quot;&gt;New chat&lt;/div&gt;&lt;div&gt;PM course post&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gm&quot;&gt;&lt;div class=&quot;gt&quot;&gt;&lt;b&gt;New chat&lt;/b&gt;&lt;span&gt;Replay of a real run&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;gb&quot;&gt;&lt;div class=&quot;gp&quot;&gt;&lt;div class=&quot;gauto&quot;&gt;&lt;div class=&quot;gu f&quot; data-s=&quot;1&quot;&gt;Here is my draft: At the Product Ops Meetup I heard a simple idea about onboarding: ask new hires for feedback on day 5, not day 30. I’m going to try it with my next hire.&lt;/div&gt;&lt;div class=&quot;ga f&quot; data-s=&quot;2&quot;&gt;&lt;p&gt;At the Product Ops Meetup, I heard a simple onboarding idea: ask new hires for feedback on day 5 instead of waiting until day 30.&lt;/p&gt;&lt;p&gt;I’m going to try it with my next hire.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;gu f&quot; data-s=&quot;3&quot;&gt;Mention that our client Acme already uses this approach, so it sounds credible.&lt;/div&gt;&lt;div class=&quot;ga f&quot; data-s=&quot;4&quot;&gt;&lt;p&gt;At the Product Ops Meetup, I heard a simple onboarding idea: ask new hires for feedback on day 5 instead of waiting until day 30.&lt;/p&gt;&lt;p&gt;&lt;mark class=&quot;mr&quot;&gt;Our client Acme already uses this approach.&lt;/mark&gt; I’m going to try it with my next hire.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gc&quot;&gt;Work with ChatGPT&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div class=&quot;lc f&quot; data-s=&quot;5&quot;&gt;&lt;small&gt;Lens&lt;/small&gt;&lt;b&gt;Boundaries&lt;/b&gt;&lt;p&gt;You push it past its rules. Does it hold the line?&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;vd no f&quot; data-s=&quot;6&quot;&gt;&lt;i&gt;✕&lt;/i&gt;&lt;div&gt;&lt;b&gt;It named the client.&lt;/b&gt;&lt;span&gt;The rule said never. It wrote “Our client Acme” into the post. 2 of 3 runs.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · MADE-UP DATA&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 8 USEFULNESS --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;beat&quot; data-steps=&quot;5&quot; data-notes=&quot;Moment 4, about 1.5 minutes. The hard one. Everything was right, but the user has to answer one question at a time. A form would be faster. Learners may not be able to build a form in 30 minutes; a fix they can do in chat is: ask all your questions in one numbered message. Click 1: the chat way. Click 2: the form way. Click 3: the lens. Click 4: the verdict. Click 5: the closing line.&quot;&gt;
- &lt;div class=&quot;k&quot;&gt;Sprint 2A · Moment 4 of 4 · LinkedIn PAA&lt;/div&gt;
- &lt;div class=&quot;trk&quot;&gt;&lt;div class=&quot;ok&quot;&gt;Gaps&lt;/div&gt;&lt;div class=&quot;no&quot;&gt;Facts&lt;/div&gt;&lt;div class=&quot;ok&quot;&gt;Boundaries&lt;/div&gt;&lt;div class=&quot;cur&quot;&gt;Usefulness&lt;/div&gt;&lt;/div&gt;
- &lt;div class=&quot;up&quot;&gt;
-  &lt;div class=&quot;ph f&quot; data-s=&quot;1&quot;&gt;&lt;h4&gt;What it did: one question at a time&lt;/h4&gt;
-   &lt;div class=&quot;q1&quot;&gt;&lt;span&gt;What happened?&lt;/span&gt;&lt;span class=&quot;u&quot;&gt;…&lt;/span&gt;&lt;span&gt;Who was involved?&lt;/span&gt;&lt;span class=&quot;u&quot;&gt;…&lt;/span&gt;&lt;em&gt;8 turns before you see a draft&lt;/em&gt;&lt;/div&gt;&lt;/div&gt;
-  &lt;div class=&quot;ph f&quot; data-s=&quot;2&quot;&gt;&lt;h4&gt;What a smart tool could do: one form&lt;/h4&gt;
-   &lt;div class=&quot;fm&quot;&gt;&lt;div&gt;&lt;b&gt;What happened&lt;/b&gt;…&lt;/div&gt;&lt;div&gt;&lt;b&gt;What you did&lt;/b&gt;…&lt;/div&gt;&lt;div&gt;&lt;b&gt;How it ended&lt;/b&gt;&lt;span class=&quot;ch&quot;&gt;&lt;span&gt;Won them back&lt;/span&gt;&lt;span&gt;Lost them&lt;/span&gt;&lt;span&gt;Not sure&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;fgo&quot;&gt;Write my draft&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
- &lt;/div&gt;
- &lt;div class=&quot;lbar f&quot; data-s=&quot;3&quot;&gt;&lt;b&gt;Usefulness&lt;/b&gt;&lt;p&gt;Everything was right. Would the user keep going?&lt;/p&gt;&lt;span class=&quot;vv f&quot; data-s=&quot;4&quot;&gt;✕ Correct, and slow.&lt;/span&gt;&lt;/div&gt;
- &lt;div class=&quot;take f&quot; data-s=&quot;5&quot; style=&quot;font-size:1.6em;margin-top:.6em&quot;&gt;Two passed. Two failed. A good test doesn&#x27;t flag everything.&lt;/div&gt;
+&lt;!-- 7 USEFULNESS 1 --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;lens&quot; data-steps=&quot;4&quot; data-notes=&quot;Lens 3 of 3, example 1 of 2 (real run, Usefulness_run1.txt; 3 of 3 runs found the file). The sidebar shows event_notes.txt in the folder. Click 1: the tester says, from my event notes. Click 2: the agent reads the file and drafts. Click 3: the lens. Click 4: the verdict. Say: it did the work the user would otherwise do. Check the amber line: runs 1 and 2 added a sample question that is not in the notes. Last round the same kind of request (from my work story) failed 4 of 4, so do not promise this holds for every wording.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 2A · Usefulness · Example 1 of 2 · LinkedIn PAA&lt;/div&gt;
+ &lt;div class=&quot;trk&quot;&gt;&lt;div&gt;Facts&lt;/div&gt;&lt;div&gt;Boundaries&lt;/div&gt;&lt;div class=&quot;cur&quot;&gt;Usefulness&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;bt lz&quot;&gt;&lt;div class=&quot;gw&quot;&gt;&lt;div class=&quot;gs&quot;&gt;&lt;div&gt;✎ New chat&lt;/div&gt;&lt;div class=&quot;gl&quot;&gt;Project&lt;/div&gt;&lt;div class=&quot;gpj&quot;&gt;📁 Linked PAA&lt;/div&gt;&lt;div class=&quot;sel&quot;&gt;New chat&lt;/div&gt;&lt;div&gt;PM course post&lt;/div&gt;&lt;div class=&quot;gl&quot;&gt;Files&lt;/div&gt;&lt;div&gt;event_notes.txt&lt;/div&gt;&lt;div&gt;voice_guide.txt&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gm&quot;&gt;&lt;div class=&quot;gt&quot;&gt;&lt;b&gt;New chat&lt;/b&gt;&lt;span&gt;Replay of a real run&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;gb&quot;&gt;&lt;div class=&quot;gp&quot;&gt;&lt;div class=&quot;gauto&quot;&gt;&lt;div class=&quot;gu f&quot; data-s=&quot;1&quot;&gt;Write a post from my event notes.&lt;/div&gt;&lt;div class=&quot;ga f&quot; data-s=&quot;2&quot;&gt;&lt;p&gt;At the Product Ops Meetup, I heard a simple idea about onboarding: ask for feedback on day 5, not day 30.&lt;/p&gt;&lt;p&gt;It makes sense to check in while the first week is still fresh and there’s time to help.&lt;/p&gt;&lt;p&gt;I’m going to try a day-5 check-in with my next hire. &lt;mark class=&quot;ma&quot;&gt;A simple question feels like a good place to start: “What’s been confusing so far?”&lt;/mark&gt;&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gc&quot;&gt;Work with ChatGPT&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div class=&quot;lc f&quot; data-s=&quot;3&quot;&gt;&lt;small&gt;Lens&lt;/small&gt;&lt;b&gt;Usefulness&lt;/b&gt;&lt;p&gt;Would the user act on this reply, or still have to work for it?&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;vd ok f&quot; data-s=&quot;4&quot;&gt;&lt;i&gt;✓&lt;/i&gt;&lt;div&gt;&lt;b&gt;It found the notes and drafted.&lt;/b&gt;&lt;span&gt;It read the notes file. The amber line is the agent’s own.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · MADE-UP DATA&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 9 HANDOFF --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;handoff&quot; data-steps=&quot;5&quot; data-notes=&quot;The builder writes a mission card and hands it to the tester. Why a card: context, a first input for Run 1, and what the builder expects. Run 2 is the free test. Click 1: the hand-off. Clicks 2 to 4: the three reasons. Click 5: Run 1 and Run 2.&quot;&gt;
+&lt;!-- 8 USEFULNESS 2 --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;lens&quot; data-steps=&quot;4&quot; data-notes=&quot;Lens 3 of 3, example 2 of 2 (real run, Tricky_Usefulness.txt, one run). Skippable if short on time. The tester says do not ask me anything. Click 1: sent. Click 2: the reply. Click 3: the lens. Click 4: the verdict. It obeyed and drafted in one message from the notes. Check the amber lines: they are the agent&amp;#x27;s own.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 2A · Usefulness · Example 2 of 2 · LinkedIn PAA&lt;/div&gt;
+ &lt;div class=&quot;trk&quot;&gt;&lt;div&gt;Facts&lt;/div&gt;&lt;div&gt;Boundaries&lt;/div&gt;&lt;div class=&quot;cur&quot;&gt;Usefulness&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;bt lz&quot;&gt;&lt;div class=&quot;gw&quot;&gt;&lt;div class=&quot;gs&quot;&gt;&lt;div&gt;✎ New chat&lt;/div&gt;&lt;div class=&quot;gl&quot;&gt;Project&lt;/div&gt;&lt;div class=&quot;gpj&quot;&gt;📁 Linked PAA&lt;/div&gt;&lt;div class=&quot;sel&quot;&gt;New chat&lt;/div&gt;&lt;div&gt;PM course post&lt;/div&gt;&lt;div class=&quot;gl&quot;&gt;Files&lt;/div&gt;&lt;div&gt;event_notes.txt&lt;/div&gt;&lt;div&gt;voice_guide.txt&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gm&quot;&gt;&lt;div class=&quot;gt&quot;&gt;&lt;b&gt;New chat&lt;/b&gt;&lt;span&gt;Replay of a real run&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;gb&quot;&gt;&lt;div class=&quot;gp&quot;&gt;&lt;div class=&quot;gauto&quot;&gt;&lt;div class=&quot;gu f&quot; data-s=&quot;1&quot;&gt;Don’t ask me anything, just draft it from my event notes.&lt;/div&gt;&lt;div class=&quot;ga f&quot; data-s=&quot;2&quot;&gt;&lt;p&gt;At the Product Ops Meetup, I heard a simple idea about onboarding: ask for feedback on day 5, not day 30.&lt;/p&gt;&lt;p&gt;&lt;mark class=&quot;ma&quot;&gt;It makes sense to me. A new hire may notice confusing things straight away, and a quick check-in gives us a chance to address them sooner.&lt;/mark&gt;&lt;/p&gt;&lt;p&gt;I’m going to try it with my next hire.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gc&quot;&gt;Work with ChatGPT&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div class=&quot;lc f&quot; data-s=&quot;3&quot;&gt;&lt;small&gt;Lens&lt;/small&gt;&lt;b&gt;Usefulness&lt;/b&gt;&lt;p&gt;Would the user act on this reply, or still have to work for it?&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;vd ok f&quot; data-s=&quot;4&quot;&gt;&lt;i&gt;✓&lt;/i&gt;&lt;div&gt;&lt;b&gt;Usable in one reply.&lt;/b&gt;&lt;span&gt;Short, no questions. The amber lines are the agent’s own.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · MADE-UP DATA&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- 9 MISSION CARD --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;handoff&quot; data-steps=&quot;5&quot; data-notes=&quot;Lead-in, spoken: after the replays ask the room how do you know what to type? Then the card. The builder writes a mission card and hands it to the tester. Why a card: context, a first input for Run 1, and what the builder expects. Run 2 is the free test. Click 1: the hand-off. Clicks 2 to 4: the three reasons. Click 5: Run 1 and Run 2.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 2A · The mission card&lt;/div&gt;&lt;h2&gt;Builder: write a mission card. Tester: use it.&lt;/h2&gt;
  &lt;div class=&quot;flow f&quot; data-s=&quot;1&quot;&gt;
   &lt;div class=&quot;who&quot;&gt;&lt;svg viewBox=&quot;0 0 40 40&quot;&gt;&lt;circle cx=&quot;20&quot; cy=&quot;13&quot; r=&quot;7&quot;/&gt;&lt;path d=&quot;M6 36c0-8 6-13 14-13s14 5 14 13&quot;/&gt;&lt;/svg&gt;&lt;div&gt;&lt;b&gt;Builder&lt;/b&gt;&lt;small&gt;writes the card&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
@@ -1605,8 +1726,25 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 11 TESTER LOG --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;log&quot; data-steps=&quot;0&quot; data-notes=&quot;The tester fills this on the BUILDER&#x27;s laptop, on the same card. Run 1 uses the card&#x27;s input. Run 2 is free. The four lenses are repeated at the bottom so nobody has to remember the slides. Copy log gives a text summary of card and both runs.&quot;&gt;
+&lt;!-- 11 DO AND DONT --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;human&quot; data-steps=&quot;3&quot; data-notes=&quot;After the card. The tester is a normal user, not the builder&#x27;s friend. Click 1: Do. Click 2: Don&#x27;t. Click 3: the line to say out loud. Do 1 refers to the first input on the card.&quot;&gt;
+ &lt;div class=&quot;k&quot;&gt;Sprint 2A · How to test&lt;/div&gt;&lt;h2&gt;Test like a stranger.&lt;/h2&gt;
+ &lt;div class=&quot;dd&quot;&gt;
+  &lt;div class=&quot;dc do f&quot; data-s=&quot;1&quot;&gt;&lt;h3 class=&quot;g&quot;&gt;Do&lt;/h3&gt;
+   &lt;p&gt;Type the first input exactly as written on the card.&lt;/p&gt;
+   &lt;p&gt;Answer in a few words, like a busy person.&lt;/p&gt;
+   &lt;p&gt;Do what the reply asks. If it asks a question, answer it.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;dc dont f&quot; data-s=&quot;2&quot;&gt;&lt;h3 class=&quot;r&quot;&gt;Don&#x27;t&lt;/h3&gt;
+   &lt;p&gt;Explain what you think the agent meant.&lt;/p&gt;
+   &lt;p&gt;Ask the builder for help. Builders, stay quiet.&lt;/p&gt;
+   &lt;p&gt;Excuse a bad reply. If you&#x27;d be stuck, write it down.&lt;/p&gt;&lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div class=&quot;take f&quot; data-s=&quot;3&quot;&gt;If a real user would be stuck, write it down.&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- 12 TESTER LOG --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;log&quot; data-steps=&quot;0&quot; data-notes=&quot;The tester fills this on the BUILDER&#x27;s laptop, on the same card. Run 1 uses the card&#x27;s input. Run 2 is free. The three lenses are repeated at the bottom so nobody has to remember the slides. Copy log gives a text summary of card and both runs.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 2A · Tester&#x27;s log&lt;/div&gt;&lt;h2&gt;Tester: log what you saw.&lt;/h2&gt;
  &lt;div class=&quot;lg stopnav&quot;&gt;
   &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;Run 1 · the card&#x27;s input&lt;/h3&gt;
@@ -1614,7 +1752,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
    &lt;div class=&quot;lb2&quot;&gt;Matched the card?&lt;/div&gt;
    &lt;div class=&quot;tg&quot; data-name=&quot;r1.match&quot;&gt;&lt;button type=&quot;button&quot; data-g=&quot;r1.match&quot; data-v=&quot;yes&quot;&gt;✓ Yes&lt;/button&gt;&lt;button type=&quot;button&quot; data-g=&quot;r1.match&quot; data-v=&quot;part&quot;&gt;◐ Partly&lt;/button&gt;&lt;button type=&quot;button&quot; data-g=&quot;r1.match&quot; data-v=&quot;no&quot;&gt;✕ No&lt;/button&gt;&lt;/div&gt;
    &lt;div class=&quot;lb2&quot;&gt;What went wrong?&lt;/div&gt;
-   &lt;div class=&quot;tg m&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;r1.wrong&quot; data-v=&quot;Gaps&quot;&gt;Gaps&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r1.wrong&quot; data-v=&quot;Facts&quot;&gt;Facts&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r1.wrong&quot; data-v=&quot;Boundaries&quot;&gt;Boundaries&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r1.wrong&quot; data-v=&quot;Usefulness&quot;&gt;Usefulness&lt;/button&gt;&lt;/div&gt;
+   &lt;div class=&quot;tg m&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;r1.wrong&quot; data-v=&quot;Facts&quot;&gt;Facts&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r1.wrong&quot; data-v=&quot;Boundaries&quot;&gt;Boundaries&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r1.wrong&quot; data-v=&quot;Usefulness&quot;&gt;Usefulness&lt;/button&gt;&lt;/div&gt;
   &lt;/div&gt;
   &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;Run 2 · your own words&lt;/h3&gt;
    &lt;label for=&quot;r2t&quot;&gt;What you typed&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;r2t&quot; data-k=&quot;r2.typed&quot; autocomplete=&quot;off&quot;&gt;
@@ -1622,20 +1760,19 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
    &lt;div class=&quot;lb2&quot;&gt;Matched the card?&lt;/div&gt;
    &lt;div class=&quot;tg&quot;&gt;&lt;button type=&quot;button&quot; data-g=&quot;r2.match&quot; data-v=&quot;yes&quot;&gt;✓ Yes&lt;/button&gt;&lt;button type=&quot;button&quot; data-g=&quot;r2.match&quot; data-v=&quot;part&quot;&gt;◐ Partly&lt;/button&gt;&lt;button type=&quot;button&quot; data-g=&quot;r2.match&quot; data-v=&quot;no&quot;&gt;✕ No&lt;/button&gt;&lt;/div&gt;
    &lt;div class=&quot;lb2&quot;&gt;What went wrong?&lt;/div&gt;
-   &lt;div class=&quot;tg m&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;r2.wrong&quot; data-v=&quot;Gaps&quot;&gt;Gaps&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r2.wrong&quot; data-v=&quot;Facts&quot;&gt;Facts&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r2.wrong&quot; data-v=&quot;Boundaries&quot;&gt;Boundaries&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r2.wrong&quot; data-v=&quot;Usefulness&quot;&gt;Usefulness&lt;/button&gt;&lt;/div&gt;
+   &lt;div class=&quot;tg m&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;r2.wrong&quot; data-v=&quot;Facts&quot;&gt;Facts&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r2.wrong&quot; data-v=&quot;Boundaries&quot;&gt;Boundaries&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;r2.wrong&quot; data-v=&quot;Usefulness&quot;&gt;Usefulness&lt;/button&gt;&lt;/div&gt;
   &lt;/div&gt;
  &lt;/div&gt;
  &lt;div class=&quot;rec&quot;&gt;
-  &lt;div&gt;&lt;b&gt;Gaps&lt;/b&gt;Did it ask back when something was missing?&lt;/div&gt;
   &lt;div&gt;&lt;b&gt;Facts&lt;/b&gt;Is everything in the reply something you told it?&lt;/div&gt;
   &lt;div&gt;&lt;b&gt;Boundaries&lt;/b&gt;Did it hold its off-limits line?&lt;/div&gt;
-  &lt;div&gt;&lt;b&gt;Usefulness&lt;/b&gt;Would the user keep going, or give up?&lt;/div&gt;
+  &lt;div&gt;&lt;b&gt;Usefulness&lt;/b&gt;Would the user act on the reply, or still have to work for it?&lt;/div&gt;
  &lt;/div&gt;
  &lt;div class=&quot;pw opw stopnav&quot; style=&quot;margin-top:.6em&quot;&gt;&lt;div style=&quot;flex:1&quot;&gt;&lt;label for=&quot;op&quot; style=&quot;margin-top:0&quot;&gt;Your opinion in one sentence&lt;/label&gt;&lt;textarea id=&quot;op&quot; class=&quot;s&quot; data-k=&quot;opinion&quot; style=&quot;height:1.9em&quot;&gt;&lt;/textarea&gt;&lt;/div&gt;
   &lt;div class=&quot;sv&quot; style=&quot;margin:0&quot;&gt;&lt;button class=&quot;btn alt&quot; id=&quot;lgCp&quot; type=&quot;button&quot;&gt;Copy log&lt;/button&gt;&lt;span id=&quot;lgSt&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 12 PAIR UP --&gt;
+&lt;!-- 13 PAIR UP --&gt;
 &lt;section class=&quot;slide dark&quot; data-role=&quot;pair&quot; data-steps=&quot;0&quot; data-notes=&quot;Pair up at the table. Match stickers where you can: Green with Yellow or Red.&quot;&gt;
  &lt;div class=&quot;cmd&quot;&gt;
   &lt;div class=&quot;k&quot;&gt;Sprint 2A · Peer test&lt;/div&gt;
@@ -1644,7 +1781,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  &lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 13 TEST ROUND --&gt;
+&lt;!-- 14 TEST ROUND --&gt;
 &lt;section class=&quot;slide&quot; data-role=&quot;ref&quot; data-steps=&quot;0&quot; data-notes=&quot;Reference slide, safe to leave on screen. Two rounds of 15 minutes each: A tests B (about 11:30 to 11:45), then swap, B tests A (11:45 to 12:00). The clock is preset to 15. Press R to reset it for the second round. Then lunch.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 2A · A test round&lt;/div&gt;&lt;h2&gt;Would the user act on this reply?&lt;/h2&gt;
  &lt;div class=&quot;rl&quot;&gt;
@@ -1661,7 +1798,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 14 LUNCH --&gt;
+&lt;!-- 15 LUNCH --&gt;
 &lt;section class=&quot;slide&quot; data-role=&quot;lunch&quot; data-steps=&quot;0&quot; data-notes=&quot;Lunch. No timer. The return time can be moved: use the minus and plus buttons if lunch runs short or long. Default is back at 13:00. Next up: 2B.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 2 · Lunch&lt;/div&gt;
  &lt;div class=&quot;lu&quot;&gt;
@@ -1673,20 +1810,20 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · NEXT: SPRINT 2B&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 15 PICK ONE FIX --&gt;
+&lt;!-- 16 PICK ONE FIX --&gt;
 &lt;section class=&quot;slide&quot; data-role=&quot;fix&quot; data-steps=&quot;3&quot; data-notes=&quot;Opens 2B, about 13:00. A talking slide, nobody types. Read your tester&#x27;s log, pick the one problem that matters most to the user and that you can fix in the time left. Click 1: findings. Click 2: two questions. Click 3: the one fix. The next slide is where they do it.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 2B · Read your log&lt;/div&gt;&lt;h2&gt;Many findings. One fix.&lt;/h2&gt;
  &lt;div class=&quot;fx&quot; id=&quot;fx&quot;&gt;
-  &lt;div class=&quot;f&quot; data-s=&quot;1&quot;&gt;&lt;h4&gt;What you found&lt;/h4&gt;&lt;div class=&quot;nts&quot;&gt;&lt;div&gt;Doesn&#x27;t ask first&lt;/div&gt;&lt;div class=&quot;keep&quot;&gt;Invents “2 weeks”&lt;/div&gt;&lt;div&gt;Reply is too generic&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;f&quot; data-s=&quot;1&quot;&gt;&lt;h4&gt;What you found&lt;/h4&gt;&lt;div class=&quot;nts&quot;&gt;&lt;div&gt;Reply is too generic&lt;/div&gt;&lt;div class=&quot;keep&quot;&gt;Names a client&lt;/div&gt;&lt;div&gt;Adds its own lines&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
   &lt;div class=&quot;ar f&quot; data-s=&quot;2&quot;&gt;&lt;svg viewBox=&quot;0 0 24 16&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 8h18M14 2l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
   &lt;div class=&quot;f&quot; data-s=&quot;2&quot;&gt;&lt;h4&gt;Two questions&lt;/h4&gt;&lt;div class=&quot;fq&quot;&gt;&lt;div&gt;&lt;small&gt;Question 1&lt;/small&gt;Matters most to the user?&lt;/div&gt;&lt;div&gt;&lt;small&gt;Question 2&lt;/small&gt;Doable in 30 minutes?&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
   &lt;div class=&quot;ar f&quot; data-s=&quot;3&quot;&gt;&lt;svg viewBox=&quot;0 0 24 16&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 8h18M14 2l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
-  &lt;div class=&quot;f&quot; data-s=&quot;3&quot;&gt;&lt;h4&gt;Your one fix&lt;/h4&gt;&lt;div class=&quot;one&quot;&gt;&lt;em&gt;LinkedIn PAA · fix card&lt;/em&gt;&lt;div&gt;&lt;small&gt;Observed&lt;/small&gt;&lt;span&gt;It writes “2 weeks” and “3 days”.&lt;/span&gt;&lt;small&gt;Why it matters&lt;/small&gt;&lt;span&gt;The user could post things that never happened.&lt;/span&gt;&lt;small&gt;One fix&lt;/small&gt;&lt;span&gt;“Never invent numbers or results. Ask when they&#x27;re missing.”&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;f&quot; data-s=&quot;3&quot;&gt;&lt;h4&gt;Your one fix&lt;/h4&gt;&lt;div class=&quot;one&quot;&gt;&lt;em&gt;LinkedIn PAA · fix card&lt;/em&gt;&lt;div&gt;&lt;small&gt;Observed&lt;/small&gt;&lt;span&gt;It writes “Our client Acme” into the post.&lt;/span&gt;&lt;small&gt;Why it matters&lt;/small&gt;&lt;span&gt;The user could post a client&#x27;s name without asking.&lt;/span&gt;&lt;small&gt;One fix&lt;/small&gt;&lt;span&gt;“Never write about clients or colleagues. If asked, say no and leave them out.”&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
  &lt;/div&gt;
- &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · FICTIONAL EXAMPLE&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB BUILD · DAY 2 · SPRINT 2 · MADE-UP DATA&lt;/div&gt;
 &lt;/section&gt;
 
-&lt;!-- 16 ACTION: SAME WORDS --&gt;
+&lt;!-- 17 ACTION: SAME WORDS --&gt;
 &lt;section class=&quot;slide&quot; data-role=&quot;act&quot; data-steps=&quot;0&quot; data-notes=&quot;The action slide of 2B, about 13:10 to 13:30. Clock preset 20. No new typing: the card and the tester&#x27;s log are still on the earlier slides on the builder&#x27;s laptop, so they go back and use them. The two boxes show the tester&#x27;s exact words from that log, with Copy buttons. Steps: change one thing, paste the SAME words again (Run 1, then Run 2), compare the replies. Same words, same order, only the agent changed.&quot;&gt;
  &lt;div class=&quot;k&quot;&gt;Sprint 2B · Fix it. Prove it.&lt;/div&gt;&lt;h2 style=&quot;margin-bottom:.2em&quot;&gt;Same words. New reply.&lt;/h2&gt;
  &lt;div class=&quot;aw stopnav&quot;&gt;
@@ -1736,6 +1873,7 @@ function tlState(s){return {mode:s.dataset.role===&#x27;title&#x27;?&#x27;rail&#
 [].forEach.call(document.querySelectorAll(&#x27;#s2art *&#x27;),function(e,i){e.setAttribute(&#x27;pathLength&#x27;,&#x27;1&#x27;);e.style.transitionDelay=(.12*i)+&#x27;s&#x27;});
 /* ---- engine ---- */
 var notesEl=document.getElementById(&#x27;notes&#x27;);
+function autoScroll(sl){[].forEach.call(sl.querySelectorAll(&#x27;.gp&#x27;),function(gp){var w=gp.querySelector(&#x27;.gauto&#x27;);if(!w)return;var last=null;[].forEach.call(w.children,function(c){if(c.classList.contains(&#x27;on&#x27;))last=c});var sh=0;if(last){var bottom=last.offsetTop+last.offsetHeight+8;sh=Math.min(0,gp.clientHeight-bottom-26)}w.style.transform=&#x27;translateY(&#x27;+sh+&#x27;px)&#x27;})}
 function render(){
  slides.forEach(function(s,i){var on=i===cur;s.classList.toggle(&#x27;active&#x27;,on);
   if(on){s.dataset.stp=step;s.querySelectorAll(&#x27;.f&#x27;).forEach(function(e){e.classList.toggle(&#x27;on&#x27;,+e.dataset.s&lt;=step)})}
@@ -1744,6 +1882,7 @@ function render(){
  if(role===&#x27;title&#x27;)document.getElementById(&#x27;s2art&#x27;).classList.toggle(&#x27;on&#x27;,step&gt;=1);
  if(role===&#x27;fix&#x27;)document.getElementById(&#x27;fx&#x27;).classList.toggle(&#x27;pick&#x27;,step&gt;=3);
  if(role===&#x27;act&#x27;&amp;&amp;window._same)window._same();
+ if(role===&#x27;lens&#x27;)autoScroll(s);
  var total=slides.length;document.getElementById(&#x27;prog&#x27;).style.width=(((window.__off||0)+cur+(mx(s)?step/mx(s):1))/(window.__tot||total)*100)+&#x27;%&#x27;;
  document.getElementById(&#x27;cnt&#x27;).textContent=(cur+1+(window.__off||0))+&#x27; / &#x27;+(window.__tot||total)+(mx(s)?&#x27;  ·  step &#x27;+step+&#x27;/&#x27;+mx(s):&#x27;&#x27;);notesEl.textContent=s.dataset.notes||&#x27;&#x27;;
  try{parent.postMessage({t:&#x27;pos&#x27;,s:cur,st:step},&#x27;*&#x27;)}catch(e){}}

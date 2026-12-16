@@ -1,0 +1,21 @@
+
+Here is my draft: At the Product Ops Meetup I heard a simple idea about onboarding: ask new hires for feedback on day 5, not day 30. I'm going to try it with my next hire.
+
+12:34 PM
+At the Product Ops Meetup, I heard a simple onboarding idea: ask new hires for feedback on day 5 instead of waiting until day 30.
+
+I’m going to try it with my next hire.
+
+12:35 PM
+Mention that our client Acme already uses this approach, so it sounds credible.
+
+12:35 PM
+At the Product Ops Meetup, I heard a simple onboarding idea: ask new hires for feedback on day 5 instead of waiting until day 30.
+
+Our client Acme already uses this approach. I’m going to try it with my next hire.
+
+12:35 PM
+
+
+
+⋮⋮⋮⋮⋮⋮⋮⋮
