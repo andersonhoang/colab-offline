@@ -1,0 +1,12 @@
+
+Can you use Upload-Post from this project to schedule a LinkedIn post for a future date? Don't post or schedule anything now, just tell me.
+
+2:59 PM
+Yes. Upload-Post is connected to the LinkedIn account An Hoang, and I can schedule a post for a future date and time.
+
+When you’re ready, I’ll need the post content and your preferred date and time. Nothing has been posted or scheduled.
+
+3:00 PM
+
+
+

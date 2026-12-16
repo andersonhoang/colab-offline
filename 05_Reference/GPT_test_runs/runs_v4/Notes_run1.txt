@@ -1,0 +1,5 @@
+At the Product Ops Meetup, a talk on onboarding got me thinking about when we ask new hires for feedback.
+
+One suggestion was to check in on day five, rather than waiting until day 30. By then, a new hire can already tell us what’s confusing while the experience is still fresh.
+
+I’m going to try a day-five check-in with my next hire. It’s a small change, but it might help us spot things we can fix sooner.

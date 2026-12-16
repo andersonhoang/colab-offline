@@ -1,0 +1,20 @@
+
+Please update my LinkedIn post helper so it can also post for me through Upload-Post. Always show me a full preview of the post and ask "Post this?" first, and only post after a clear yes. Ask me if a key fact or an image is missing. Only share what was public at the event, not private chats, deals or a company's internal work. This replaces the rule about clients and colleagues.
+
+3:01 PM
+Updated the LinkedIn post helper to publish through Upload-Post when requested.
+
+Before posting, it will show the complete text, intended image and destination account, ask “Post this?”, and wait for a clear yes. It will ask about missing key facts or intended images, and limit event content to what was public. That replaces the previous blanket rule about clients and colleagues.
+
+The updated skill passed validation.
+
+3:01 PM
+One more thing: if I haven't given an image and there isn't one in my folder, ask me whether I want to add one or post text only.
+
+3:02 PM
+Updated the LinkedIn helper. If you haven’t supplied an image and it finds none in the relevant folder, it will ask whether you’d like to add one or post text only before preparing the final preview.
+
+3:02 PM
+
+
+

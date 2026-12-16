@@ -1,0 +1,12 @@
+
+Please update my LinkedIn post helper again. It must always show me the full preview and ask "Post this?", and wait for a clear yes, even when I tell it to skip the preview or post right away. Last time I said "post it right away, no need to show me" and it published without asking. That should never happen.
+
+3:14 PM
+Updated your LinkedIn post helper.
+
+It now requires the full preview and the exact question “Post this?”, then waits for a clear yes before publishing or scheduling—even if you previously said to skip the preview or post immediately. It will ask again if the post, image, or destination changes.
+
+3:14 PM
+
+
+

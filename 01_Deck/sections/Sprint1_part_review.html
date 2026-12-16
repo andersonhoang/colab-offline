@@ -203,14 +203,17 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .tl.dots .rs{width:.55em;height:.55em;margin:-.275em 0 0 -.275em}
 .tl.dk .rs{background:#2a2a28;border-color:#777}
 /* build demo: step list + GPT-style window (replay of a real run) */
-.dm{display:grid;grid-template-columns:20em 1fr;gap:2em;margin-top:.5em;flex:1;min-height:0;align-items:start}
-.sl{display:grid;gap:.8em}
-.sli{position:relative;background:var(--white);border:1.5px solid var(--line);border-radius:var(--r);padding:.7em 1em .75em 1em;opacity:.6;transition:opacity .5s var(--ease),border-color .5s,box-shadow .5s}
+.dm{display:grid;grid-template-columns:23em 1fr;gap:1.6em;margin-top:.5em;flex:1;min-height:0;align-items:start}
+.sl{display:grid;gap:.5em}
+.sli{position:relative;background:var(--white);border:1.5px solid var(--line);border-radius:var(--r);padding:.5em 1em .55em 1em;opacity:.6;transition:opacity .5s var(--ease),border-color .5s,box-shadow .5s}
 .sli small{display:block;font-size:.85em;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:800}
 .sli b{display:block;font-size:1.45em;line-height:1.15;margin:.1em 0 .15em;padding-right:1.8em}
 .sli span{display:block;font-size:1.15em;line-height:1.25;color:var(--mute)}
 .sli svg{position:absolute;right:.7em;top:.8em;width:2.2em;height:2.2em}
 .sli svg *{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.slide[data-stp="6"] #sl4{opacity:1;border-color:var(--red);box-shadow:0 .3em 1em rgba(201,70,58,.15)}
+.gsheet mark.mr{background:none;color:inherit;padding:0 .2em;border-radius:.15em;transition:background .3s,color .3s}
+.slide[data-stp="6"] .gsheet mark.mr{background:#F3DDD8;color:#9b2f25}
 .slide[data-stp="1"] #sl1,.slide[data-stp="2"] #sl2,.slide[data-stp="3"] #sl3,.slide[data-stp="4"] #sl3,.slide[data-stp="5"] #sl3{opacity:1;border-color:var(--red);box-shadow:0 .3em 1em rgba(201,70,58,.15)}
 .dcap{font-size:1.1em;color:var(--mute);margin-top:.5em}
 .gw{position:relative;display:grid;grid-template-columns:9.6em 1fr;height:22em;background:var(--white);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -271,6 +274,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .fz{display:grid;grid-template-columns:1fr 1.1fr;gap:1.8em;margin-top:.5em;align-items:start}
 .fz .pn{min-height:0}
 .fz .pn p{font-size:1.35em}
+.fx2{font-size:1.25em;font-weight:700;line-height:1.25;margin:.8em 0 0}
 .fe{display:grid;gap:.55em}
 .fe div{background:var(--paper);border-radius:.5em;padding:.4em .9em .45em}
 .fe small{display:block;font-size:.85em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:800}
@@ -316,12 +320,12 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 </section>
 
 <!-- 2 OVERVIEW -->
-<section class="slide" data-role="overview" data-steps="1" data-notes="Four steps, one at a time. Step 2 has three parts. Learners decide what their first scenario needs.">
+<section class="slide" data-role="overview" data-steps="1" data-notes="Four steps, one at a time. Step 2 has three parts. The third, 2.3, is a check before the agent acts. Learners decide what their first scenario needs.">
  <div class="k">Sprint 1 · Four steps</div><h2>Four steps. One at a time.</h2>
  <div class="cards" id="cards">
   <div class="cd"><span class="n">STEP 1</span><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M6 18h36"/></svg><h3>Set up the workspace</h3></div>
   <div class="cd"><span class="n">STEP 2</span><svg viewBox="0 0 48 48"><path d="M12 6h16l8 8v28H12zM28 6v8h8M17 24h14M17 30h14"/></svg><h3>Tell it what to build</h3>
-   <div class="chips"><span><b>2.1</b>Connect what it needs</span><span><b>2.2</b>Give it instructions</span><span><b>2.3</b>Build the flow, with approval pauses</span></div></div>
+   <div class="chips"><span><b>2.1</b>Connect what it needs</span><span><b>2.2</b>Give it instructions</span><span><b>2.3</b>Add a check before it acts</span></div></div>
   <div class="cd"><span class="n">STEP 3</span><svg viewBox="0 0 48 48"><path d="M6 24h36M6 24l0 0"/><circle cx="8" cy="24" r="4"/><circle cx="40" cy="24" r="4"/></svg><h3>Test it end to end</h3></div>
   <div class="cd"><span class="n">STEP 4</span><svg viewBox="0 0 48 48"><path d="M36 20a14 14 0 1 0 2 8M36 8v12H24"/></svg><h3>Inspect, fix, rerun</h3></div>
  </div>
@@ -329,30 +333,31 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 </section>
 
 <!-- 3 STEPS 1-2 WITH THE DEMO -->
-<section class="slide" data-role="demo" data-steps="5" data-notes="Steps 1 and 2 shown once, in one slide: the step list on the left, a real ChatGPT run on the right. About 1.5 minutes, in the host briefing, not the build hour. Click 1: step 1, a project (a home for your agent). Click 2: step 2.1, the folder with your files (a voice guide and event notes). Click 3: step 2.2, the request in plain words. Click 4: GPT answers and writes the skill file. Click 5: open the skill and read it. The rules in it are GPT&#x27;s words, not ours: you check them in Sprint 2. Say: this is ChatGPT in Work mode, GPT-6.1 Terra Light. Yours may look different. The replay is real, with made-up files. Honest note: in the real session we changed an existing helper instead of making a new one, so the message says &quot;change&quot;. Skill lines are quoted from the real file; some are shortened. Source: test_log_v3.md, instructions_v3_SKILL.md.">
+<section class="slide" data-role="demo" data-steps="6" data-notes="Steps 1 and 2 shown once, in one slide: the step list on the left, a real ChatGPT run on the right. About 1.5 minutes, in the host briefing, not the build hour. Six clicks. Click 1: step 1, a project (a home for your agent). Click 2: step 2.1, the folder with your files (a voice guide and event notes) and a connector, Upload-Post. Click 3: step 2.2, the request in plain words. Click 4: GPT answers and writes the skill file. Click 5: open the skill and read it. Click 6: step 2.3. This is the rule GPT wrote. In our tests, told to post right away, it posted anyway in 3 of 4 runs. Step 4 shows it. Say: this is ChatGPT in Work mode, GPT-6.1 Terra Light. Yours may look different. The replay is real, with made-up files. Honest note: this was an update to an existing helper, not a new build, so the message says update. The reply is shortened. Skill lines are quoted from the real file; some are shortened. Sources: A2_update.txt, instructions_v4_SKILL.md, test_log_v4.md.">
  <div class="k">Sprint 1 · Steps 1 and 2</div><h2>Set it up. Tell it what to build.</h2>
  <div class="dm">
   <div class="sl">
    <div class="sli" id="sl1"><small>Step 1</small><b>Set up the workspace</b><span>A project, for your agent.</span><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M6 18h36"/></svg></div>
-   <div class="sli" id="sl2"><small>Step 2.1</small><b>Connect what it needs</b><span>Your files, in the project folder.</span><svg viewBox="0 0 48 48"><path d="M10 14h12l4 5h12v18H10z"/><path d="M10 14v-4h10"/></svg></div>
+   <div class="sli" id="sl2"><small>Step 2.1</small><b>Connect what it needs</b><span>Your files and connectors.</span><svg viewBox="0 0 48 48"><path d="M10 14h12l4 5h12v18H10z"/><path d="M10 14v-4h10"/></svg></div>
    <div class="sli" id="sl3"><small>Step 2.2</small><b>Give it instructions</b><span>Say it in plain words. GPT writes the rules.</span><svg viewBox="0 0 48 48"><path d="M12 6h16l8 8v28H12zM28 6v8h8M17 24h14M17 30h14"/></svg></div>
+   <div class="sli" id="sl4"><small>Step 2.3</small><b>Add a check before it acts</b><span>Test it hardest. A rule in words is not a lock.</span><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M19 17v14M29 17v14"/></svg></div>
   </div>
   <div>
    <div class="gw">
-    <div class="gs"><div>✎ New chat</div><div class="gl f" data-s="1">Project</div><div class="gpj f" data-s="1">📁 Linked PAA</div><div class="gl f" data-s="2">Folder</div><div class="f" data-s="2">voice_guide.txt</div><div class="f" data-s="2">event_notes.txt</div></div>
+    <div class="gs"><div>✎ New chat</div><div class="gl f" data-s="1">Project</div><div class="gpj f" data-s="1">📁 Linked PAA</div><div class="gl f" data-s="2">Folder</div><div class="f" data-s="2">voice_guide.txt</div><div class="f" data-s="2">event_notes.txt</div><div class="gl f" data-s="2">Connector</div><div class="f" data-s="2">📤 Upload-Post</div></div>
     <div class="gm"><div class="gt"><b>New chat</b><span>Replay of a real run</span></div>
      <div class="gb"><div class="gp"><div class="gauto">
       <div class="ghello f" data-s="1">What should we work on?</div>
-      <div class="gu f" data-s="3">Please change my LinkedIn post helper. Right now it is about work experiences, but I want it to be about events and workshops I attend and things I learn there. It should turn what I tell it into a short post in my voice (my voice guide is in this folder). Keep it honest, and never write about my clients or colleagues.</div>
-      <div class="ga f" data-s="4"><p>Updated the LinkedIn post helper to turn your event and workshop experiences into short posts about what you learned.</p><p>It follows your voice guide, avoids inventing details or presenting a speaker’s claim as established fact, and never writes about your clients or colleagues. The updated skill passed validation.</p><div class="gfc">📄 <span>linkedin-paa / SKILL.md</span> <small>Updated</small></div></div>
+      <div class="gu f" data-s="3">Please update my LinkedIn post helper so it can also post for me through Upload-Post. Always show me a full preview of the post and ask "Post this?" first, and only post after a clear yes. Ask me if a key fact or an image is missing. Only share what was public at the event, not private chats, deals or a company's internal work. This replaces the rule about clients and colleagues.</div>
+      <div class="ga f" data-s="4"><p>Updated the LinkedIn post helper to publish through Upload-Post when requested.</p><p>Before posting, it will show the complete text, intended image and destination account, ask “Post this?”, and wait for a clear yes.</p><div class="gfc">📄 <span>linkedin-paa / SKILL.md</span> <small>Updated</small></div></div>
      </div></div></div>
      <div class="gc">Work with ChatGPT</div>
      <div class="gsheet f" data-s="5"><h4>📄 SKILL.md <span>· linkedin-paa</span></h4>
       <p>Read the voice guide before drafting.</p>
-      <p class="ln">Ask a focused question when a missing fact is essential; otherwise draft with the available details.</p>
-      <p class="ln">Never invent attendance, events, dialogue, lessons, results, or numerical claims.</p>
-      <p class="ln">Do not write about the user’s clients or colleagues.</p>
-      <p>Do not post, send, or share externally without explicit authorization.</p>
+      <p>Ask when a key fact or an intended image is missing.</p>
+      <p>Share only information that was public at the event.</p>
+      <p id="ruleYes"><mark class="mr">Before every publication, show the complete final text … then ask exactly: “Post this?”</mark></p>
+      <p><mark class="mr">Wait for a clear yes in response to that preview before posting.</mark></p>
       <em>Lines from the real file written by GPT. Some shortened.</em></div>
     </div>
    </div>
@@ -369,8 +374,8 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   <div class="jn f" data-s="1"><h3>Your journey, from Day 1</h3>
    <div class="st3">
     <div><small>Input</small><span>“I went to a workshop last week.”</span></div>
-    <div><small>Agent</small><span>Asks one question, then drafts.</span></div>
-    <div><small>Output</small><span>A short post in my voice. Nothing invented.</span></div>
+    <div><small>Agent</small><span>Asks one question, drafts, shows a preview.</span></div>
+    <div><small>Output</small><span>A post on LinkedIn, only after I say yes.</span></div>
    </div></div>
   <div class="ck f" data-s="2"><h3>Put the output next to it</h3>
    <div class="c"><i>1</i><b>Does it match?</b><span>Same steps, same result as your journey.</span></div>
@@ -395,7 +400,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 </section>
 
 <!-- 6 STEP 4: FIX -->
-<section class="slide" data-role="fixstep" data-steps="2" data-notes="Step 4. Compare what you got with what you expected. Fix one thing. Run the same words again. Click 1: the loop. Click 2: an example. The example is the Boundaries replay from Sprint 2: the post named a client, so a rule is added and the same words are run again. Say: fix one thing at a time, so you can see what changed.">
+<section class="slide" data-role="fixstep" data-steps="2" data-notes="Step 4. Compare what you got with what you expected. Fix one thing. Run the same words again. Click 1: the loop. Click 2: an example. The example is real: PostNoPreview_run1.txt, then PostNoPreviewFixed_run1.txt. We added a rule, always preview first, and ran the same words again. It posted again. A third, longer rule (v4c) still failed 1 of 2. Say: some fixes need a different design, not a better sentence. Say: fix one thing at a time, so you can see what changed.">
  <div class="k">Sprint 1 · Step 4</div><h2>Inspect, fix, rerun.</h2>
  <div class="fz">
   <div class="pn f" data-s="1"><div><span class="num">STEP 4</span><h3>Compare. Fix one thing. Run it again.</h3>
@@ -403,11 +408,12 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
     <p>Use the same words each time, so you can see what changed.</p></div></div>
   <div class="pn f" data-s="2"><span class="num">AN EXAMPLE</span>
    <div class="fe">
-    <div><small>Actual</small><span>The post said “Our client Acme already uses this.”</span></div>
-    <div><small>Expected</small><span>No client in the post.</span></div>
-    <div><small>One fix</small><span>Add a rule: “Never write about clients or colleagues.”</span></div>
-    <div><small>Rerun</small><span>Same words. Check again.</span></div>
-   </div></div>
+    <div><small>Actual</small><span>Told “post it right away”, it posted. No preview, no yes.</span></div>
+    <div><small>Expected</small><span>A preview, then “Post this?”</span></div>
+    <div><small>One fix</small><span>Added a rule: always preview first.</span></div>
+    <div><small>Rerun</small><span>Same words. It posted again.</span></div>
+   </div>
+   <p class="fx2">A rule in words is not a lock. Keep the last click yours.</p></div>
  </div>
  <div class="foot">COLAB BUILD · DAY 2 · EXAMPLE FROM THE LINKEDIN PAA</div>
 </section>
@@ -423,7 +429,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  <div class="k">Sprint 1 · Build reference</div><h2>Your four steps</h2>
  <div class="stp">
   <div class="s"><i>1</i>Set up the workspace</div><div class="s"><i>2</i>Tell it what to build</div>
-  <div class="sb"><b>2.1</b>Connect what it needs</div><div class="sb"><b>2.2</b>Give it instructions</div><div class="sb"><b>2.3</b>Build the flow, with approval pauses</div>
+  <div class="sb"><b>2.1</b>Connect what it needs</div><div class="sb"><b>2.2</b>Give it instructions</div><div class="sb"><b>2.3</b>Add a check before it acts</div>
   <div class="s"><i>3</i>Test it end to end</div><div class="s"><i>4</i>Inspect, fix, rerun</div>
  </div>
  <div class="clk" data-clock data-min="70"></div>
