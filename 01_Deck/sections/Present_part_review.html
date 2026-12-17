@@ -15,15 +15,14 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#0d0d0d;font-family:var(--sans);color:var(--ink);overflow:hidden}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
-#bar{height:.25rem;background:#2a2a28;flex:none}#prog{display:block;height:100%;width:0;background:var(--red);transition:width .4s var(--ease)}
+#bar{position:absolute;top:0;left:0;right:0;height:.25rem;z-index:6}#prog{display:block;height:100%;width:0;background:var(--red);transition:width .4s var(--ease)}
 #wrap{flex:1;min-height:0;display:grid;place-items:center}
-#deck{position:relative;width:min(100vw,calc((100vh - 3.4rem)*16/9));aspect-ratio:16/9;background:var(--paper);overflow:hidden;container-type:inline-size}
+#deck{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:var(--paper);overflow:hidden;container-type:inline-size}
 #in{position:absolute;inset:0;font-size:calc(100cqw/64);--pl:5.8em}
 .slide{position:absolute;inset:0;background:var(--paper);padding:2.6em 4em 2.4em var(--pl);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility 0s .5s,padding-left .9s var(--ease)}
 .slide.active{opacity:1;visibility:visible;transition:opacity .5s var(--ease),padding-left .9s var(--ease)}
 .slide.dark{background:var(--navy);color:#fff}
-.k{font-size:.85em;letter-spacing:.22em;font-weight:700;color:var(--red);text-transform:uppercase}
-.dark .k{color:var(--redlite)}
+.tkick{font-size:.85em;letter-spacing:.22em;font-weight:700;color:var(--redlite);text-transform:uppercase}
 h1{font-size:6em;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
 h1 span{color:var(--red)}
 h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
@@ -168,17 +167,17 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .sn{font-size:.75em;margin-top:.3em;min-height:1em}.sn .ok{color:var(--green);font-weight:700}.sn .bad{color:var(--red);font-weight:700}
 .as{display:grid;grid-template-columns:repeat(3,1fr);gap:1em;margin-top:.55em}
 .as div{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:.45em .8em .5em 3.1em;position:relative}
-.as i{position:absolute;left:.8em;top:.6em;display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-weight:800}
+.as i{position:absolute;left:.8em;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-weight:800}
 .as b{display:block;font-size:1.3em;white-space:nowrap;line-height:1.15;font-weight:800}
 .as span{display:block;font-size:1.1em;color:var(--mute);margin-top:.15em;line-height:1.25}
 .same2{position:absolute;left:20em;bottom:3.4em;width:27.7em;background:var(--ink);color:#fff;border-radius:var(--r);padding:.8em 1em;font-size:1.25em;font-weight:700;text-align:center}.same2 span{color:var(--redlite)}
 .slide[data-role="act"] .clk{left:4.4em}
-.rl{position:absolute;left:4.4em;top:7.6em;width:55.2em;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em}
+.rl{position:absolute;left:4.4em;top:8.8em;width:55.2em;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em}
 .rl div{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:.9em 1.1em 1em;min-height:9.5em}
 .rl i{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-weight:800;font-size:1.1em;margin-bottom:.6em}
 .rl b{display:block;font-size:1.65em;line-height:1.15;font-weight:800}
 .rl span{display:block;font-size:1.25em;line-height:1.3;color:var(--mute);margin-top:.35em}
-.rn{position:absolute;left:25em;top:21.4em;width:34.6em;display:grid;grid-template-columns:repeat(3,1fr);gap:1em}
+.rn{position:absolute;left:25em;top:22.6em;width:34.6em;display:grid;grid-template-columns:repeat(3,1fr);gap:1em}
 .rn div{background:var(--ink);color:#fff;border-radius:var(--r);padding:.7em 1em;font-size:1.25em;line-height:1.25}
 .rn small{display:block;font-size:.62em;letter-spacing:.16em;text-transform:uppercase;color:var(--redlite);font-weight:700;margin-bottom:.15em}
 .slide[data-role="ref"] .clk,.slide[data-role="fix"] .clk{left:4.4em}
@@ -331,13 +330,10 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 @keyframes tw{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(1) rotate(90deg)}}
-/* controls */
-#ctl{flex:none;height:2.6rem;display:flex;gap:.5rem;align-items:center;justify-content:center;background:#0d0d0d;color:#aaa;font-size:.8rem}
-#ctl button{font:inherit;font-weight:700;font-size:.8rem;background:#2a2a28;color:#fff;border:0;border-radius:.35rem;padding:.35rem .8rem;cursor:pointer}
-#ctl button:hover{background:#3a3a37}#cnt{min-width:11rem;text-align:center}
-#notes{display:none;flex:none;background:#1b1b1a;color:#ddd;font-size:.85rem;padding:.6rem 1rem;max-height:6rem;overflow:auto;line-height:1.4}#notes.on{display:block}
+/* page counter: the one small, quiet element. #cnt (hidden) keeps the test format */
+#pgn{position:absolute;right:1.6em;bottom:1.1em;font-size:.7em;color:#8d8c85;letter-spacing:.08em;font-variant-numeric:tabular-nums;z-index:4}
 @media print{
-  html,body{overflow:visible;height:auto;background:#fff}#app{position:static;display:block}#bar,#ctl,#notes,.tl{display:none!important}
+  html,body{overflow:visible;height:auto;background:#fff}#app{position:static;display:block}#bar,#pgn,.tl{display:none!important}
   #wrap{display:block}#deck{width:100%;aspect-ratio:auto;height:auto;overflow:visible;container-type:normal}#in{position:static;font-size:2.1vw}
   .slide{position:relative;inset:auto;opacity:1!important;visibility:visible!important;height:56.25vw;page-break-after:always;break-after:page}
   .f,.sg.f,.chat .bub.a{opacity:1!important;transform:none!important}
@@ -347,21 +343,41 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 </style>
 <style>
 /* labels: one place and one size for the small top-left label; the rail names its stations */
-.slide[data-role="choose"] .k,.slide[data-role="pair"] .k,.slide[data-role="build"] .k,.slide[data-role="vote"] .k,.slide[data-role="lunch"] .k{position:absolute;top:calc(2.6em / .85);left:calc(var(--pl) / .85)}
 .tl.dots .labR{opacity:1;left:.85em;top:auto;bottom:.95em;width:auto;writing-mode:vertical-rl;transform:rotate(180deg)}
 .tl.dots .labR b{font-size:.62em;letter-spacing:.14em;text-transform:uppercase}
 .tl.dots .labR i{display:none}
+/* >>> stepper css */
+.tstep{position:absolute;top:2em;left:5.8em;right:4em;z-index:3;pointer-events:none}   /* fixed left: the stepper never moves between slides */
+.tstep-r1,.tstep-r2{display:flex;white-space:nowrap;align-items:baseline}
+.tstep-r1{font-size:1.2em;font-weight:800;line-height:1.2}
+.tstep-r2{font-size:.95em;font-weight:700;line-height:1.25;margin-top:.3em;min-height:1.25em}
+.tstep-r1>span,.tstep-r2>span{color:var(--ink)}
+.tstep-r1>span+span::before,.tstep-r2>span+span::before{content:"\00b7";color:var(--faint);font-weight:700;margin:0 .6em}
+.tstep .tstep-a{color:var(--red)}
+.tstep-n{font-size:.8em;margin-left:.45em;visibility:hidden}
+.tstep-a .tstep-n{visibility:visible}
+.tstep-n b{font-weight:800;color:var(--ink)}
+.tstep-n b.tstep-a{color:var(--red)}
+.dark .tstep-r1>span,.dark .tstep-r2>span,.dark .tstep-n b{color:#fff}
+.dark .tstep .tstep-a,.dark .tstep-n b.tstep-a{color:var(--redlite)}
+/* <<< stepper css */
+.slide[data-part]:not(.dark){padding-top:5em}
+/* >>> typing css */
+.slide.typing .gauto{transition:none}
+@media print{.slide.typing .gauto{transition:none}}
+/* <<< typing css */
 </style>
 </head>
 <body>
+<script type="application/json" id="stepper-map">{"parts": [{"id": "p", "label": "Present"}, {"id": "nom", "label": "Nominate"}, {"id": "arena", "label": "Arena"}, {"id": "vote", "label": "Voting"}, {"id": "awards", "label": "Awards"}]}</script>
 <div id="app">
  <div id="bar"><i id="prog"></i></div>
  <div id="wrap"><div id="deck"><div id="in">
   <div id="slides">
 
 <!-- 1 TITLE -->
-<section class="slide dark" data-role="title" data-steps="1" data-notes="Present opener, 15:00. Timeline on the side with Present current. One click draws the picture: someone speaking at a lectern to an audience. Say: show it, pick one, celebrate.">
- <div class="tw"><div class="k">Day 2 · Present</div><h1>Pre<span>sent</span></h1>
+<section class="slide dark" data-role="title" data-steps="1">
+ <div class="tw"><div class="tkick">Day 2 · Present</div><h1>Pre<span>sent</span></h1>
   <div class="goal f" data-s="1">Show it. Pick one. Celebrate.</div></div>
  <svg class="s5art" id="s5art" viewBox="0 0 240 150" aria-label="A speaker at a lectern with an audience in front">
   <path d="M96 78H144L138 132H102Z"/><path d="M84 132H156"/><rect x="104" y="64" width="32" height="14" rx="2"/>
@@ -374,59 +390,35 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  </svg>
 </section>
 
-<!-- 2 PRESENT AT YOUR TABLE -->
-<section class="slide" data-role="ref" data-steps="0" data-notes="15:00 to 15:30 with the nomination. Clock preset 24, about 4 minutes each for a table of six. Adjust the clock with the plus and minus buttons for your table size. Learners use their own laptops. When the clock ends, move to the nomination slide.">
- <div class="k">Present · At your table</div><h2>Show your agent to your table.</h2>
- <div class="rl">
-  <div><i>1</i><b>Take turns</b><span>One person at a time.</span></div>
-  <div><i>2</i><b>Demo it</b><span>The one scenario that works.</span></div>
-  <div><i>3</i><b>Share one lesson</b><span>What testing showed. What you changed.</span></div>
- </div>
- <div class="rn">
-  <div><small>Each</small>About 4 minutes.</div>
-  <div><small>Use</small>Your own laptop.</div>
-  <div><small>Then</small>Nominate one agent.</div>
- </div>
- <div class="clk" data-clock data-min="24"></div>
- <div class="foot">COLAB BUILD · DAY 2 · PRESENT</div>
-</section>
-
 <!-- 3 NOMINATE -->
-<section class="slide" data-role="ref" data-steps="0" data-notes="Nomination, 3 minutes. One agent per table, decided together. The three questions are the old rule: it works, its builder can explain why, and it got better through testing.">
- <div class="k">Present · Nominate</div><h2>Choose one agent for the class.</h2>
+<section class="slide" data-role="ref" data-part="nom" data-steps="0">
+ <h2>Pick one agent from your table.</h2>
  <div class="rl">
-  <div><i>1</i><b>Does it work?</b><span>A real, finished result.</span></div>
-  <div><i>2</i><b>Can its builder say why?</b><span>Who it is for. What it solves.</span></div>
-  <div><i>3</i><b>Did testing improve it?</b><span>A change made after a test.</span></div>
+  <div><i>1</i><b>Hosts: what did visitors say?</b><span>One line of feedback each.</span></div>
+  <div><i>2</i><b>Check the three lenses.</b><span>Facts, Boundaries, Usefulness. Whose agent held up best?</span></div>
+  <div><i>3</i><b>Pick one. Name who demos it.</b><span>Own table only.</span></div>
  </div>
- <div class="rn">
-  <div><small>Pick</small>One agent per table.</div>
-  <div><small>How</small>Decide together.</div>
-  <div><small>Then</small>Show the class.</div>
- </div>
- <div class="clk" data-clock data-min="3"></div>
- <div class="foot">COLAB BUILD · DAY 2 · PRESENT</div>
+ <div class="clk" data-clock data-min="10"></div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
 <!-- 4 IN FRONT OF THE CLASS -->
-<section class="slide dark" data-role="pair" data-steps="0" data-notes="Agent Arena, 15:30 to 16:30. No timer on this slide: you run it. Each nominee shows their agent in front of the class. Everyone else watches. Voting comes after all nominees.">
+<section class="slide dark" data-role="pair" data-part="arena" data-steps="0">
  <div class="cmd">
-  <div class="k">Present · Agent Arena</div>
   <div class="big">Nominees: <span>show your agent.</span></div>
   <div class="sub">Everyone else: watch.</div>
  </div>
 </section>
 
 <!-- 5 VOTING -->
-<section class="slide" data-role="vote" data-steps="0" data-notes="Placeholder. Voting is designed later. The agreed plan says voting is 10 minutes (16:30 to 16:40) and should recognise Build, Understand and Challenge.">
- <div class="tw"><div class="k">Present · Voting</div><h1>Voting</h1></div>
- <div class="foot">COLAB BUILD · DAY 2 · PRESENT</div>
+<section class="slide" data-role="vote" data-part="vote" data-steps="0">
+ <div class="tw"><h1>Voting</h1></div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
 <!-- 6 AWARDS -->
-<section class="slide" data-role="pods" data-steps="3" data-notes="Placeholder, design to follow. Three stands of different heights, a happy team on each holding its trophy up high. Click 1: third place. Click 2: second. Click 3: first, with the big confetti burst and the rays. Everyone hops and cheers in an endless loop, confetti keeps falling.">
+<section class="slide" data-role="pods" data-part="awards" data-steps="3">
  <div class="rays"></div>
- <div class="k">Present · Awards</div>
  <h2 class="cheer"><span style="animation-delay:0.00s">C</span><span style="animation-delay:0.07s">o</span><span style="animation-delay:0.14s">n</span><span style="animation-delay:0.21s">g</span><span style="animation-delay:0.28s">r</span><span style="animation-delay:0.35s">a</span><span style="animation-delay:0.42s">t</span><span style="animation-delay:0.49s">u</span><span style="animation-delay:0.56s">l</span><span style="animation-delay:0.63s">a</span><span style="animation-delay:0.70s">t</span><span style="animation-delay:0.77s">i</span><span style="animation-delay:0.84s">o</span><span style="animation-delay:0.91s">n</span><span style="animation-delay:0.98s">s</span><span style="animation-delay:1.05s">!</span></h2>
  <div class="pods" id="pods">
   <div class="pg f" data-s="2" style="left:2em"><div class="team"></div><div class="stand" style="height:7em"><b>2</b></div></div>
@@ -434,17 +426,13 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   <div class="pg f" data-s="1" style="left:37em"><div class="team"></div><div class="stand" style="height:5.5em"><b>3</b></div></div>
  </div>
  <canvas class="conf" id="conf"></canvas>
- <div class="foot">COLAB BUILD · DAY 2 · CLOSING</div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
   </div>
   <div class="tl rail" id="tl"></div>
+  <div id="pgn" aria-hidden="true"></div><span id="cnt" hidden></span>
  </div></div></div>
- <div id="notes"></div>
- <div id="ctl">
-  <button id="pv" type="button">◀ Prev</button><span id="cnt"></span><button id="nx" type="button">Next ▶</button>
-  <button id="fs" type="button">Fullscreen</button><button id="pr" type="button">Print view</button><button id="nt" type="button">Notes</button>
- </div>
 </div>
 
 <script>
@@ -523,6 +511,55 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 (function(){
 var slides=[].slice.call(document.querySelectorAll('#slides .slide')),cur=0,step=0;
 function mx(s){return +s.dataset.steps||0}
+/* >>> stepper js */
+var Stepper={
+ /* map = {parts:[{id,label,steps:[{id,label,n}]}]}; a slide declares data-part, data-step and (for a series) data-ex */
+ build:function(slides,map){
+  function sp(t,c){var e=document.createElement('span');if(t!=null)e.textContent=t;if(c)e.className=c;return e}
+  slides.forEach(function(s){
+   var pid=s.dataset.part,part=map.parts.filter(function(p){return p.id===pid})[0];if(!part)return;
+   var st=document.createElement('div');st.className='tstep';
+   var r1=document.createElement('div');r1.className='tstep-r1';
+   map.parts.forEach(function(p){var e=sp(p.label,p.id===pid?'tstep-a':'');if(p.id===pid)e.setAttribute('aria-current','step');r1.appendChild(e)});
+   var r2=document.createElement('div');r2.className='tstep-r2';
+   (part.steps||[]).forEach(function(t){
+    var on=t.id===s.dataset.step,e=sp(t.label,on?'tstep-a':'');
+    if(t.n){var n=sp(null,'tstep-n');for(var i=1;i<=t.n;i++){if(i>1)n.appendChild(document.createTextNode(' \u00b7 '));var b=document.createElement('b');b.textContent=i;if(on&&+s.dataset.ex===i)b.className='tstep-a';n.appendChild(b)}e.appendChild(n)}
+    r2.appendChild(e)});
+   st.appendChild(r1);st.appendChild(r2);s.insertBefore(st,s.firstChild)})}
+};
+/* <<< stepper js */
+/* >>> typing js */
+var Typing=(function(){
+ /* Mark a reply with data-type (and data-s = the step it appears on). It types out in 2 to 3 seconds when its step is reached by moving forward.
+    Typing.sync(slide, step, animate, {onFrame, onEnd}) after each render; Typing.finish() on a click or arrow: returns true if it finished something. */
+ var cur=null;
+ function reduce(){return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}
+ function cache(el){if(el._ty)return el._ty;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),a=[],n;while((n=w.nextNode())){if(n.parentNode.closest&&n.parentNode.closest('.pill'))continue;a.push({n:n,t:n.nodeValue})}return(el._ty=a)}
+ function paint(el,k){var r=k;cache(el).forEach(function(x){var take=Math.max(0,Math.min(x.t.length,r));x.n.nodeValue=x.t.slice(0,take);r-=take})}
+ function full(el){cache(el).forEach(function(x){x.n.nodeValue=x.t})}
+ function finish(){if(!cur)return false;var c=cur;cur=null;cancelAnimationFrame(c.raf);full(c.el);c.el.classList.remove('typing');if(c.o.onEnd)c.o.onEnd();return true}
+ function start(el,o){
+  finish();var all=cache(el).map(function(x){return x.t}).join(''),total=all.length,dur=Math.min(3000,Math.max(2000,total*18)),t0=null;
+  cur={el:el,o:o||{},raf:0};paint(el,0);el.classList.add('typing');
+  function tick(ts){
+   if(!cur||cur.el!==el)return;
+   try{var fe=window.frameElement;if(fe&&!fe.classList.contains('on')){finish();return}}catch(e){}
+   if(t0===null)t0=ts;var u=Math.min(1,(ts-t0)/dur),k=Math.round(total*u);
+   while(k>0&&k<total&&!/\s/.test(all.charAt(k)))k++;          /* word by word: no half words, no jumping lines */
+   paint(el,k);if(cur.o.onFrame)cur.o.onFrame();
+   if(u>=1)finish();else cur.raf=requestAnimationFrame(tick)}
+  cur.raf=requestAnimationFrame(tick)}
+ function sync(root,step,animate,o){
+  [].forEach.call(root.querySelectorAll('[data-type]'),function(el){
+   var on=+el.dataset.s<=step,was=!!el._on;el._on=on;
+   if(on&&!was&&animate&&!reduce())start(el,o);else if(!(cur&&cur.el===el))full(el)})}
+ function reset(root){[].forEach.call(root.querySelectorAll('[data-type]'),function(el){el._on=false;if(cur&&cur.el===el)finish();full(el)})}
+ return{sync:sync,reset:reset,finish:finish,busy:function(){return !!cur}}
+})();
+/* <<< typing js */
+Stepper.build(slides,JSON.parse(document.getElementById('stepper-map').textContent));
+function typeFollow(){if(typeof autoScroll==='function')autoScroll(slides[cur])}
 
 /* ---- timeline: everything before Present done, Present current ---- */
 var ST=[{s:'Opening',t:'09:00'},{s:'Sprint 1',t:'09:45'},{s:'Sprint 2',t:'11:15'},{s:'Sprint 3',t:'13:40'},{s:'Present',t:'15:00'}];
@@ -597,8 +634,8 @@ function podsStep(step){
 function podsOff(){confS.on=false;confS.last=-1;confS.drizzle=false;confS.ps=[];cancelAnimationFrame(confS.raf);if(confS.ctx)confS.ctx.clearRect(0,0,confS.w,confS.h)}
 podsBuild();
 /* ---- engine ---- */
-var notesEl=document.getElementById('notes');
-function render(){
+function render(anim){
+ Typing.finish();slides.forEach(function(x,i){if(i!==cur)Typing.reset(x)});
  slides.forEach(function(s,i){var on=i===cur;s.classList.toggle('active',on);
   if(on){s.dataset.stp=step;s.querySelectorAll('.f').forEach(function(e){e.classList.toggle('on',+e.dataset.s<=step)})}
   else s.querySelectorAll('.f').forEach(function(e){e.classList.remove('on')})});
@@ -606,21 +643,22 @@ function render(){
  if(role==='title')document.getElementById('s5art').classList.toggle('on',step>=1);
  if(role==='pods')podsStep(step);else podsOff();
  
+ Typing.sync(slides[cur],step,anim,{onFrame:typeFollow,onEnd:function(){typeFollow();slides[cur].classList.remove('typing')}});if(Typing.busy())slides[cur].classList.add('typing');
  var total=slides.length;document.getElementById('prog').style.width=((cur+(mx(s)?step/mx(s):1))/total*100)+'%';
- document.getElementById('cnt').textContent=(cur+1)+' / '+total+(mx(s)?'  ·  step '+step+'/'+mx(s):'');notesEl.textContent=s.dataset.notes||'';
+ document.getElementById('cnt').textContent=(cur+1)+' / '+total+(mx(s)?'  ·  step '+step+'/'+mx(s):'');
+ document.getElementById('pgn').textContent=(cur+1)+' / '+total+(mx(s)?' · '+step+'/'+mx(s):'');
  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
-function next(){var s=slides[cur];if(step<mx(s))step++;else if(cur<slides.length-1){cur++;step=0}render()}
-function prev(){if(step>0)step--;else if(cur>0){cur--;step=mx(slides[cur])}render()}
-function fs(){var d=document.documentElement;if(!document.fullscreenElement){d.requestFullscreen&&d.requestFullscreen().catch(function(){})}else document.exitFullscreen()}
-function pr(){slides.forEach(function(s){s.querySelectorAll('.f').forEach(function(e){e.classList.add('on')})});document.getElementById('s5art').classList.add('on');window.print();render()}
-document.getElementById('nx').onclick=next;document.getElementById('pv').onclick=prev;document.getElementById('fs').onclick=fs;document.getElementById('pr').onclick=pr;
-document.getElementById('nt').onclick=function(){notesEl.classList.toggle('on')};
+function next(){if(Typing.finish()){slides[cur].classList.remove('typing');typeFollow();return}var s=slides[cur],inc=false;if(step<mx(s)){step++;inc=true}else if(cur<slides.length-1){cur++;step=0}render(inc)}
+function prev(){if(Typing.finish()){slides[cur].classList.remove('typing');typeFollow();return}if(step>0)step--;else if(cur>0){cur--;step=mx(slides[cur])}render(false)}
+/* Ctrl+P / Cmd+P: every slide with every step shown (no button) */
+window.addEventListener('beforeprint',function(){Typing.finish();slides.forEach(function(s){s.querySelectorAll('.f').forEach(function(e){e.classList.add('on')})});document.getElementById('s5art').classList.add('on')});
+window.addEventListener('afterprint',function(){document.body.classList.remove('print');render(false)});
 document.addEventListener('keydown',function(e){var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
  if((e.key==='Enter'||e.key===' ')&&t.closest&&t.closest('button,a,.clk'))return;
  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next()}
  else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();prev()}
  else if(e.key==='Home'){cur=0;step=0;render()}else if(e.key==='End'){cur=slides.length-1;step=mx(slides[cur]);render()}
- else if(e.key==='f'||e.key==='F')fs();else if(e.key==='p'||e.key==='P')pr();else if(e.key==='n'||e.key==='N')notesEl.classList.toggle('on');
+ 
  else if(e.key==='r'||e.key==='R'){[].forEach.call(slides[cur].querySelectorAll('[data-clock]'),function(c){c._reset&&c._reset()})}});
 document.getElementById('deck').addEventListener('click',function(e){if(e.target.closest('button,a,input,textarea,label,.clk,.stopnav'))return;next()});
 var tx=null;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});

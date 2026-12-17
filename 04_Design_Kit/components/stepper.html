@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stepper (top steps)</title>
+<!-- COMPONENT: Stepper (top steps)
+Top stepper: replaces the red kicker line. Row 1 = the parts of the section (same on every slide), row 2 = the steps of the active part.
+     Active item is red, the rest are ink. A series (n) shows small numbers inside the active step, the current one red.
+     Declare the map once: <script type="application/json" id="stepper-map">{"parts":[{"id":"a","label":"Part A","steps":[{"id":"x","label":"Step X","n":2}]}]}</script>
+     Give each slide data-part="a" data-step="x" data-ex="1". No data-part = no stepper (use that on the dark title slide).
+     Call Stepper.build(slides, JSON.parse(document.getElementById("stepper-map").textContent)) once at start. Slides need padding-top of 5em so content clears it.
+     Copy the CSS between the "component css" markers and the JS between the "component js" markers into the section file (sections stay single file and offline).
+     This file is a working mini-deck: open it, press Right / Left arrow. -->
+<style>
+:root{--paper:#F4F3EE;--panel:#E8E9E1;--white:#FBFBF8;--ink:#141414;--navy:#161616;--mute:#5E5D58;--faint:#9A9992;--line:#D6D5CD;--red:#C9463A;--redlite:#E58F84;--soft:#F3DDD8;--sans:"Inter","Segoe UI",system-ui,sans-serif;--ease:cubic-bezier(.2,.7,.2,1);--r:.8em}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d0d0d;font-family:var(--sans);color:var(--ink);overflow:hidden}
+#deck{position:absolute;left:50%;top:50%;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;transform:translate(-50%,-50%);background:var(--paper);overflow:hidden;container-type:inline-size}
+#in{position:absolute;inset:0;font-size:calc(100cqw/64);--pl:5.8em}
+.slide{position:absolute;inset:0;padding:5em 4em 2.4em var(--pl);display:flex;flex-direction:column;opacity:0;visibility:hidden}
+.slide.active{opacity:1;visibility:visible}.slide.dark{background:var(--navy);color:#fff}
+h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
+.f{opacity:0;transition:opacity .6s}.f.on{opacity:1}
+
+/* >>> component css */
+.tstep{position:absolute;top:2em;left:5.8em;right:4em;z-index:3;pointer-events:none}   /* fixed left: the stepper never moves between slides */
+.tstep-r1,.tstep-r2{display:flex;white-space:nowrap;align-items:baseline}
+.tstep-r1{font-size:1.2em;font-weight:800;line-height:1.2}
+.tstep-r2{font-size:.95em;font-weight:700;line-height:1.25;margin-top:.3em;min-height:1.25em}
+.tstep-r1>span,.tstep-r2>span{color:var(--ink)}
+.tstep-r1>span+span::before,.tstep-r2>span+span::before{content:"\00b7";color:var(--faint);font-weight:700;margin:0 .6em}
+.tstep .tstep-a{color:var(--red)}
+.tstep-n{font-size:.8em;margin-left:.45em;visibility:hidden}
+.tstep-a .tstep-n{visibility:visible}
+.tstep-n b{font-weight:800;color:var(--ink)}
+.tstep-n b.tstep-a{color:var(--red)}
+.dark .tstep-r1>span,.dark .tstep-r2>span,.dark .tstep-n b{color:#fff}
+.dark .tstep .tstep-a,.dark .tstep-n b.tstep-a{color:var(--redlite)}
+/* <<< component css */
+</style></head><body>
+<div id="deck"><div id="in">
+<script type="application/json" id="stepper-map">{"parts":[{"id":"a","label":"Part A"},{"id":"b","label":"Part B","steps":[{"id":"x","label":"Look"},{"id":"y","label":"Series","n":2},{"id":"z","label":"Done"}]}]}</script>
+<section class="slide" data-part="a"><h2>Part with no steps</h2></section>
+<section class="slide active" data-part="b" data-step="x"><h2>Step Look</h2></section>
+<section class="slide" data-part="b" data-step="y" data-ex="1"><h2>Series, number 1</h2></section>
+<section class="slide" data-part="b" data-step="y" data-ex="2"><h2>Series, number 2</h2></section>
+<section class="slide" data-part="b" data-step="y"><h2>Series intro: name lit, no number lit</h2></section>
+<section class="slide dark" data-part="b" data-step="z"><h2>Dark slide: light colours</h2></section>
+</div></div>
+<script>
+(function(){
+var slides=[].slice.call(document.querySelectorAll('.slide')),cur=0,step=0;
+function mx(s){return +s.dataset.steps||0}
+/* >>> component js */
+var Stepper={
+ /* map = {parts:[{id,label,steps:[{id,label,n}]}]}; a slide declares data-part, data-step and (for a series) data-ex */
+ build:function(slides,map){
+  function sp(t,c){var e=document.createElement('span');if(t!=null)e.textContent=t;if(c)e.className=c;return e}
+  slides.forEach(function(s){
+   var pid=s.dataset.part,part=map.parts.filter(function(p){return p.id===pid})[0];if(!part)return;
+   var st=document.createElement('div');st.className='tstep';
+   var r1=document.createElement('div');r1.className='tstep-r1';
+   map.parts.forEach(function(p){var e=sp(p.label,p.id===pid?'tstep-a':'');if(p.id===pid)e.setAttribute('aria-current','step');r1.appendChild(e)});
+   var r2=document.createElement('div');r2.className='tstep-r2';
+   (part.steps||[]).forEach(function(t){
+    var on=t.id===s.dataset.step,e=sp(t.label,on?'tstep-a':'');
+    if(t.n){var n=sp(null,'tstep-n');for(var i=1;i<=t.n;i++){if(i>1)n.appendChild(document.createTextNode(' \u00b7 '));var b=document.createElement('b');b.textContent=i;if(on&&+s.dataset.ex===i)b.className='tstep-a';n.appendChild(b)}e.appendChild(n)}
+    r2.appendChild(e)});
+   st.appendChild(r1);st.appendChild(r2);s.insertBefore(st,s.firstChild)})}
+};
+/* <<< component js */
+Stepper.build(slides,JSON.parse(document.getElementById('stepper-map').textContent));
+function render(){slides.forEach(function(s,i){s.classList.toggle('active',i===cur)})}
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'&&cur<slides.length-1){cur++;render()}else if(e.key==='ArrowLeft'&&cur>0){cur--;render()}});
+render();
+})();
+</script></body></html>

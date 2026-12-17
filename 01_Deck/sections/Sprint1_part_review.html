@@ -15,15 +15,14 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#0d0d0d;font-family:var(--sans);color:var(--ink);overflow:hidden}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
-#bar{height:.25rem;background:#2a2a28;flex:none}#prog{display:block;height:100%;width:0;background:var(--red);transition:width .4s var(--ease)}
+#bar{position:absolute;top:0;left:0;right:0;height:.25rem;z-index:6}#prog{display:block;height:100%;width:0;background:var(--red);transition:width .4s var(--ease)}
 #wrap{flex:1;min-height:0;display:grid;place-items:center}
-#deck{position:relative;width:min(100vw,calc((100vh - 3.4rem)*16/9));aspect-ratio:16/9;background:var(--paper);overflow:hidden;container-type:inline-size}
+#deck{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:var(--paper);overflow:hidden;container-type:inline-size}
 #in{position:absolute;inset:0;font-size:calc(100cqw/64);--pl:5.8em}
 .slide{position:absolute;inset:0;background:var(--paper);padding:2.6em 4em 2.4em var(--pl);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility 0s .5s,padding-left .9s var(--ease)}
 .slide.active{opacity:1;visibility:visible;transition:opacity .5s var(--ease),padding-left .9s var(--ease)}
 .slide.dark{background:var(--navy);color:#fff}
-.k{font-size:.85em;letter-spacing:.22em;font-weight:700;color:var(--red);text-transform:uppercase}
-.dark .k{color:var(--redlite)}
+.tkick{font-size:.85em;letter-spacing:.22em;font-weight:700;color:var(--redlite);text-transform:uppercase}
 h1{font-size:6em;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
 h1 span{color:var(--red)}
 h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
@@ -247,7 +246,13 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .gm{position:relative;display:flex;flex-direction:column;min-width:0}
 .gt{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.5em .9em;border-bottom:1px solid var(--line);font-size:1em}
 .gt b{font-weight:700}
-.gt span{font-size:.8em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--red);background:var(--soft);border-radius:1em;padding:.15em .8em;white-space:nowrap}
+.pill{display:inline-block;margin:0 0 .3em;font-weight:700}
+.slide[data-role="demo"] .gw{height:24.5em}
+.ga .pill{margin:.3em 0 0 .5em;vertical-align:middle}
+.pl-t{display:flex;justify-content:space-between;align-items:flex-start;gap:.8em}
+.gu.fx .pill{position:absolute;top:-.9em;right:.5em;margin:0;background:var(--soft)}
+.slide[data-role="test"] .ga .pill{margin:.1em 0 .1em}
+.gt span,.pill{font-size:.8em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--red);background:var(--soft);border-radius:1em;padding:.15em .8em;white-space:nowrap}
 .gb{position:relative;flex:1;overflow:hidden}
 .gp{position:absolute;inset:0;padding:.5em 1em}
 .gauto{transition:transform .9s var(--ease)}
@@ -275,7 +280,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .jn span{display:block;font-size:1.3em;line-height:1.25}
 .ck{display:grid;gap:.7em}
 .ck .c{background:var(--white);border:1.5px solid var(--ink);border-radius:var(--r);padding:.55em 1em .6em 3.1em;position:relative}
-.ck .c i{position:absolute;left:.8em;top:.65em;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-weight:800}
+.ck .c i{position:absolute;left:.8em;top:.53em;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-weight:800}
 .ck .c b{display:block;font-size:1.45em;line-height:1.15}
 .ck .c span{display:block;font-size:1.15em;color:var(--mute);margin-top:.1em;line-height:1.25}
 .jline{font-size:1.5em;font-weight:700;margin-top:.8em}
@@ -301,13 +306,10 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .fe div{background:var(--paper);border-radius:.5em;padding:.4em .9em .45em}
 .fe small{display:block;font-size:.85em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:800}
 .fe span{display:block;font-size:1.25em;line-height:1.25}
-/* controls */
-#ctl{flex:none;height:2.6rem;display:flex;gap:.5rem;align-items:center;justify-content:center;background:#0d0d0d;color:#aaa;font-size:.8rem}
-#ctl button{font:inherit;font-weight:700;font-size:.8rem;background:#2a2a28;color:#fff;border:0;border-radius:.35rem;padding:.35rem .8rem;cursor:pointer}
-#ctl button:hover{background:#3a3a37}#cnt{min-width:11rem;text-align:center}
-#notes{display:none;flex:none;background:#1b1b1a;color:#ddd;font-size:.85rem;padding:.6rem 1rem;max-height:6rem;overflow:auto;line-height:1.4}#notes.on{display:block}
+/* page counter: the one small, quiet element. #cnt (hidden) keeps the test format */
+#pgn{position:absolute;right:1.6em;bottom:1.1em;font-size:.7em;color:#8d8c85;letter-spacing:.08em;font-variant-numeric:tabular-nums;z-index:4}
 @media print{
-  html,body{overflow:visible;height:auto;background:#fff}#app{position:static;display:block}#bar,#ctl,#notes,.tl{display:none!important}
+  html,body{overflow:visible;height:auto;background:#fff}#app{position:static;display:block}#bar,#pgn,.tl{display:none!important}
   #wrap{display:block}#deck{width:100%;aspect-ratio:auto;height:auto;overflow:visible;container-type:normal}#in{position:static;font-size:2.1vw}
   .slide{position:relative;inset:auto;opacity:1!important;visibility:visible!important;height:56.25vw;page-break-after:always;break-after:page}
   .f,.ex,.sub,.d1,.sub .bd,.tiles div,.cd,.chips span{opacity:1!important;transform:none!important;max-height:none!important}
@@ -329,113 +331,99 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .gu.fx{border:1.5px solid var(--red);position:relative;margin-top:.5em}
 .gu.fx .mt{position:absolute;top:-.75em;right:.5em;margin:0;background:#fff}
 .jline2{font-size:1.3em;font-weight:700;margin-top:.4em}
-.jw .gw{height:21em}
+.jw .gw{height:21.7em}
+.slide[data-role="test"] h2{margin:0;font-size:2.1em}
+.slide[data-role="test"] .sub3{margin-top:.2em;line-height:1.1}
+.slide[data-role="test"] .jw{margin-top:.2em}
+.slide[data-role="test"] .jline2{margin-top:.2em;line-height:1.15}
+.jw .gu.fx{font-size:1em;line-height:1.25;margin-top:.7em}
 .jw .ga{font-size:.98em;line-height:1.28;margin:.3em 0}
 .jw .ga p{margin:.25em 0}
 .jw .gu{margin:.4em 0 .35em auto}
-/* step 4 journey strip: four checkpoints on a track; one dot runs once per run */
+/* step 4 journey strip: four checkpoints on a track; one dot runs once per run. Static rules show the FINAL state of each click; animations only add the movement. */
 .js{position:relative;margin-top:.9em;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
 .js .run{height:1.7em;font-size:1.3em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .js .run span{display:none}
 .js .run .r1{display:inline}
 .js .cps{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
-.cp{position:relative;margin:0 .6em;background:var(--white);border:2px solid #B9B8B0;border-radius:var(--r);padding:1em .9em;min-height:7.2em;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.5em;font-weight:700;line-height:1.2;color:var(--ink)}
-.cp .mk{position:absolute;bottom:-.65em;right:-.5em;width:1.7em;height:1.7em;border-radius:50%;display:none;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:.95em;line-height:1}
-.cp .patch{position:absolute;left:-.4em;right:-.4em;top:-.5em;height:1em;display:none;background:repeating-linear-gradient(45deg,#F0D9A5 0 .5em,#E9C677 .5em 1em);border-radius:.3em;box-shadow:0 .1em .3em rgba(0,0,0,.18);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#6b4d10;line-height:1;display:none;align-items:center;justify-content:center}
+.cp{position:relative;margin:0 .6em;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:1em .9em;min-height:7.2em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;text-align:center;font-size:1.5em;line-height:1.2;color:var(--ink)}
+.cp .l{font-weight:700}
+.cp .stt{display:grid;font-size:.85em;font-weight:800}
+.cp .stt i{grid-area:1/1;font-style:normal;opacity:0}
+.cp .stt .p{color:var(--green)}.cp .stt .m{color:var(--red)}
+.cp .patch{position:absolute;left:50%;top:-.75em;transform:translateX(-50%);display:none;white-space:nowrap;background:var(--soft);border:1px solid var(--red);color:var(--red);border-radius:.5em;padding:.1em .6em;font-size:.8em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}
 .js .trk{position:relative;height:1.6em;margin-top:.55em}
 .js .trk::before{content:"";position:absolute;left:0;right:0;top:50%;height:.3em;margin-top:-.15em;background:#D6D5CD;border-radius:.2em}
 .js .trk .n{position:absolute;top:50%;width:.8em;height:.8em;margin:-.4em 0 0 -.4em;border-radius:50%;background:#fff;border:2px solid #B9B8B0}
-.js .dot{position:absolute;top:50%;left:87.5%;width:1.2em;height:1.2em;margin:-.6em 0 0 -.6em;border-radius:50%;background:var(--red);box-shadow:0 0 .7em .25em rgba(201,70,58,.45);opacity:0}
+.js .dot{position:absolute;top:50%;left:87.5%;width:1.2em;height:1.2em;margin:-.6em 0 0 -.6em;border-radius:50%;background:var(--red);opacity:0}
 .js .cap{margin-top:1em;height:2em;font-size:1.6em;font-weight:800;line-height:1.2;text-align:center}
 .js .cap>span{display:none}
-.js .until{height:2.4em;margin-top:.3em;font-size:2.2em;font-weight:900;color:var(--green);opacity:0;text-align:center;line-height:1.2}
-.js .until span{display:inline-block;margin-right:.2em}
-.slide[data-role="fixstep"][data-stp="0"] .cap-0,.slide[data-role="fixstep"][data-stp="1"] .cap-1,.slide[data-role="fixstep"][data-stp="2"] .cap-2,.slide[data-role="fixstep"][data-stp="3"] .cap-3,.slide[data-role="fixstep"][data-stp="4"] .cap-4{display:block}
-.slide[data-role="fixstep"][data-stp="3"] .js .run .r1,.slide[data-role="fixstep"][data-stp="4"] .js .run .r1{display:none}
-.slide[data-role="fixstep"][data-stp="3"] .js .run .r2,.slide[data-role="fixstep"][data-stp="4"] .js .run .r2{display:inline}
-.slide[data-role="fixstep"][data-stp="4"] .until{opacity:1;animation:fadeUp .4s 1.6s both}
+.js .until{height:2.6em;margin-top:.3em;font-size:1.6em;font-weight:800;color:var(--ink);opacity:0;text-align:center;line-height:1.25}
+.slide[data-role="fixstep"][data-stp="0"] .cap-0,.slide[data-role="fixstep"][data-stp="1"] .cap-1,.slide[data-role="fixstep"][data-stp="2"] .cap-2,.slide[data-role="fixstep"][data-stp="3"] .cap-3{display:block}
+.slide[data-role="fixstep"][data-stp="3"] .js .run .r1{display:none}
+.slide[data-role="fixstep"][data-stp="3"] .js .run .r2{display:inline}
 .slide[data-role="fixstep"][data-stp="1"] .dot,.slide[data-role="fixstep"][data-stp="2"] .dot,.slide[data-role="fixstep"][data-stp="3"] .dot{opacity:1}
+/* click 1: test. dot runs, c1 c3 c4 pass (c2 is not shown yet) */
 .slide[data-role="fixstep"][data-stp="1"] .dot{animation:travel 1.6s linear both}
-.slide[data-role="fixstep"][data-stp="4"] .dot{opacity:1;animation:travel 1.6s linear both}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c2 .patch{display:flex;animation:slideOn .6s .1s both}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c1 .p,.slide[data-role="fixstep"][data-stp="1"] .cp.c3 .p,.slide[data-role="fixstep"][data-stp="1"] .cp.c4 .p{opacity:1}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c1 .p{animation:stIn .3s .4s both}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c3 .p{animation:stIn .3s 1.2s both}
+.slide[data-role="fixstep"][data-stp="1"] .cp.c4 .p{animation:stIn .3s 1.6s both}
+/* click 2: spot the gap */
+.slide[data-role="fixstep"][data-stp="2"] .cp.c1 .p,.slide[data-role="fixstep"][data-stp="2"] .cp.c3 .p,.slide[data-role="fixstep"][data-stp="2"] .cp.c4 .p,.slide[data-role="fixstep"][data-stp="2"] .cp.c2 .m{opacity:1}
 .slide[data-role="fixstep"][data-stp="2"] .cp.c2{animation:shake .5s .15s both}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c2{animation:toGreen .35s .8s both}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c1{animation:tickG .3s .4s both}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c1 .mk{animation:mkIn .3s .5s both}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c3{animation:tickG .3s 1.2s both}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c3 .mk{animation:mkIn .3s 1.3s both}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c4{animation:tickG .3s 1.6s both}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c4 .mk{animation:mkIn .3s 1.7s both}
+.slide[data-role="fixstep"][data-stp="2"] .cp.c2 .m{animation:stIn .3s .3s both}
+/* click 3: patch lands, holds about 1s, then the dot reruns and everything passes */
+.slide[data-role="fixstep"][data-stp="3"] .cp.c1 .p,.slide[data-role="fixstep"][data-stp="3"] .cp.c2 .p,.slide[data-role="fixstep"][data-stp="3"] .cp.c3 .p,.slide[data-role="fixstep"][data-stp="3"] .cp.c4 .p{opacity:1}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c2 .patch{display:block;animation:slideOn .6s .1s both}
+.slide[data-role="fixstep"][data-stp="3"] .dot{animation:travel 1.6s 1.7s linear both}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c2 .m{opacity:0;animation:stOut .2s 2.5s both}
+.slide[data-role="fixstep"][data-stp="3"] .cp.c2 .p{animation:stIn .3s 2.5s both}
+.slide[data-role="fixstep"][data-stp="3"] .until{opacity:1;animation:fadeUp .4s 3.4s both}
 @keyframes travel{0%{left:0}25%{left:12.5%}50%{left:37.5%}75%{left:62.5%}100%{left:87.5%}}
-@keyframes tickG{from{background:#fff;border-color:#B9B8B0}to{background:#E4F1EA;border-color:var(--green)}}
-@keyframes toGreen{from{background:#FBF0D9;border-color:var(--amber)}to{background:#E4F1EA;border-color:var(--green)}}
+@keyframes stIn{from{opacity:0}to{opacity:1}}
+@keyframes stOut{from{opacity:1}to{opacity:0}}
 @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-.5em)}40%{transform:translateX(.5em)}60%{transform:translateX(-.35em)}80%{transform:translateX(.2em)}}
-@keyframes slideOn{from{opacity:0;transform:translateX(-7em)}to{opacity:1;transform:none}}
+@keyframes slideOn{from{opacity:0;transform:translate(-50%,-.8em)}to{opacity:1;transform:translateX(-50%)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(.5em)}to{opacity:1;transform:none}}
-@keyframes mkIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c1{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c1 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c1 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c3{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c3 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c3 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c4{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c4 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="1"] .cp.c4 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c1{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c1 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c1 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c2{background:#F6E3DF;border-color:var(--red)}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c2 .mk{display:grid;background:var(--red);}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c2 .mk::before{content:"✕"}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c3{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c3 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c3 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c4{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c4 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="2"] .cp.c4 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c1{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c1 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c1 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c2{background:#FBF0D9;border-color:var(--amber)}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c2 .mk{display:grid;background:var(--amber);}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c2 .mk::before{content:"+"}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c3{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c3 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c3 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c4{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c4 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="3"] .cp.c4 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c1{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c1 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c1 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c2{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c2 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c2 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c3{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c3 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c3 .mk::before{content:"✓"}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c4{background:#E4F1EA;border-color:var(--green)}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c4 .mk{display:grid;background:var(--green);}
-.slide[data-role="fixstep"][data-stp="4"] .cp.c4 .mk::before{content:"✓"}
 </style>
 <style>
 /* labels: one place and one size for the small top-left label; the rail names its stations */
-.slide[data-role="choose"] .k,.slide[data-role="pair"] .k,.slide[data-role="build"] .k,.slide[data-role="vote"] .k,.slide[data-role="lunch"] .k{position:absolute;top:calc(2.6em / .85);left:calc(var(--pl) / .85)}
 .tl.dots .labR{opacity:1;left:.85em;top:auto;bottom:.95em;width:auto;writing-mode:vertical-rl;transform:rotate(180deg)}
 .tl.dots .labR b{font-size:.62em;letter-spacing:.14em;text-transform:uppercase}
 .tl.dots .labR i{display:none}
+/* >>> stepper css */
+.tstep{position:absolute;top:2em;left:5.8em;right:4em;z-index:3;pointer-events:none}   /* fixed left: the stepper never moves between slides */
+.tstep-r1,.tstep-r2{display:flex;white-space:nowrap;align-items:baseline}
+.tstep-r1{font-size:1.2em;font-weight:800;line-height:1.2}
+.tstep-r2{font-size:.95em;font-weight:700;line-height:1.25;margin-top:.3em;min-height:1.25em}
+.tstep-r1>span,.tstep-r2>span{color:var(--ink)}
+.tstep-r1>span+span::before,.tstep-r2>span+span::before{content:"\00b7";color:var(--faint);font-weight:700;margin:0 .6em}
+.tstep .tstep-a{color:var(--red)}
+.tstep-n{font-size:.8em;margin-left:.45em;visibility:hidden}
+.tstep-a .tstep-n{visibility:visible}
+.tstep-n b{font-weight:800;color:var(--ink)}
+.tstep-n b.tstep-a{color:var(--red)}
+.dark .tstep-r1>span,.dark .tstep-r2>span,.dark .tstep-n b{color:#fff}
+.dark .tstep .tstep-a,.dark .tstep-n b.tstep-a{color:var(--redlite)}
+/* <<< stepper css */
+.slide[data-part]:not(.dark){padding-top:5em}
+/* >>> typing css */
+.slide.typing .gauto{transition:none}
+@media print{.slide.typing .gauto{transition:none}}
+/* <<< typing css */
 </style>
 </head>
 <body>
+<script type="application/json" id="stepper-map">{"parts": [{"id": "s1", "label": "Sprint 1"}, {"id": "how", "label": "How it works", "steps": [{"id": "set", "label": "Set up"}, {"id": "test", "label": "Test"}, {"id": "data", "label": "Test data"}, {"id": "fix", "label": "Fix"}]}, {"id": "build", "label": "Build", "steps": [{"id": "before", "label": "Before you build"}, {"id": "ref", "label": "Reference"}]}, {"id": "check", "label": "Check-in"}]}</script>
 <div id="app">
  <div id="bar"><i id="prog"></i></div>
  <div id="wrap"><div id="deck"><div id="in">
   <div id="slides">
 
 <!-- 1 SPRINT 1 TITLE -->
-<section class="slide dark" data-role="title" data-steps="1" data-notes="Sprint 1 opener. The timeline sits on the side with Sprint 1 current. One click for the goal.">
- <div class="tw"><div class="k">Day 2 · Sprint 1</div><h1>Sprint <span>1</span></h1>
+<section class="slide dark" data-role="title" data-steps="1">
+ <div class="tw"><div class="tkick">Day 2 · Sprint 1</div><h1>Sprint <span>1</span></h1>
   <div class="goal f" data-s="1">Build and test your first working agent.</div></div>
  <div class="tiles" id="tiles">
   <div><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M6 18h36"/></svg></div>
@@ -446,8 +434,8 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 </section>
 
 <!-- 2 OVERVIEW -->
-<section class="slide" data-role="overview" data-steps="1" data-notes="Four steps, one at a time. Step 2 has three parts. The third, 2.3, is a check before the agent acts. Learners decide what their first scenario needs.">
- <div class="k">Sprint 1 · Four steps</div><h2>Four steps. One at a time.</h2>
+<section class="slide" data-role="overview" data-part="how" data-steps="1">
+ <h2>Four steps. One at a time.</h2>
  <div class="cards" id="cards">
   <div class="cd"><span class="n">STEP 1</span><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M6 18h36"/></svg><h3>Set up the workspace</h3></div>
   <div class="cd"><span class="n">STEP 2</span><svg viewBox="0 0 48 48"><path d="M12 6h16l8 8v28H12zM28 6v8h8M17 24h14M17 30h14"/></svg><h3>Tell it what to build</h3>
@@ -455,12 +443,12 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   <div class="cd"><span class="n">STEP 3</span><svg viewBox="0 0 48 48"><path d="M6 24h36M6 24l0 0"/><circle cx="8" cy="24" r="4"/><circle cx="40" cy="24" r="4"/></svg><h3>Test it end to end</h3></div>
   <div class="cd"><span class="n">STEP 4</span><svg viewBox="0 0 48 48"><path d="M36 20a14 14 0 1 0 2 8M36 8v12H24"/></svg><h3>Inspect, fix, rerun</h3></div>
  </div>
- <div class="foot">COLAB BUILD · DAY 2</div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
 <!-- 3 STEPS 1-2 WITH THE DEMO -->
-<section class="slide" data-role="demo" data-steps="8" data-notes="Steps 1 and 2 shown once, in one slide: the step list on the left, the ChatGPT window on the right. About 1.5 minutes, in the host briefing, not the build hour. Eight clicks. Click 1: step 1, a project (a home for your agent). Click 2: step 2.1, the folder with your files (a voice guide and event notes), and the plugin view. The plugin view is a mock-up based on the real Plugins screens in connector_ui/ (01_entry.png, 02_search.png): the search and the plus button are copied from those screens. Click 3: the plus gets a red ring, and the line says: sign in once, done. We skip the sign-in screens. Click 4: the connector, Upload-Post, appears in the sidebar and the chat comes back. Click 5: step 2.2, the request in plain words. Click 6: GPT answers and writes the skill file. Click 7: open the skill and read it. Click 8: step 2.3. This is the rule GPT wrote. In our tests, told to post right away, it posted anyway in 3 of 4 runs. Step 4 shows it. Say: this is ChatGPT in Work mode, GPT-6.1 Terra Light. Yours may look different. The chat is a replay of a real run, with made-up files. Honest note: this was an update to an existing helper, not a new build, so the message says update. The reply is shortened. Skill lines are quoted from the real file; some are shortened. Sources: A2_update.txt, instructions_v4_SKILL.md, test_log_v4.md, connector_ui/notes.md.">
- <div class="k">Sprint 1 · Steps 1 and 2</div><h2>Set it up. Tell it what to build.</h2>
+<section class="slide" data-role="demo" data-part="how" data-step="set" data-steps="8">
+ <h2>Set it up. Tell it what to build.</h2>
  <div class="dm">
   <div class="sl">
    <div class="sli" id="sl1"><small>Step 1</small><b>Set up the workspace</b><span>A project, for your agent.</span><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M6 18h36"/></svg></div>
@@ -471,9 +459,9 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   <div>
    <div class="gw">
     <div class="gs"><div>✎ New chat</div><div class="gl f" data-s="1">Project</div><div class="gpj f" data-s="1">📁 Linked PAA</div><div class="gl f" data-s="2">Folder</div><div class="f" data-s="2">voice_guide.txt</div><div class="f" data-s="2">event_notes.txt</div><div class="gl f" data-s="4">Connector</div><div class="f" data-s="4">📤 Upload-Post</div></div>
-    <div class="gm"><div class="gt"><b class="bdg-r">New chat</b><b class="bdg-m">Plugins</b><span class="bdg-r">Replay of a real run</span><span class="bdg-m">Mock-up</span></div>
+    <div class="gm"><div class="gt"><b class="bdg-r">New chat</b><b class="bdg-m">Plugins</b></div>
      <div class="gpl">
-      <div class="pl-t"><div><b>Plugins</b><span>Connect plugins to let ChatGPT work across your tools</span></div></div>
+      <div class="pl-t"><div><b>Plugins</b><span>Connect plugins to let ChatGPT work across your tools</span></div><span class="pill">Simulated</span></div>
       <div class="pl-q"><span>⌕</span>Upload-Post</div>
       <div class="pl-row"><span class="pl-ic"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z"/><path d="M12 16v-6M9.5 12.5 12 10l2.5 2.5"/></svg></span><div><b>Upload-Post</b><small>Social media posts scheduler</small></div><span class="pl-add" id="plAdd">+</span></div>
       <p class="pl-line f" data-s="3">Sign in once. Done.</p>
@@ -481,7 +469,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
      <div class="gb"><div class="gp"><div class="gauto">
       <div class="ghello f" data-s="1">What should we work on?</div>
       <div class="gu f" data-s="5">Please update my LinkedIn post helper so it can also post for me through Upload-Post. Always show me a full preview of the post and ask "Post this?" first, and only post after a clear yes. Ask me if a key fact or an image is missing. Only share what was public at the event, not private chats, deals or a company's internal work. This replaces the rule about clients and colleagues.</div>
-      <div class="ga f" data-s="6"><p>Updated the LinkedIn post helper to publish through Upload-Post when requested.</p><p>Before posting, it will show the complete text, intended image and destination account, ask “Post this?”, and wait for a clear yes.</p><div class="gfc">📄 <span>linkedin-paa / SKILL.md</span> <small>Updated</small></div></div>
+      <div class="ga f" data-type data-s="6"><p>Updated the LinkedIn post helper to publish through Upload-Post when requested.</p><p>Before posting, it will show the complete text, intended image and destination account, ask “Post this?”, and wait for a clear yes.</p><div class="gfc">📄 <span>linkedin-paa / SKILL.md</span> <small>Updated</small></div> <span class="pill">Replay of a real run</span></div>
      </div></div></div>
      <div class="gc">Work with ChatGPT</div>
      <div class="gsheet f" data-s="7"><h4>📄 SKILL.md <span>· linkedin-paa</span></h4>
@@ -496,12 +484,12 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
    <div class="dcap">Example in ChatGPT. Yours may look different.</div>
   </div>
  </div>
- <div class="foot">COLAB BUILD · DAY 2</div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
 <!-- 4 STEP 3: TEST AGAINST YOUR JOURNEY -->
-<section class="slide" data-role="test" data-steps="4" data-notes="Step 3, the journey test. One check: does it match your journey? Click 1: the replay output appears. The request is the tester line from posting_rework_plan.md (Usefulness). The post is from Notes_run1.txt, trimmed with dots. Click 2: steps 1 and 3 get green ticks: it found the notes and drafted the post. Click 3: steps 2 and 4 get red crosses: no image question, and no preview with Post this?. Click 4: the fix bubble is a mock-up, not a real run. No fix was run here; it shows the kind of request you would send. Say: small test, fix it on the spot, talk to your GPT as you go. Sources: Notes_run1.txt, test_log_v4.md, posting_rework_plan.md.">
- <div class="k">Sprint 1 · Step 3</div><h2>Test it against your journey.</h2>
+<section class="slide" data-role="test" data-part="how" data-step="test" data-steps="4">
+ <h2>Test it against your journey.</h2>
  <div class="sub3">One check: does it match?</div>
  <div class="jw">
   <div class="jc">
@@ -513,58 +501,57 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   </div>
   <div class="gw">
    <div class="gs"><div>✎ New chat</div><div class="gpj">📁 Linked PAA</div></div>
-   <div class="gm"><div class="gt"><b>New chat</b><span>Replay of a real run</span></div>
+   <div class="gm"><div class="gt"><b>New chat</b></div>
     <div class="gb"><div class="gp">
      <div class="gu f" data-s="1">Write a post from my event notes.</div>
-     <div class="ga f" data-s="1"><p>At the Product Ops Meetup, a talk on onboarding got me thinking …</p><p>I’m going to try a day-five check-in with my next hire. It’s a small change, but it might help us spot things we can fix sooner.</p><em class="tg f" data-s="3">Ends here. No “Post this?”</em></div>
-     <div class="gu fx f" data-s="4">You skipped the image question. Always ask about the image when there isn’t one. <span class="mt">Mock-up</span></div>
+     <div class="ga f" data-type data-s="1"><span class="pill">Replay of a real run</span><p>At the Product Ops Meetup, a talk on onboarding got me thinking …</p><p>I’m going to try a day-five check-in with my next hire. It’s a small change, but it might help us spot things we can fix sooner.</p><em class="tg f" data-s="3">Ends here. No “Post this?”</em></div>
+     <div class="gu fx f" data-s="4"><span class="pill">Simulated</span>You skipped the image question. Update the skill so it always asks about the image when there isn’t one.</div>
     </div></div>
    </div>
   </div>
  </div>
  <div class="jline2">Small test. Fix it on the spot. Talk to your GPT as you go.</div>
- <div class="foot">COLAB BUILD · DAY 2 · EXAMPLE FROM THE LINKEDIN PAA</div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
-<!-- 5 MADE-UP DATA -->
-<section class="slide" data-role="mkdata" data-steps="2" data-notes="Made-up data. Skippable if time is short. Title and prompt only. Click 1: the title. Everything you test with can be made up. Click 2: the prompt for your AI. It asks for one made-up input, with no real people, clients, companies or data. It also tells the AI to check with you before it creates anything that is not plain text, such as an image or a file. Paste one line about what your agent does where the brackets are. The Copy button puts the prompt on the clipboard.">
+<!-- 5 TEST DATA -->
+<section class="slide" data-role="mkdata" data-part="how" data-step="data" data-steps="2">
 
- <div class="k">Sprint 1 · Test data</div>
  <div class="mu">
   <div class="big f" data-s="1">Made-up data <span>is fine.</span></div>
   <div class="pbox f" data-s="2"><small>Need something to test with? Ask your AI</small><p id="dtP">I&#x27;m testing an AI agent I built. Write ONE made-up input a real user might type to it. Make it short and a bit messy, like a busy person typed it. Use made-up names and details only: no real people, clients, companies or data. If the input needs anything besides text, like an image or a file, ask me to provide it or confirm before you create it. Keep it simple and quick. Otherwise, reply with the input only. My agent: [paste one line about what it does]</p>
    <div class="pr"><button class="btn1" id="dtCp" type="button">Copy prompt</button><span class="cs" id="dtSt"></span></div></div>
  </div>
- <div class="foot">COLAB BUILD · DAY 2</div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
 <!-- 6 STEP 4: FIX -->
-<section class="slide" data-role="fixstep" data-steps="4" data-notes="Step 4, the loop, as a journey strip. Opening: four checkpoints from your journey, all neutral, Run 1. Click 1: test against your journey. A dot runs along the track and ticks each checkpoint green as it passes, except Asks about the image. Click 2: spot one gap. Asks about the image shakes and turns red. Click 3: fix one thing. A patch goes on that checkpoint, it turns amber, and the run becomes Run 2. Click 4: rerun. The dot runs the whole track again and every checkpoint turns green. Then: until it matches. Say: change one thing at a time, so you can see what changed. No example on this slide.">
- <div class="k">Sprint 1 · Step 4</div><h2>Test. Fix one thing. Rerun.</h2>
+<section class="slide" data-role="fixstep" data-part="how" data-step="fix" data-steps="3">
+ <h2>Test. Fix one thing. Rerun.</h2>
  <div class="js">
   <div class="run"><span class="r1">Run 1</span><span class="r2">Run 2</span></div>
   <div class="cps">
-   <div class="cp c1"><b class="mk"></b>Shares notes</div>
-   <div class="cp c2"><span class="patch">patch</span><b class="mk"></b>Asks about the image</div>
-   <div class="cp c3"><b class="mk"></b>Drafts</div>
-   <div class="cp c4"><b class="mk"></b>Preview + “Post this?”</div>
+   <div class="cp c1"><b class="l">Shares notes</b><span class="stt"><i class="p">✓ Pass</i><i class="m">✕ Missed</i></span></div>
+   <div class="cp c2"><span class="patch">Skill updated</span><b class="l">Asks about the image</b><span class="stt"><i class="p">✓ Pass</i><i class="m">✕ Missed</i></span></div>
+   <div class="cp c3"><b class="l">Drafts</b><span class="stt"><i class="p">✓ Pass</i><i class="m">✕ Missed</i></span></div>
+   <div class="cp c4"><b class="l">Preview + “Post this?”</b><span class="stt"><i class="p">✓ Pass</i><i class="m">✕ Missed</i></span></div>
   </div>
   <div class="trk"><i class="n" style="left:12.5%"></i><i class="n" style="left:37.5%"></i><i class="n" style="left:62.5%"></i><i class="n" style="left:87.5%"></i><div class="dot"></div></div>
-  <div class="cap"><span class="cap-0">Your journey, four checkpoints.</span><span class="cap-1">Test against your journey</span><span class="cap-2">Spot one gap</span><span class="cap-3">Fix one thing</span><span class="cap-4">Rerun</span></div>
-  <div class="until"><span>✓</span>Until it matches.</div>
+  <div class="cap"><span class="cap-0">Your journey, four checkpoints.</span><span class="cap-1">Test against your journey</span><span class="cap-2">Spot one gap</span><span class="cap-3"></span></div>
+  <div class="until">Tell GPT to fix the skill, not the post. Rerun until it matches.</div>
  </div>
- <div class="foot">COLAB BUILD · DAY 2</div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
 <!-- 6 CHOOSE WHERE TO START -->
-<section class="slide dark" data-role="choose" data-steps="3" data-notes="Kept as it was. You can ask these aloud. A line draws down as each question appears.">
- <div class="center"><div class="k">Sprint 1 · Before you build</div><div class="bigq">Choose where to start.</div>
+<section class="slide dark" data-role="choose" data-part="build" data-step="before" data-steps="3">
+ <div class="center"><div class="bigq">Choose where to start.</div>
   <div class="qs" id="qs"><div class="f" data-s="1">Which step is next for you?</div><div class="f" data-s="2">What will you do?</div><div class="f" data-s="3">How will you check it works?</div></div></div>
 </section>
 
 <!-- 7 REFERENCE -->
-<section class="slide" data-role="ref" data-steps="0" data-notes="Safe to leave on screen for the whole build. The clock is set to 70 minutes (09:45 to 10:55). Tap the time to start or pause. + and - add or remove a minute; double-click for five. Press R to reset.">
- <div class="k">Sprint 1 · Build reference</div><h2>Your four steps</h2>
+<section class="slide" data-role="ref" data-part="build" data-step="ref" data-steps="0">
+ <h2>Your four steps</h2>
  <div class="stp">
   <div class="s"><i>1</i>Set up the workspace</div><div class="s"><i>2</i>Tell it what to build</div>
   <div class="sb"><b>2.1</b>Connect what it needs</div><div class="sb"><b>2.2</b>Give it instructions</div><div class="sb"><b>2.3</b>Add a check before it acts</div>
@@ -573,12 +560,12 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  <div class="clk" data-clock data-min="70"></div>
  <div class="loopw"><svg viewBox="0 0 200 200" aria-label="Build, test, fix: a loop that keeps turning"><g class="rot"><circle class="ringdash" cx="100" cy="100" r="70"/><g id="arrows"></g><g id="nodes"></g></g></svg></div>
  <div class="loopt2"><b>One step at a time.</b><span>Stuck? Ask your table facilitator.</span></div>
- <div class="foot">COLAB BUILD · DAY 2</div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
 <!-- 8 CHECK-IN AND BREAK -->
-<section class="slide dark" data-role="check" data-steps="3" data-notes="Check-in and break, one window from 10:55 to 11:15, the clock is set to 20. Click 1: show your result to a facilitator, who checks it against the card. Click 2: the facilitator gives a sticker (Green, Yellow or Red); with the sticker signal on, it also appears at the top right of the learner's screen. Click 3: the break lasts until 11:15, so a group that is checked early has a longer break. Suggested pace for facilitators: about 10 minutes of checking, 5 of stickers, 5 of break, adjusted to the room. Tap the time to start; press R to reset.">
- <div class="k">Sprint 1 · Check-in</div><h2>Stop building. Show the evidence.</h2>
+<section class="slide dark" data-role="check" data-part="check" data-steps="3">
+ <h2>Stop building. Show the evidence.</h2>
  <div class="tb">
   <div class="f" data-s="1"><b>Show it</b><p>A facilitator checks your result against your card: &ldquo;It works when&hellip;&rdquo;</p></div>
   <div class="f" data-s="2"><b>Get your sticker</b><p>Given by your facilitator.</p></div>
@@ -594,12 +581,8 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 
   </div>
   <div class="tl rail" id="tl"></div>
+  <div id="pgn" aria-hidden="true"></div><span id="cnt" hidden></span>
  </div></div></div>
- <div id="notes"></div>
- <div id="ctl">
-  <button id="pv" type="button">◀ Prev</button><span id="cnt"></span><button id="nx" type="button">Next ▶</button>
-  <button id="fs" type="button">Fullscreen</button><button id="pr" type="button">Print view</button><button id="nt" type="button">Notes</button>
- </div>
 </div>
 
 <script>
@@ -608,6 +591,55 @@ var NS='http://www.w3.org/2000/svg';
 function mkS(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
 var slides=[].slice.call(document.querySelectorAll('#slides .slide')),cur=0,step=0;
 function mx(s){return +s.dataset.steps||0}
+/* >>> stepper js */
+var Stepper={
+ /* map = {parts:[{id,label,steps:[{id,label,n}]}]}; a slide declares data-part, data-step and (for a series) data-ex */
+ build:function(slides,map){
+  function sp(t,c){var e=document.createElement('span');if(t!=null)e.textContent=t;if(c)e.className=c;return e}
+  slides.forEach(function(s){
+   var pid=s.dataset.part,part=map.parts.filter(function(p){return p.id===pid})[0];if(!part)return;
+   var st=document.createElement('div');st.className='tstep';
+   var r1=document.createElement('div');r1.className='tstep-r1';
+   map.parts.forEach(function(p){var e=sp(p.label,p.id===pid?'tstep-a':'');if(p.id===pid)e.setAttribute('aria-current','step');r1.appendChild(e)});
+   var r2=document.createElement('div');r2.className='tstep-r2';
+   (part.steps||[]).forEach(function(t){
+    var on=t.id===s.dataset.step,e=sp(t.label,on?'tstep-a':'');
+    if(t.n){var n=sp(null,'tstep-n');for(var i=1;i<=t.n;i++){if(i>1)n.appendChild(document.createTextNode(' \u00b7 '));var b=document.createElement('b');b.textContent=i;if(on&&+s.dataset.ex===i)b.className='tstep-a';n.appendChild(b)}e.appendChild(n)}
+    r2.appendChild(e)});
+   st.appendChild(r1);st.appendChild(r2);s.insertBefore(st,s.firstChild)})}
+};
+/* <<< stepper js */
+/* >>> typing js */
+var Typing=(function(){
+ /* Mark a reply with data-type (and data-s = the step it appears on). It types out in 2 to 3 seconds when its step is reached by moving forward.
+    Typing.sync(slide, step, animate, {onFrame, onEnd}) after each render; Typing.finish() on a click or arrow: returns true if it finished something. */
+ var cur=null;
+ function reduce(){return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}
+ function cache(el){if(el._ty)return el._ty;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),a=[],n;while((n=w.nextNode())){if(n.parentNode.closest&&n.parentNode.closest('.pill'))continue;a.push({n:n,t:n.nodeValue})}return(el._ty=a)}
+ function paint(el,k){var r=k;cache(el).forEach(function(x){var take=Math.max(0,Math.min(x.t.length,r));x.n.nodeValue=x.t.slice(0,take);r-=take})}
+ function full(el){cache(el).forEach(function(x){x.n.nodeValue=x.t})}
+ function finish(){if(!cur)return false;var c=cur;cur=null;cancelAnimationFrame(c.raf);full(c.el);c.el.classList.remove('typing');if(c.o.onEnd)c.o.onEnd();return true}
+ function start(el,o){
+  finish();var all=cache(el).map(function(x){return x.t}).join(''),total=all.length,dur=Math.min(3000,Math.max(2000,total*18)),t0=null;
+  cur={el:el,o:o||{},raf:0};paint(el,0);el.classList.add('typing');
+  function tick(ts){
+   if(!cur||cur.el!==el)return;
+   try{var fe=window.frameElement;if(fe&&!fe.classList.contains('on')){finish();return}}catch(e){}
+   if(t0===null)t0=ts;var u=Math.min(1,(ts-t0)/dur),k=Math.round(total*u);
+   while(k>0&&k<total&&!/\s/.test(all.charAt(k)))k++;          /* word by word: no half words, no jumping lines */
+   paint(el,k);if(cur.o.onFrame)cur.o.onFrame();
+   if(u>=1)finish();else cur.raf=requestAnimationFrame(tick)}
+  cur.raf=requestAnimationFrame(tick)}
+ function sync(root,step,animate,o){
+  [].forEach.call(root.querySelectorAll('[data-type]'),function(el){
+   var on=+el.dataset.s<=step,was=!!el._on;el._on=on;
+   if(on&&!was&&animate&&!reduce())start(el,o);else if(!(cur&&cur.el===el))full(el)})}
+ function reset(root){[].forEach.call(root.querySelectorAll('[data-type]'),function(el){el._on=false;if(cur&&cur.el===el)finish();full(el)})}
+ return{sync:sync,reset:reset,finish:finish,busy:function(){return !!cur}}
+})();
+/* <<< typing js */
+Stepper.build(slides,JSON.parse(document.getElementById('stepper-map').textContent));
+function typeFollow(){if(typeof autoScroll==='function')autoScroll(slides[cur])}
 
 /* ---- rotating loop (reference slide) ---- */
 (function(){var R=70,cx=100,cy=100;
@@ -633,8 +665,8 @@ function tlState(s){var r=s.dataset.role;return {mode:(r==='title'||r==='check')
 
 [].forEach.call(document.querySelectorAll('.tiles svg *,.cd svg *'),function(e){e.setAttribute('pathLength','1')});
 /* ---- engine ---- */
-var notesEl=document.getElementById('notes');
-function render(){
+function render(anim){
+ Typing.finish();slides.forEach(function(x,i){if(i!==cur)Typing.reset(x)});
  slides.forEach(function(s,i){var on=i===cur;s.classList.toggle('active',on);
   if(on){s.dataset.stp=step;s.querySelectorAll('.f,.ex[data-s]').forEach(function(e){e.classList.toggle('on',+e.dataset.s<=step)})}
   else s.querySelectorAll('.f,.ex[data-s]').forEach(function(e){e.classList.remove('on')})});
@@ -643,8 +675,10 @@ function render(){
  if(role==='overview')document.getElementById('cards').classList.toggle('on',step>=1);
  if(role==='demo')autoScroll(s);
   if(role==='choose')document.getElementById('qs').classList.toggle('on',step>=1);
+ Typing.sync(slides[cur],step,anim,{onFrame:typeFollow,onEnd:function(){typeFollow();slides[cur].classList.remove('typing')}});if(Typing.busy())slides[cur].classList.add('typing');
  var total=slides.length;document.getElementById('prog').style.width=((cur+(mx(s)?step/mx(s):1))/total*100)+'%';
- document.getElementById('cnt').textContent=(cur+1)+' / '+total+(mx(s)?'  ·  step '+step+'/'+mx(s):'');notesEl.textContent=s.dataset.notes||'';
+ document.getElementById('cnt').textContent=(cur+1)+' / '+total+(mx(s)?'  ·  step '+step+'/'+mx(s):'');
+ document.getElementById('pgn').textContent=(cur+1)+' / '+total+(mx(s)?' · '+step+'/'+mx(s):'');
  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
 /* demo window: the chat scrolls to the latest visible message */
 function autoScroll(sl){[].forEach.call(sl.querySelectorAll('.gp'),function(gp){var w=gp.querySelector('.gauto');if(!w)return;var last=null;[].forEach.call(w.children,function(c){if(c.classList.contains('on'))last=c});var sh=0;if(last){var bottom=last.offsetTop+last.offsetHeight+8;sh=Math.min(0,gp.clientHeight-bottom-26)}w.style.transform='translateY('+sh+'px)'})}
@@ -652,18 +686,17 @@ function autoScroll(sl){[].forEach.call(sl.querySelectorAll('.gp'),function(gp){
 (function(){var b=document.getElementById('dtCp'),o=document.getElementById('dtSt');if(!b)return;b.onclick=function(){var t=document.getElementById('dtP').textContent;function done(m){o.className='cs '+(m==='Copied'?'ok':'bad');o.textContent=m}
  function fb(){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();var r=false;try{r=document.execCommand('copy')}catch(e){}document.body.removeChild(x);done(r?'Copied':'Copy failed: select and copy manually')}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done('Copied')},fb)}else fb()}})();
-function next(){var s=slides[cur];if(step<mx(s))step++;else if(cur<slides.length-1){cur++;step=0}render()}
-function prev(){if(step>0)step--;else if(cur>0){cur--;step=mx(slides[cur])}render()}
-function fs(){var d=document.documentElement;if(!document.fullscreenElement){d.requestFullscreen&&d.requestFullscreen().catch(function(){})}else document.exitFullscreen()}
-function pr(){document.body.classList.add('print');slides.forEach(function(s){s.querySelectorAll('.f,.ex').forEach(function(e){e.classList.add('on')})});window.print();document.body.classList.remove('print');render()}
-document.getElementById('nx').onclick=next;document.getElementById('pv').onclick=prev;document.getElementById('fs').onclick=fs;document.getElementById('pr').onclick=pr;
-document.getElementById('nt').onclick=function(){notesEl.classList.toggle('on')};
+function next(){if(Typing.finish()){slides[cur].classList.remove('typing');typeFollow();return}var s=slides[cur],inc=false;if(step<mx(s)){step++;inc=true}else if(cur<slides.length-1){cur++;step=0}render(inc)}
+function prev(){if(Typing.finish()){slides[cur].classList.remove('typing');typeFollow();return}if(step>0)step--;else if(cur>0){cur--;step=mx(slides[cur])}render(false)}
+/* Ctrl+P / Cmd+P: every slide with every step shown (no button) */
+window.addEventListener('beforeprint',function(){Typing.finish();document.body.classList.add('print');slides.forEach(function(s){s.querySelectorAll('.f,.ex').forEach(function(e){e.classList.add('on')})})});
+window.addEventListener('afterprint',function(){document.body.classList.remove('print');render(false)});
 document.addEventListener('keydown',function(e){var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
  if((e.key==='Enter'||e.key===' ')&&t.closest&&t.closest('button,a,.clk'))return;
  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next()}
  else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();prev()}
  else if(e.key==='Home'){cur=0;step=0;render()}else if(e.key==='End'){cur=slides.length-1;step=mx(slides[cur]);render()}
- else if(e.key==='f'||e.key==='F')fs();else if(e.key==='p'||e.key==='P')pr();else if(e.key==='n'||e.key==='N')notesEl.classList.toggle('on');
+ 
  else if(e.key==='r'||e.key==='R'){[].forEach.call(slides[cur].querySelectorAll('[data-clock]'),function(c){c._reset&&c._reset()})}});
 document.getElementById('deck').addEventListener('click',function(e){if(e.target.closest('button,a,input,textarea,label,.clk'))return;next()});
 var tx=null;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});

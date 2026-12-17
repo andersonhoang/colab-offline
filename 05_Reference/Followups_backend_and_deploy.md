@@ -1,5 +1,7 @@
 # Follow-ups: card data backend and Vercel deploy
 
+> **Superseded on 2026-12-17 by `03_Backend_Handoff/DEPLOY_PLAN_vercel_supabase.md`.** Read that file instead; this note is kept for history.
+
 Parked on 2026-12-17. To be picked up later, possibly by another AI. Do not start until the user asks.
 
 ## Why

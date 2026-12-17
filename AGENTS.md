@@ -9,7 +9,7 @@ For brainstorming CoLab workshop ideas in this project, read and apply [.agents/
 Three Claude chats work on this project. Each chat finds its role by its session name.
 
 - **Planner - Reviewer**: the only chat the user needs to talk to. It turns the user's requests into briefs, sends them to the right chat, reviews the results, and reports finished work or decisions to the user. It doesn't wait to be told which chat to use.
-- **Slide Editor**: edits deck files (`01_Deck/sections/*_part_review.html`, then `python 01_Deck/build/build_deck.py`).
+- **Slide Editor**: edits the section review files only (`01_Deck/sections/*_part_review.html`). It does not rebuild the full deck; `python 01_Deck/build/build_deck.py` runs only after the user agrees to the reviewed sections.
 - **Controlling PC**: anything inside the ChatGPT desktop app (looking at screens, test runs). Project "Linked PAA V2" only.
 
 Rules:
@@ -18,8 +18,8 @@ Rules:
 3. Planner - Reviewer reviews every result against this checklist before telling the user it's done:
    - every step of every changed slide, at 1280x720, waiting 2s before each screenshot;
    - the whole frame, not just the change: side rail, footer, edges, clipping, overlap;
-   - the built full deck (`01_Deck/CoLab_Day2_Deck.html`) as well as the section file;
-   - real-run text matched against the source files, and mock-ups labelled as mock-ups;
+   - the section file only; the full deck (`01_Deck/CoLab_Day2_Deck.html`) is rebuilt and checked once, after the user agrees;
+   - real-run text matched against the source files; no "Mock-up" labels on slides (the presenter says it aloud); "Replay of a real run" sits on real replies only, and invented parts sharing a window with a real replay get a matching "Simulated" pill;
    - leftover old wording (grep), console errors, and no small print.
 4. Wrong or incomplete work goes back to the same chat with specific fixes. After two send-backs on the same item, Planner - Reviewer takes it to the user.
 5. No commit or push without the user's yes. Before editing, back up to `01_Deck/trials/`. Never hand-edit `01_Deck/CoLab_Day2_Deck.html`.

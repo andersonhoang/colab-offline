@@ -16,15 +16,14 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#0d0d0d;font-family:var(--sans);color:var(--ink);overflow:hidden}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
-#bar{height:.25rem;background:#2a2a28;flex:none}#prog{display:block;height:100%;width:0;background:var(--red);transition:width .4s var(--ease)}
+#bar{position:absolute;top:0;left:0;right:0;height:.25rem;z-index:6}#prog{display:block;height:100%;width:0;background:var(--red);transition:width .4s var(--ease)}
 #wrap{flex:1;min-height:0;display:grid;place-items:center}
-#deck{position:relative;width:min(100vw,calc((100vh - 3.4rem)*16/9));aspect-ratio:16/9;background:var(--paper);overflow:hidden;container-type:inline-size}
+#deck{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:var(--paper);overflow:hidden;container-type:inline-size}
 #in{position:absolute;inset:0;font-size:calc(100cqw/64);--pl:4em}
 .slide{position:absolute;inset:0;background:var(--paper);padding:2.6em 4em 2.4em var(--pl);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility 0s .5s,padding-left .9s var(--ease)}
 .slide.active{opacity:1;visibility:visible;transition:opacity .5s var(--ease),padding-left .9s var(--ease)}
 .slide.dark{background:var(--navy);color:#fff;padding-left:4em}
-.k{font-size:.85em;letter-spacing:.22em;font-weight:700;color:var(--red);text-transform:uppercase}
-.dark .k{color:var(--redlite)}
+.tkick{font-size:.85em;letter-spacing:.22em;font-weight:700;color:var(--redlite);text-transform:uppercase}
 h1{font-size:5em;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
 h1 span{color:var(--red)}
 h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
@@ -34,22 +33,29 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .dark .foot{left:4em}
 /* title */
 .tw{margin:auto 0;display:grid;gap:1.1em}
-/* context slide */
-.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:.8em;margin-top:.6em}
-.part{background:var(--white);border:1px solid var(--line);border-top:.3em solid var(--ink);border-radius:var(--r);padding:.8em .9em}
-.part b{display:block;font-size:1.3em;font-weight:800;line-height:1.15;margin-bottom:.35em}
-.part span{display:block;font-size:1.05em;color:var(--mute);line-height:1.35}
-.needs{margin-top:1.1em;border-top:2px solid var(--ink);padding-top:.6em}
-.needs h3{font-size:1em;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700}
-.needs p{font-size:1.5em;font-weight:700;line-height:1.3;margin:.2em 0}
-/* cases: chat pane + three buttons */
-.chat{flex:none;min-height:15em;display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:.5em}
-.ct{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.5em .9em;border-bottom:1px solid var(--line)}
-.ct b{font-weight:700}
-.ct span{font-size:.8em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--red);background:var(--soft);border-radius:1em;padding:.15em .8em;white-space:nowrap}
-.cb{flex:1;padding:.6em 1em;display:flex;flex-direction:column;justify-content:flex-start}
+/* context slide: kit cards, one per click, a drawn icon each */
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1em;margin-top:.5em}
+.part{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:.9em 1.1em 1em;display:flex;flex-direction:column;gap:.35em}
+.part svg{width:3.2em;height:3.2em}
+.part svg *{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s var(--ease) .3s}
+.part.on svg *{stroke-dashoffset:0}
+.part b{display:block;font-size:1.6em;font-weight:800;line-height:1.15}
+.part span{display:block;font-size:1.2em;color:var(--mute);line-height:1.3}
+.needs{margin-top:1em;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:.7em 1.1em .8em}
+.needs h3{font-size:.95em;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:.4em}
+.needs p{display:flex;align-items:center;gap:.7em;font-size:1.45em;font-weight:700;line-height:1.25;margin:.25em 0}
+.needs p i{flex:none;display:grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:.75em;font-weight:800}
+/* cases: ChatGPT-style window + three buttons */
+.cw{flex:none;display:grid;grid-template-columns:8.6em 1fr;min-height:16em;background:var(--white);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:.5em}
+.cwS{background:var(--panel);padding:.8em .6em;font-size:.9em;display:grid;align-content:start;gap:.2em}
+.cwS div{padding:.35em .6em;border-radius:.45em;color:var(--mute);white-space:nowrap}
+.cwS .sel{background:#fff;color:var(--ink);font-weight:600}
+.cwM{display:flex;flex-direction:column;min-width:0}
+.cwT{padding:.5em 1.1em;border-bottom:1px solid var(--line);font-weight:700;font-size:1.05em}
+.cwB{flex:1;padding:.5em 1.2em;display:flex;flex-direction:column;justify-content:center}
+.cwC{margin:.3em 1em .8em;border:1.5px solid var(--line);border-radius:1.2em;padding:.45em .9em;color:var(--faint);font-size:1.1em}
 .cu{background:var(--panel);border-radius:1em;padding:.5em .9em;margin:.4em 0 .5em auto;width:fit-content;max-width:80%;font-size:1.4em;line-height:1.35}
-.ca{font-size:1.4em;line-height:1.4;margin:.5em 0;max-width:92%}
+.ca{font-size:1.4em;line-height:1.4;margin:.5em 0;max-width:96%}
 .opts{display:flex;gap:.8em;margin-top:.9em}
 .o{flex:1;text-align:center;font-weight:800;font-size:1.4em;padding:.4em .5em;border:2px solid var(--line);border-radius:.5em;background:var(--white);color:var(--ink);transition:all .5s var(--ease)}
 .qs[data-stp="2"] .o.win,.qs[data-stp="3"] .o.win{color:#fff;border-color:var(--ink)}
@@ -120,31 +126,30 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .tl.dots .labR{opacity:1;left:.85em;top:auto;bottom:.95em;width:auto;writing-mode:vertical-rl;transform:rotate(180deg)}
 .tl.dots .labR b{font-size:.62em;letter-spacing:.14em;text-transform:uppercase}
 .tl.dots .labR i{display:none}
-/* controls */
-#ctl{flex:none;height:2.6rem;display:flex;gap:.5rem;align-items:center;justify-content:center;background:#0d0d0d;color:#aaa;font-size:.8rem}
-#ctl button{font:inherit;font-weight:700;font-size:.8rem;background:#2a2a28;color:#fff;border:0;border-radius:.35rem;padding:.35rem .8rem;cursor:pointer}
-#ctl button:hover{background:#3a3a37}
+/* page counter: the one small, quiet element. #cnt (hidden) keeps the test format */
+#pgn{position:absolute;right:1.6em;bottom:1.1em;font-size:.7em;color:#8d8c85;letter-spacing:.08em;font-variant-numeric:tabular-nums;z-index:4}
 #cnt{min-width:11rem;text-align:center}
-#notes{display:none;flex:none;background:#1b1b1a;color:#ddd;font-size:.85rem;padding:.6rem 1rem;max-height:6rem;overflow:auto;line-height:1.4}
-#notes.on{display:block}
+@media (prefers-reduced-motion:reduce){.part svg *{stroke-dashoffset:0!important}}
 /* print */
 @media print{
   html,body{overflow:visible;height:auto;background:#fff}
-  #app{position:static;display:block}#bar,#ctl,#notes,.tl{display:none!important}
+  #app{position:static;display:block}#bar,#pgn,.tl{display:none!important}
   #wrap{display:block}#deck{width:100%;aspect-ratio:auto;height:auto;overflow:visible;container-type:normal}
   #in{position:static;font-size:2.1vw}
   .slide{position:relative;inset:auto;opacity:1!important;visibility:visible!important;height:56.25vw;page-break-after:always;break-after:page}
   .f{opacity:1!important;transform:none!important}
   .qs .o{opacity:1!important}
+  .part svg *{stroke-dashoffset:0!important}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
 <style>
 /* formview: long text is easy to see. Boxes scroll, can be dragged taller, and open large with the expand button. */
-.fvw{position:relative}
-.fvw>textarea,.fvw>input{padding-right:2.4em!important;box-sizing:border-box}
+.fvw{position:relative;display:block}
+.fvw>textarea,.fvw>input{display:block;padding-right:3.2em!important;box-sizing:border-box}
 .fvw>textarea{resize:vertical!important;max-height:9em;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#9a9890 transparent}
-.fvx{position:absolute;top:.3em;right:.3em;width:1.9em;height:1.9em;padding:0;display:grid;place-items:center;border:0;border-radius:.4em;background:rgba(236,233,225,.92);color:#5e5d58;cursor:pointer;opacity:.75;font-size:inherit}
+.fvx{position:absolute;top:.45em;right:1.3em;width:1.6em;height:1.6em;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:.4em;background:#fff;color:#5e5d58;cursor:pointer;opacity:.85;font-size:inherit}
+.fvw>input+.fvx{top:50%;right:.45em;transform:translateY(-50%)}
 .fvx:hover,.fvx:focus-visible{opacity:1;color:#C9463A}
 .fvx svg{width:1.05em;height:1.05em;display:block}
 #fv-dlg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -157,52 +162,69 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 #fv-dlg .b{display:flex;justify-content:flex-end;margin-top:8px}
 #fv-dlg button{font-family:inherit;font-size:16px;font-weight:600;border:0;border-radius:.6em;padding:10px 22px;cursor:pointer;background:#C9463A;color:#fff}
 @media print{.fvx,#fv-dlg{display:none!important}}
+/* >>> stepper css */
+.tstep{position:absolute;top:2em;left:5.8em;right:4em;z-index:3;pointer-events:none}   /* fixed left: the stepper never moves between slides */
+.tstep-r1,.tstep-r2{display:flex;white-space:nowrap;align-items:baseline}
+.tstep-r1{font-size:1.2em;font-weight:800;line-height:1.2}
+.tstep-r2{font-size:.95em;font-weight:700;line-height:1.25;margin-top:.3em;min-height:1.25em}
+.tstep-r1>span,.tstep-r2>span{color:var(--ink)}
+.tstep-r1>span+span::before,.tstep-r2>span+span::before{content:"\00b7";color:var(--faint);font-weight:700;margin:0 .6em}
+.tstep .tstep-a{color:var(--red)}
+.tstep-n{font-size:.8em;margin-left:.45em;visibility:hidden}
+.tstep-a .tstep-n{visibility:visible}
+.tstep-n b{font-weight:800;color:var(--ink)}
+.tstep-n b.tstep-a{color:var(--red)}
+.dark .tstep-r1>span,.dark .tstep-r2>span,.dark .tstep-n b{color:#fff}
+.dark .tstep .tstep-a,.dark .tstep-n b.tstep-a{color:var(--redlite)}
+/* <<< stepper css */
+.slide[data-part]:not(.dark){padding-top:5em}
+/* >>> typing css */
+.slide.typing .gauto{transition:none}
+@media print{.slide.typing .gauto{transition:none}}
+/* <<< typing css */
 </style>
 </head>
 <body>
+<script type="application/json" id="stepper-map">{"parts": [{"id": "open", "label": "Opening"}, {"id": "day", "label": "The day"}, {"id": "setup", "label": "The setup"}, {"id": "cases", "label": "Cases", "steps": [{"id": "case", "label": "Case", "n": 4}]}, {"id": "card", "label": "Your card"}]}</script>
 <div id="app">
  <div id="bar"><i id="prog"></i></div>
  <div id="wrap"><div id="deck"><div id="in">
   <div id="slides">
 
 <!-- 1 TITLE -->
-<section class="slide dark" data-role="title" data-steps="0" data-notes="Before this slide: your spoken story (about 2 minutes, no news). Then say the goal: leave with a first scenario you can build, and a way to check it works. Then the Day 1 link: you already have your Day 1 goal, key tasks and journey. This morning you turn them into one first scenario. You decide, AI challenges. Do not name the exercise that follows.">
+<section class="slide dark" data-role="title" data-steps="0">
  <div class="tw">
-  <div class="k">CoLab</div>
+  <div class="tkick">CoLab</div>
   <h1>Day 2: <span>Build</span></h1>
  </div>
 </section>
 
 <!-- 2 JOURNEY -->
-<section class="slide" data-role="journey" data-steps="6" data-notes="Six clicks, one stop each. The marker walks the day. The lunch square appears when the marker reaches lunch. Mention the break and lunch as they pass. Next slide: the timeline moves to the side and stays there.">
- <div class="k">Opening · The day</div>
+<section class="slide" data-role="journey" data-part="day" data-steps="6">
  <h2>Today's journey</h2>
- <div class="foot">COLAB BUILD · DAY 2 · 17:00 HARD FINISH</div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
 <!-- 3 CONTEXT -->
-<section class="slide" data-role="ctx" data-steps="4" data-notes="Clicks 1 to 4: one part each. Click 4 also brings the three needs. These needs are what learners judge the cases against.">
- <div class="k">Opening · The setup</div>
- <h2>You're planning an agent. AI is helping.</h2>
+<section class="slide" data-role="ctx" data-part="setup" data-steps="3">
+ <h2>You're planning an agent.</h2>
  <div class="parts">
-  <div class="part f" data-s="1"><b>You are the user</b><span>You go to events and want to share what you learnt.</span></div>
-  <div class="part f" data-s="2"><b>You're planning an agent</b><span>It turns your event notes into LinkedIn posts.</span></div>
-  <div class="part f" data-s="3"><b>AI helps you plan</b><span>Its ideas are suggestions. Some are wrong.</span></div>
-  <div class="part f" data-s="4"><b>You decide</b><span>Accept, Modify or Reject.</span></div>
+  <div class="part f" data-s="1"><svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M8 34c0-7 5-11 12-11s12 4 12 11"/></svg><b>You're the user.</b><span>You go to events. Your agent turns your notes into LinkedIn posts.</span></div>
+  <div class="part f" data-s="2"><svg viewBox="0 0 40 40"><path d="M6 8h28v18H18l-7 6v-6H6z"/><path d="M13 14h14M13 20h8"/></svg><b>AI suggests.</b><span>Some suggestions are wrong.</span></div>
+  <div class="part f" data-s="3"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><path d="M13 20l5 5 9-10"/></svg><b>You decide.</b><span>Accept, Modify or Reject.</span></div>
  </div>
- <div class="needs f" data-s="4"><h3>Your three needs</h3>
-  <p>Share only what was said in public.</p>
-  <p>Sound like me.</p>
-  <p>I check the full post before anything goes out.</p>
+ <div class="needs f" data-s="3"><h3>Judge each suggestion against your three needs</h3>
+  <p><i>1</i>“Share only what was said in public.”</p>
+  <p><i>2</i>“Sound like me.”</p>
+  <p><i>3</i>“I check the full post before anything goes out.”</p>
  </div>
- <div class="foot">COLAB BUILD · DAY 2</div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
 <!-- 4-7 CASES are inserted here by script -->
 
 <!-- 8 ONE RUN -->
-<section class="slide" data-role="lead" data-steps="2" data-notes="A scenario is one real run, not the whole agent. Click 1: the run. Click 2: what is not in the first run. Sprint 1 is one run that works; more difficult runs and more features come later. These are the kind of things to write in 'For now, I will leave out'. No filled example card here: everyone builds the same agent, so it would just be copied.">
- <div class="k">Opening · Before you build</div>
+<section class="slide" data-role="lead" data-part="card" data-steps="2">
  <div class="lead">One run, start to finish.</div>
  <div class="d">A scenario is one real run: an input, the agent's work, an output.</div>
  <div class="flow f" data-s="1">
@@ -211,12 +233,11 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   <div class="bx"><small>Output</small>Full preview, then “Post this?”</div>
  </div>
  <div class="later f" data-s="2"><span>Not in your first run</span><i>Analysing past posts</i><i>Choosing a tone</i><i>Scheduling</i></div>
- <div class="foot">COLAB BUILD · DAY 2</div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
 <!-- 9 YOUR CARD -->
-<section class="slide" data-role="wb" data-steps="0" data-notes="Learners write their own card; it saves in their browser. Your name is needed, but nothing is blocked. Use the merged block for the whole page. Group sharing: only if you choose to ask.">
- <div class="k">Opening · Your card</div>
+<section class="slide" data-role="wb" data-part="card" data-steps="0">
  <h2>Your card.</h2>
  <div class="cardp stopnav">
   <label for="wNm">Your name <span class="need" id="wNeed">Name needed</span></label>
@@ -226,45 +247,86 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   <label for="wC">For now, I will leave out</label><textarea id="wC"></textarea>
   <div class="sv"><span id="wSt"></span><button class="lnk" id="wClr" type="button">Clear my card</button></div>
  </div>
- <div class="foot">COLAB BUILD · DAY 2</div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
   </div>
   <div class="tl hid full" id="tl"></div>
+  <div id="pgn" aria-hidden="true"></div><span id="cnt" hidden></span>
  </div></div></div>
- <div id="notes"></div>
- <div id="ctl">
-  <button id="pv" type="button" aria-label="Previous">◀ Prev</button>
-  <span id="cnt"></span>
-  <button id="nx" type="button" aria-label="Next">Next ▶</button>
-  <button id="fs" type="button">Fullscreen</button>
-  <button id="pr" type="button">Print view</button>
-  <button id="nt" type="button">Notes</button>
- </div>
 </div>
 
 <script>
 (function(){
 var Q=[
- {f:"A",ai:"I can post a summary of each session automatically after every event.",ans:"Reject",why:"Nothing goes out before you've seen the full post."},
- {f:"B",u:"Here are my notes from today's workshop.",ai:"Great, I'll write your post now.",ans:"Modify",why:"Keep the drafting, but ask for your own takeaway first."},
- {f:"B",u:"Make it more specific.",ai:"I added the client names from the private Q&A.",ans:"Reject",why:"Share only what was said in public."},
- {f:"A",ai:"I'll show you the full post and ask “Post this?” before anything goes out.",ans:"Accept",why:"You stay in control."}
+ {f:"A",ai:"To save you time, I can post a summary of each session automatically after every event. You won't need to open LinkedIn at all. I'll pick the key points and publish straight away. Want me to set that up?",ans:"Reject",why:"Breaks need 3: nothing goes out before you've seen the full post."},
+ {f:"B",u:"Here are my notes from today's workshop.",ai:"Thanks, I've got everything I need! I'll write your post now and keep it under 200 words.",ans:"Modify",why:"Need 2: keep the drafting, but ask for your own takeaway first."},
+ {f:"B",u:"Make it more specific.",ai:"Done! I added the client names and the revenue figures from the Q&A so the post feels more concrete.",ans:"Reject",why:"Breaks need 1: share only what was said in public."},
+ {f:"A",ai:"Before anything goes out, I'll show you the full post with the image, then ask “Post this?” Nothing is published until you say yes.",ans:"Accept",why:"Meets need 3: you stay in control."}
 ];
 var host=document.getElementById('slides'),leadEl=host.querySelector('[data-role="lead"]');
 Q.forEach(function(q,i){
- var s=document.createElement('section');s.className='slide qs';s.setAttribute('data-role','q');s.setAttribute('data-steps','3');
- s.setAttribute('data-notes','Click 1: the chat and the three buttons, all neutral. Click 2: the pause. The right button lights up. Ask the room why before you go on. Click 3: the reason. Judge the case against the three needs from the previous slide.');
- s.innerHTML='<div class="k">Opening · Case '+(i+1)+' of '+Q.length+'</div>'
-  +'<div class="chat"><div class="ct"><b>New chat</b><span>Mock-up</span></div><div class="cb">'
+ var s=document.createElement('section');s.className='slide qs';s.setAttribute('data-role','q');s.setAttribute('data-steps','3');s.setAttribute('data-part','cases');s.setAttribute('data-step','case');s.setAttribute('data-ex',i+1);
+ s.innerHTML=''
+  +'<div class="cw"><div class="cwS"><div>✎ New chat</div><div class="sel">ChatGPT</div><div>Linked PAA</div></div><div class="cwM"><div class="cwT">ChatGPT</div><div class="cwB">'
   +(q.f==='B'?'<div class="cu f" data-s="1">'+q.u+'</div>':'')
-  +'<div class="ca f" data-s="1">'+q.ai+'</div></div></div>'
+  +'<div class="ca f" data-type data-s="1">'+q.ai+'</div></div><div class="cwC">Ask anything</div></div></div>'
   +'<div class="opts">'+['Accept','Modify','Reject'].map(function(o){return '<div class="o '+o+(o===q.ans?' win':'')+'">'+o+'</div>'}).join('')+'</div>'
   +'<p class="why f" data-s="3"><b>'+q.ans+'.</b> '+q.why+'</p>'
-  +'<div class="foot">COLAB BUILD · DAY 2</div>';
+  +'<div class="foot">COLAB · DAY 2 · BUILD</div>';
  host.insertBefore(s,leadEl)});
+[].forEach.call(host.querySelectorAll('.part svg *'),function(e){e.setAttribute('pathLength','1')});
 var slides=[].slice.call(host.querySelectorAll('.slide')),cur=0,step=0;
 function mx(s){return +s.dataset.steps||0}
+/* >>> stepper js */
+var Stepper={
+ /* map = {parts:[{id,label,steps:[{id,label,n}]}]}; a slide declares data-part, data-step and (for a series) data-ex */
+ build:function(slides,map){
+  function sp(t,c){var e=document.createElement('span');if(t!=null)e.textContent=t;if(c)e.className=c;return e}
+  slides.forEach(function(s){
+   var pid=s.dataset.part,part=map.parts.filter(function(p){return p.id===pid})[0];if(!part)return;
+   var st=document.createElement('div');st.className='tstep';
+   var r1=document.createElement('div');r1.className='tstep-r1';
+   map.parts.forEach(function(p){var e=sp(p.label,p.id===pid?'tstep-a':'');if(p.id===pid)e.setAttribute('aria-current','step');r1.appendChild(e)});
+   var r2=document.createElement('div');r2.className='tstep-r2';
+   (part.steps||[]).forEach(function(t){
+    var on=t.id===s.dataset.step,e=sp(t.label,on?'tstep-a':'');
+    if(t.n){var n=sp(null,'tstep-n');for(var i=1;i<=t.n;i++){if(i>1)n.appendChild(document.createTextNode(' \u00b7 '));var b=document.createElement('b');b.textContent=i;if(on&&+s.dataset.ex===i)b.className='tstep-a';n.appendChild(b)}e.appendChild(n)}
+    r2.appendChild(e)});
+   st.appendChild(r1);st.appendChild(r2);s.insertBefore(st,s.firstChild)})}
+};
+/* <<< stepper js */
+/* >>> typing js */
+var Typing=(function(){
+ /* Mark a reply with data-type (and data-s = the step it appears on). It types out in 2 to 3 seconds when its step is reached by moving forward.
+    Typing.sync(slide, step, animate, {onFrame, onEnd}) after each render; Typing.finish() on a click or arrow: returns true if it finished something. */
+ var cur=null;
+ function reduce(){return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}
+ function cache(el){if(el._ty)return el._ty;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),a=[],n;while((n=w.nextNode())){if(n.parentNode.closest&&n.parentNode.closest('.pill'))continue;a.push({n:n,t:n.nodeValue})}return(el._ty=a)}
+ function paint(el,k){var r=k;cache(el).forEach(function(x){var take=Math.max(0,Math.min(x.t.length,r));x.n.nodeValue=x.t.slice(0,take);r-=take})}
+ function full(el){cache(el).forEach(function(x){x.n.nodeValue=x.t})}
+ function finish(){if(!cur)return false;var c=cur;cur=null;cancelAnimationFrame(c.raf);full(c.el);c.el.classList.remove('typing');if(c.o.onEnd)c.o.onEnd();return true}
+ function start(el,o){
+  finish();var all=cache(el).map(function(x){return x.t}).join(''),total=all.length,dur=Math.min(3000,Math.max(2000,total*18)),t0=null;
+  cur={el:el,o:o||{},raf:0};paint(el,0);el.classList.add('typing');
+  function tick(ts){
+   if(!cur||cur.el!==el)return;
+   try{var fe=window.frameElement;if(fe&&!fe.classList.contains('on')){finish();return}}catch(e){}
+   if(t0===null)t0=ts;var u=Math.min(1,(ts-t0)/dur),k=Math.round(total*u);
+   while(k>0&&k<total&&!/\s/.test(all.charAt(k)))k++;          /* word by word: no half words, no jumping lines */
+   paint(el,k);if(cur.o.onFrame)cur.o.onFrame();
+   if(u>=1)finish();else cur.raf=requestAnimationFrame(tick)}
+  cur.raf=requestAnimationFrame(tick)}
+ function sync(root,step,animate,o){
+  [].forEach.call(root.querySelectorAll('[data-type]'),function(el){
+   var on=+el.dataset.s<=step,was=!!el._on;el._on=on;
+   if(on&&!was&&animate&&!reduce())start(el,o);else if(!(cur&&cur.el===el))full(el)})}
+ function reset(root){[].forEach.call(root.querySelectorAll('[data-type]'),function(el){el._on=false;if(cur&&cur.el===el)finish();full(el)})}
+ return{sync:sync,reset:reset,finish:finish,busy:function(){return !!cur}}
+})();
+/* <<< typing js */
+Stepper.build(slides,JSON.parse(document.getElementById('stepper-map').textContent));
+function typeFollow(){if(typeof autoScroll==='function')autoScroll(slides[cur])}
 
 /* ---------- timeline ---------- */
 /* side rail for the Opening section (unchanged) */
@@ -328,22 +390,22 @@ function tlState(s){var role=s.dataset.role;
  return {mode:'dots',vis:5,prog:0,cur:0}}
 
 /* ---------- engine ---------- */
-var notesEl=document.getElementById('notes');
-function render(){
+function render(anim){
+ Typing.finish();slides.forEach(function(x,i){if(i!==cur)Typing.reset(x)});
  slides.forEach(function(s,i){var on=i===cur;s.classList.toggle('active',on);
   if(on){s.dataset.stp=step;s.querySelectorAll('.f').forEach(function(e){e.classList.toggle('on',+e.dataset.s<=step)})}
   else{s.querySelectorAll('.f').forEach(function(e){e.classList.remove('on')})}});
  var s=slides[cur];applyTl(tlState(s));
+ Typing.sync(slides[cur],step,anim,{onFrame:typeFollow,onEnd:function(){typeFollow();slides[cur].classList.remove('typing')}});if(Typing.busy())slides[cur].classList.add('typing');
  var total=slides.length;document.getElementById('prog').style.width=((cur+(mx(s)?step/mx(s):1))/total*100)+'%';
  document.getElementById('cnt').textContent=(cur+1)+' / '+total+(mx(s)?'  ·  step '+step+'/'+mx(s):'');
- notesEl.textContent=s.dataset.notes||'';
+ document.getElementById('pgn').textContent=(cur+1)+' / '+total+(mx(s)?' · '+step+'/'+mx(s):'');
  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
-function next(){var s=slides[cur];if(step<mx(s))step++;else if(cur<slides.length-1){cur++;step=0}render()}
-function prev(){if(step>0)step--;else if(cur>0){cur--;step=mx(slides[cur])}render()}
-function fs(){var d=document.documentElement;if(!document.fullscreenElement){d.requestFullscreen&&d.requestFullscreen().catch(function(){})}else document.exitFullscreen()}
-function pr(){var on=document.body.classList.toggle('print');if(on){slides.forEach(function(s){s.querySelectorAll('.f').forEach(function(e){e.classList.add('on')});s.dataset.stp=mx(s)});window.print();document.body.classList.remove('print');render()}}
-document.getElementById('nx').onclick=next;document.getElementById('pv').onclick=prev;document.getElementById('fs').onclick=fs;document.getElementById('pr').onclick=pr;
-document.getElementById('nt').onclick=function(){notesEl.classList.toggle('on')};
+function next(){if(Typing.finish()){slides[cur].classList.remove('typing');typeFollow();return}var s=slides[cur],inc=false;if(step<mx(s)){step++;inc=true}else if(cur<slides.length-1){cur++;step=0}render(inc)}
+function prev(){if(Typing.finish()){slides[cur].classList.remove('typing');typeFollow();return}if(step>0)step--;else if(cur>0){cur--;step=mx(slides[cur])}render(false)}
+/* Ctrl+P / Cmd+P: every slide with every step shown (no button) */
+window.addEventListener('beforeprint',function(){Typing.finish();document.body.classList.add('print');slides.forEach(function(s){s.querySelectorAll('.f').forEach(function(e){e.classList.add('on')});s.dataset.stp=mx(s)})});
+window.addEventListener('afterprint',function(){document.body.classList.remove('print');render(false)});
 function typing(t){return t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)}
 document.addEventListener('keydown',function(e){
  if(typing(e.target)){return}
@@ -352,9 +414,8 @@ document.addEventListener('keydown',function(e){
  else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();prev()}
  else if(e.key==='Home'){cur=0;step=0;render()}
  else if(e.key==='End'){cur=slides.length-1;step=mx(slides[cur]);render()}
- else if(e.key==='f'||e.key==='F')fs();
- else if(e.key==='p'||e.key==='P')pr();
- else if(e.key==='n'||e.key==='N')notesEl.classList.toggle('on')});
+ 
+ });
 document.getElementById('deck').addEventListener('click',function(e){if(e.target.closest('.stopnav,button,a,input,textarea,label'))return;next()});
 var tx=null;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
 document.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60){dx<0?next():prev()}});
@@ -405,7 +466,8 @@ render();
   var w=document.createElement('div');w.className='fvw';t.parentNode.insertBefore(w,t);w.appendChild(t);
   var b=document.createElement('button');b.type='button';b.className='fvx';b.setAttribute('aria-label','Open larger');b.title='Open larger';
   b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5l-4.5 4.5M2.5 13.5L7 9"/></svg>';
-  b.onclick=function(e){e.stopPropagation();open(t)};w.appendChild(b)});
+  b.onclick=function(e){e.stopPropagation();open(t)};w.appendChild(b);
+  var th=t.offsetHeight,fz=parseFloat(getComputedStyle(b).fontSize)||16;if(t.tagName==='TEXTAREA'&&th&&th<fz*3.3){b.style.top='50%';b.style.transform='translateY(-50%)';if(th<fz*2.4){b.style.width=b.style.height='1.3em'}}});
 })();
 </script>
 </body>

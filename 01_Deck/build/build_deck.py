@@ -2,8 +2,8 @@
 
 Each section (Opening, Sprint 1, Sprint 2, Sprint 3, Present) is embedded as its own page inside one file, so the
 sections cannot clash and each keeps exactly what was reviewed. A small wrapper moves between them: Next on the last
-slide of a section goes to the first slide of the next, Prev goes back, and the slide counter and progress bar run
-across the whole day.
+slide of a section goes to the first slide of the next, Prev goes back, and the slide counter (bottom right) and progress line run
+across the whole day. There is no control bar: keys only.
 
 Run:  python build_deck.py      (from anywhere; paths are relative to this file)
 """
@@ -27,27 +27,25 @@ def must(s, old, new, label=''):
 
 
 def common(name, s):
-    # move across sections
-    s = must(s, "else if(cur<slides.length-1){cur++;step=0}render()}",
-             "else if(cur<slides.length-1){cur++;step=0}else if(window.parent!==window){parent.postMessage({t:'next'},'*');return}render()}", 'next')
-    s = must(s, "else if(cur>0){cur--;step=mx(slides[cur])}render()}",
-             "else if(cur>0){cur--;step=mx(slides[cur])}else if(window.parent!==window){parent.postMessage({t:'prev'},'*');return}render()}", 'prev')
-    # fullscreen belongs to the whole deck
-    s = must(s, "function fs(){var d=document.documentElement;", "function fs(){if(window.parent!==window){parent.postMessage({t:'fs'},'*');return}var d=document.documentElement;", 'fs')
-    # counter and progress run across the whole day
+    # move across sections (next() / prev() in the sections end with render(inc) / render(false))
+    s = must(s, "else if(cur<slides.length-1){cur++;step=0}render(inc)}",
+             "else if(cur<slides.length-1){cur++;step=0}else if(window.parent!==window){parent.postMessage({t:'next'},'*');return}render(inc)}", 'next')
+    s = must(s, "else if(cur>0){cur--;step=mx(slides[cur])}render(false)}",
+             "else if(cur>0){cur--;step=mx(slides[cur])}else if(window.parent!==window){parent.postMessage({t:'prev'},'*');return}render(false)}", 'prev')
+    # the counter (hidden #cnt and the quiet bottom-right #pgn) and the progress line run across the whole day
     s = must(s, "(cur+1)+' / '+total+", "(cur+1+(window.__off||0))+' / '+(window.__tot||total)+", 'cnt')
     s = must(s, "((cur+(mx(s)?step/mx(s):1))/total*100)", "(((window.__off||0)+cur+(mx(s)?step/mx(s):1))/(window.__tot||total)*100)", 'prog')
     # report position instead of writing to the page hash
     s = must(s, "try{history.replaceState(null,'','#'+(cur+1))}catch(e){}", "try{parent.postMessage({t:'pos',s:cur,st:step},'*')}catch(e){}", 'pos')
     # hooks for the wrapper, just before the first render
-    hook = ("window.__deck={goto:function(n,st){cur=Math.max(0,Math.min(slides.length-1,n));step=st==='last'?mx(slides[cur]):(st||0);render()}};\n"
+    hook = ("window.__deck={goto:function(n,st){cur=Math.max(0,Math.min(slides.length-1,n));step=st==='last'?mx(slides[cur]):(st||0);render(false)}};\n"
             "window.addEventListener('message',function(e){var d=e.data||{};"
-            "if(d.t==='meta'){window.__off=d.off;window.__tot=d.tot;render()}"
+            "if(d.t==='meta'){window.__off=d.off;window.__tot=d.tot;render(false)}"
             "else if(d.t==='goto'){window.__deck.goto(d.n,d.st)}"
             "else if(d.t==='key'){document.dispatchEvent(new KeyboardEvent('keydown',{key:d.k,bubbles:true}))}});\n"
             "try{parent.postMessage({t:'ready',n:slides.length},'*')}catch(e){}\n")
     s, n = re.subn(r"var h=parseInt\(location\.hash\.slice\(1\),10\);if\(h>0&&h<=slides\.length\)cur=h-1;\s*render\(\);",
-                   lambda m: hook + "render();", s)
+                   lambda m: hook + "render(false);", s)
     assert n == 1, name + ': init not found'
     old = "try{var a=new Audio('timer-beep.mp3');var p=a.play();if(p&&p.catch)p.catch(synth);a.addEventListener('error',synth)}catch(e){synth()}}"
     if old in s:
@@ -65,10 +63,7 @@ def sprint3(s):
 
 
 def present(s):
-    s = must(s, 'data-min="24"', 'data-min="15"')
-    s = must(s, 'Clock preset 24, about 4 minutes each for a table of six. Adjust the clock with the plus and minus buttons for your table size.',
-             'Clock preset 15 for the table presentations; the nomination follows.')
-    s = must(s, '<small>Each</small>About 4 minutes.', '<small>Time</small>Share it evenly.')
+    # the table-presentation slide and its clock patches are gone; nothing to change
     return s
 
 

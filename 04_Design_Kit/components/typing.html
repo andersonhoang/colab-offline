@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typing effect (GPT replies)</title>
+<!-- COMPONENT: Typing effect (GPT replies)
+Typing effect: a ChatGPT-style reply types out word by word over 2 to 3 seconds (any length). User messages appear at once.
+     Mark the reply: <div class="ga f" data-type data-s="2">...</div> (data-s = the step it appears on; inline marks and <br> survive).
+     After each render call Typing.sync(slide, step, animate, {onFrame: followScroll, onEnd: fn}); animate = true only when the step moved forward by one.
+     A click or arrow while typing: if(Typing.finish())return; (it completes the reply and does not advance). Going back or arriving later shows finished text.
+     Reduced motion shows the full text at once. The timer stops when the frame is hidden. Add class "typing" handling in CSS if your chat auto-scrolls.
+     Copy the CSS between the "component css" markers and the JS between the "component js" markers into the section file (sections stay single file and offline).
+     This file is a working mini-deck: open it, press Right / Left arrow. -->
+<style>
+:root{--paper:#F4F3EE;--panel:#E8E9E1;--white:#FBFBF8;--ink:#141414;--navy:#161616;--mute:#5E5D58;--faint:#9A9992;--line:#D6D5CD;--red:#C9463A;--redlite:#E58F84;--soft:#F3DDD8;--sans:"Inter","Segoe UI",system-ui,sans-serif;--ease:cubic-bezier(.2,.7,.2,1);--r:.8em}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d0d0d;font-family:var(--sans);color:var(--ink);overflow:hidden}
+#deck{position:absolute;left:50%;top:50%;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;transform:translate(-50%,-50%);background:var(--paper);overflow:hidden;container-type:inline-size}
+#in{position:absolute;inset:0;font-size:calc(100cqw/64);--pl:5.8em}
+.slide{position:absolute;inset:0;padding:5em 4em 2.4em var(--pl);display:flex;flex-direction:column;opacity:0;visibility:hidden}
+.slide.active{opacity:1;visibility:visible}.slide.dark{background:var(--navy);color:#fff}
+h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
+.f{opacity:0;transition:opacity .6s}.f.on{opacity:1}
+.ga{font-size:1.4em;line-height:1.35;margin:.5em 0;max-width:30em}.gu{background:var(--panel);border-radius:1em;padding:.5em .9em;margin:.5em 0 .5em auto;width:fit-content;font-size:1.4em}
+/* >>> component css */
+.slide.typing .gauto{transition:none}
+@media print{.slide.typing .gauto{transition:none}}
+/* <<< component css */
+</style></head><body>
+<div id="deck"><div id="in">
+<section class="slide active" data-steps="2"><h2>Typing</h2>
+ <div class="gu f" data-s="1">Write a post from my event notes.</div>
+ <div class="ga f" data-type data-s="2"><p>Which session was it, <b>what did you hear</b>, and what did you take away from it?</p><p>A few rough sentences are enough.</p></div>
+</section>
+</div></div>
+<script>
+(function(){
+var slides=[].slice.call(document.querySelectorAll('.slide')),cur=0,step=0;
+function mx(s){return +s.dataset.steps||0}
+/* >>> component js */
+var Typing=(function(){
+ /* Mark a reply with data-type (and data-s = the step it appears on). It types out in 2 to 3 seconds when its step is reached by moving forward.
+    Typing.sync(slide, step, animate, {onFrame, onEnd}) after each render; Typing.finish() on a click or arrow: returns true if it finished something. */
+ var cur=null;
+ function reduce(){return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}
+ function cache(el){if(el._ty)return el._ty;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),a=[],n;while((n=w.nextNode())){if(n.parentNode.closest&&n.parentNode.closest('.pill'))continue;a.push({n:n,t:n.nodeValue})}return(el._ty=a)}
+ function paint(el,k){var r=k;cache(el).forEach(function(x){var take=Math.max(0,Math.min(x.t.length,r));x.n.nodeValue=x.t.slice(0,take);r-=take})}
+ function full(el){cache(el).forEach(function(x){x.n.nodeValue=x.t})}
+ function finish(){if(!cur)return false;var c=cur;cur=null;cancelAnimationFrame(c.raf);full(c.el);c.el.classList.remove('typing');if(c.o.onEnd)c.o.onEnd();return true}
+ function start(el,o){
+  finish();var all=cache(el).map(function(x){return x.t}).join(''),total=all.length,dur=Math.min(3000,Math.max(2000,total*18)),t0=null;
+  cur={el:el,o:o||{},raf:0};paint(el,0);el.classList.add('typing');
+  function tick(ts){
+   if(!cur||cur.el!==el)return;
+   try{var fe=window.frameElement;if(fe&&!fe.classList.contains('on')){finish();return}}catch(e){}
+   if(t0===null)t0=ts;var u=Math.min(1,(ts-t0)/dur),k=Math.round(total*u);
+   while(k>0&&k<total&&!/\s/.test(all.charAt(k)))k++;          /* word by word: no half words, no jumping lines */
+   paint(el,k);if(cur.o.onFrame)cur.o.onFrame();
+   if(u>=1)finish();else cur.raf=requestAnimationFrame(tick)}
+  cur.raf=requestAnimationFrame(tick)}
+ function sync(root,step,animate,o){
+  [].forEach.call(root.querySelectorAll('[data-type]'),function(el){
+   var on=+el.dataset.s<=step,was=!!el._on;el._on=on;
+   if(on&&!was&&animate&&!reduce())start(el,o);else if(!(cur&&cur.el===el))full(el)})}
+ function reset(root){[].forEach.call(root.querySelectorAll('[data-type]'),function(el){el._on=false;if(cur&&cur.el===el)finish();full(el)})}
+ return{sync:sync,reset:reset,finish:finish,busy:function(){return !!cur}}
+})();
+/* <<< component js */
+function render(anim){slides.forEach(function(s,i){s.classList.toggle('active',i===cur);if(i===cur){s.querySelectorAll('.f').forEach(function(e){e.classList.toggle('on',+e.dataset.s<=step)});Typing.sync(s,step,anim,{})}})}
+function next(){if(Typing.finish())return;if(step<mx(slides[cur])){step++;render(true)}}
+function prev(){if(Typing.finish())return;if(step>0){step--;render(false)}}
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev()});
+render(false);
+})();
+</script></body></html>
