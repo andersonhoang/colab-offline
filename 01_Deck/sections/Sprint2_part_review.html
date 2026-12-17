@@ -133,13 +133,17 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .lnk{background:none;border:0;text-decoration:underline;color:var(--mute);font:inherit;cursor:pointer}
 .hint{font-size:1em;color:var(--mute);line-height:1.3;margin-top:.3em}
 .slide[data-role="card"].slide[data-part]:not(.dark){padding-top:4.6em}
-.slide[data-role="card"] .pw label{font-size:.85em;margin:.3em 0 .08em}
+.slide[data-role="card"] .pw label{display:flex;justify-content:space-between;align-items:baseline;gap:.6em;white-space:nowrap;font-size:.85em;margin:.3em 0 .08em}
 .slide[data-role="card"] .pw textarea{height:3.3em;line-height:1.2;padding-top:.3em;padding-bottom:.3em}
+.slide[data-role="card"] #kTask{height:4.6em}
 .slide[data-role="card"] .pw{padding:.55em 1em .5em}
 .slide[data-role="card"] .r2{display:grid;grid-template-columns:1fr 1fr;gap:.8em}
 .slide[data-role="card"] .r2 label{margin-top:.4em}
-.ft{font-size:.85em;line-height:1.25;color:var(--mute);margin-top:.15em}
-.ft[hidden]{display:none}
+.slide[data-role="card"] .sv,.slide[data-role="card"] .sv .lnk{font-size:.85em}
+.chip{font-size:1em;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 .6em;line-height:1.4}
+.chip[hidden]{display:none}
+.fnote{font-size:.85em;line-height:1.25;color:var(--mute);margin:.1em 0 .1em}
+.fnote[hidden]{display:none}
 .sv .btn{font-size:1.43em}
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:1em}
 .opw{display:flex;gap:1.2em;align-items:flex-end}
@@ -401,7 +405,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .mcb dd.em{color:var(--mute)}
 .mcn{font-size:1.4em;font-weight:800;margin-bottom:.3em}
 .mcw{font-size:1.1em;line-height:1.35;color:var(--mute)}
-.mcf{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:.9em;padding-top:.7em;border-top:1px solid var(--line);font-size:.95em;color:var(--mute)}
+.mcf{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:.9em;padding-top:.7em;border-top:1px solid var(--line);font-size:1.05em;color:var(--mute)}
 .mce{font-size:1.05em;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:.2em;padding:.2em .3em}
 @media print{#mcBtn,#mcOv{display:none!important}}
 /* <<< mycard css */
@@ -549,19 +553,19 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 <section class="slide" data-role="card" data-part="a" data-step="card" data-steps="0" data-mycard="mission">
  <h2 style="margin-bottom:.15em">Write the card. Hands off after that.</h2>
  <div class="wb stopnav">
-  <div class="pw"><h3>1 · Your agent</h3>
+  <div class="pw"><h3>1 · Your agent</h3><div class="fnote" id="kNote" hidden>From your card. Edit it to match what you built.</div>
    <div class="r2"><div><label for="kAgent">Agent</label><input type="text" id="kAgent" data-k="agent" placeholder="LinkedIn PAA" autocomplete="off"></div>
-   <div><label for="kNm">Your name or code</label><input type="text" id="kNm" data-k="nm" autocomplete="off"></div></div><div class="ft" data-for="nm" hidden>From your card. Edit it to match what you built.</div>
-   <label for="kUser">User: who is it for?</label><textarea id="kUser" data-k="user" placeholder="Who is it for?"></textarea><div class="ft" data-for="user" hidden>From your card. Edit it to match what you built.</div>
-   <label for="kTask">User journey</label><textarea id="kTask" data-k="task" placeholder="What the user does, step by step"></textarea><div class="ft" data-for="task" hidden>From your card. Edit it to match what you built.</div>
-   <label for="kScope">Out of scope</label><textarea id="kScope" data-k="scope" placeholder="What it doesn't do yet"></textarea><div class="ft" data-for="scope" hidden>From your card. Edit it to match what you built.</div>
+   <div><label for="kNm">Your name<span class="chip" data-for="nm" hidden>From your card</span></label><input type="text" id="kNm" data-k="nm" autocomplete="off"></div></div>
+   <label for="kUser">Who is it for?<span class="chip" data-for="user" hidden>From your card</span></label><textarea id="kUser" data-k="user" placeholder="Who is it for?"></textarea>
+   <label for="kTask">User journey<span class="chip" data-for="task" hidden>From your card</span></label><textarea id="kTask" data-k="task" placeholder="What the user does, step by step"></textarea>
+   <label for="kScope">Out of scope<span class="chip" data-for="scope" hidden>From your card</span></label><textarea id="kScope" data-k="scope" placeholder="What it doesn't do yet"></textarea>
   </div>
   <div class="pw"><h3>2 · What the tester gets</h3>
-   <label for="kIn">First input: the exact text the tester types first</label><textarea id="kIn" data-k="input" placeholder="The exact text the tester types first"></textarea>
+   <label for="kIn">First input</label><textarea id="kIn" data-k="input" placeholder="The exact text the tester types first"></textarea>
    <div class="sv"><button class="btn alt" id="kAi" type="button">Copy a prompt to fill the test fields</button><span id="kAis"></span></div>
    <div class="hint">Optional. Paste it in a separate chat, not your agent.</div>
-   <label for="kExp">Expected result: what a good reply looks like</label><textarea id="kExp" data-k="exp" placeholder="What a good reply looks like"></textarea><div class="ft" data-for="exp" hidden>From your card. Edit it to match what you built.</div>
-   <label for="kOff">Off limits: what it should never do</label><textarea id="kOff" data-k="off" placeholder="What it should never do"></textarea>
+   <label for="kExp">Expected result<span class="chip" data-for="exp" hidden>From your card</span></label><textarea id="kExp" data-k="exp" placeholder="What a good reply looks like"></textarea>
+   <label for="kOff">Off limits</label><textarea id="kOff" data-k="off" placeholder="What it should never do"></textarea>
    <div class="sv"><span id="kSt"></span><button class="lnk" id="kClr" type="button">Clear my card and log</button></div>
   </div>
  </div>
@@ -825,7 +829,7 @@ window.addEventListener('hashchange',function(){var n=parseInt(location.hash.sli
    if(from&&!edited[k]&&!f.value.trim()&&typeof O[from]==='string'&&O[from].trim()){S[k]=f.value=O[from];(S._fromCard=S._fromCard||{})[k]=true;changed=true}});
   tags();
   if(changed){S.updated=new Date().toISOString();wr(S);status()}}
- function tags(){[].forEach.call(document.querySelectorAll('.ft'),function(el){var k=el.dataset.for;el.hidden=!((S._fromCard||{})[k]&&!(S._openingEdited||{})[k])})}
+ function tags(){var any=false;[].forEach.call(document.querySelectorAll('.chip[data-for]'),function(el){var k=el.dataset.for;el.hidden=!((S._fromCard||{})[k]&&!(S._openingEdited||{})[k]);if(!el.hidden)any=true});document.getElementById('kNote').hidden=!any}
  window._refreshOpeningCarryover=refreshOpening;
  window.addEventListener('storage',function(e){if(e.key==='colab-day2::opening-card'||e.key===null)refreshOpening()});
  window.addEventListener('focus',refreshOpening);
