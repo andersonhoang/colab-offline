@@ -22,7 +22,7 @@ Rules:
    - real-run text matched against the source files; no "Mock-up" labels on slides (the presenter says it aloud); "Replay of a real run" sits on real replies only, and invented parts sharing a window with a real replay get a matching "Simulated" pill;
    - leftover old wording (grep), console errors, and no small print.
 4. Wrong or incomplete work goes back to the same chat with specific fixes. After two send-backs on the same item, Planner - Reviewer takes it to the user.
-5. No commit or push without the user's yes. Before editing, back up to `01_Deck/trials/`. Never hand-edit `01_Deck/CoLab_Day2_Deck.html`.
+5. Version control instead of backups: before a task's edits start, Planner - Reviewer commits the current tree as a checkpoint (standing yes from the user, 17 Dec 2026), so any change can be rolled back with git. Don't make backup copies in `01_Deck/trials/`. Other commits and every push still need the user's yes. Never hand-edit `01_Deck/CoLab_Day2_Deck.html`.
 6. Safety:
    - Never post, schedule or approve anything in Upload-Post or LinkedIn.
    - Never enter credentials, PINs or codes. Stop at any sign-in.

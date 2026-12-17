@@ -74,11 +74,11 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .later span{font-size:1em;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--red);margin-right:.4em}
 .later i{font-style:normal;font-size:1.15em;background:var(--panel);border-radius:2em;padding:.25em .9em}
 /* your card */
-.cardp{max-width:46em;width:100%;margin:0 auto;background:var(--white);border:1px solid var(--line);border-radius:.6em;padding:.9em 1.4em}
-.cardp label{display:flex;align-items:baseline;gap:.6em;font-size:1em;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:700;margin:.4em 0 .15em}
+.cardp{max-width:46em;width:100%;margin:0 auto;background:var(--white);border:1px solid var(--line);border-radius:.6em;padding:.75em 1.4em .7em}
+.cardp label{display:flex;align-items:baseline;gap:.6em;font-size:1em;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:700;margin:.3em 0 .1em}
 .cardp label:first-child{margin-top:0}
 .cardp textarea,.cardp input{width:100%;font:inherit;font-size:1.1em;border:1.5px solid var(--line);border-radius:.35em;padding:.4em .55em;background:#fff;color:var(--ink)}
-.cardp textarea{height:3.3em;resize:none}
+.cardp textarea{height:2.3em;resize:none}
 .slide[data-role="wb"] h2{margin-bottom:.15em}
 .cardp input.bad{border-color:var(--red);border-width:2px}
 .cardp textarea:focus,.cardp input:focus{outline:2px solid var(--red);border-color:var(--red)}
@@ -182,6 +182,34 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .slide.typing .gauto{transition:none}
 @media print{.slide.typing .gauto{transition:none}}
 /* <<< typing css */
+/* >>> mycard css */
+#mcBtn{font:inherit;position:absolute;top:3.2em;right:.8em;z-index:1000;width:1.8em;height:1.8em;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;border-radius:.5em}
+#mcBtn svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 .12em .18em rgba(20,20,20,.32));transition:filter .2s}
+#mcBtn:hover svg,#mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(20,20,20,.55))}
+#mcBtn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#in:has(.slide.active.dark) #mcBtn{color:#fff}
+#in:has(.slide.active.dark) #mcBtn svg{filter:drop-shadow(0 .12em .2em rgba(0,0,0,.75))}
+#in:has(.slide.active.dark) #mcBtn:hover svg,#in:has(.slide.active.dark) #mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(0,0,0,.95))}
+#mcOv{position:absolute;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(20,20,20,.5);color:var(--ink);font-family:"Inter","Segoe UI",system-ui,sans-serif}
+#mcOv.on{display:flex}
+.mcp{width:43em;max-width:92%;max-height:90%;overflow:auto;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:1em 1.4em 1.1em;text-align:left}
+.mch{display:flex;align-items:center;gap:1.2em;border-bottom:1px solid var(--line);margin-bottom:.8em}
+.mct{display:flex;gap:1.4em;flex:1}
+.mct button,.mcx,.mce{font:inherit;background:none;border:0;cursor:pointer;color:var(--mute)}
+.mct button{font-size:1.15em;font-weight:700;padding:.4em 0 .5em;margin-bottom:-1px;border-bottom:3px solid transparent}
+.mct button[aria-selected="true"]{color:var(--ink);font-weight:800;border-bottom-color:var(--red)}
+.mcx{font-size:1.1em;font-weight:700;padding:.3em .5em;border-radius:.4em}
+.mct button:focus-visible,.mcx:focus-visible,.mce:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mcb dl{display:grid;grid-template-columns:11em 1fr;gap:.5em 1em;align-items:baseline}
+.mcb dt{font-size:.85em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mcb dd{font-size:1.1em;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.mcb dd.em{color:var(--mute)}
+.mcn{font-size:1.4em;font-weight:800;margin-bottom:.3em}
+.mcw{font-size:1.1em;line-height:1.35;color:var(--mute)}
+.mcf{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:.9em;padding-top:.7em;border-top:1px solid var(--line);font-size:.95em;color:var(--mute)}
+.mce{font-size:1.05em;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:.2em;padding:.2em .3em}
+@media print{#mcBtn,#mcOv{display:none!important}}
+/* <<< mycard css */
 </style>
 </head>
 <body>
@@ -237,12 +265,13 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 </section>
 
 <!-- 9 YOUR CARD -->
-<section class="slide" data-role="wb" data-part="card" data-steps="0">
+<section class="slide" data-role="wb" data-part="card" data-steps="0" data-mycard="opening">
  <h2>Your card.</h2>
  <div class="cardp stopnav">
   <label for="wNm">Your name <span class="need" id="wNeed">Name needed</span></label>
   <input id="wNm" autocomplete="off">
-  <label for="wA">My first working scenario is</label><textarea id="wA"></textarea>
+  <label for="wWho">Who is it for?</label><textarea id="wWho"></textarea>
+  <label for="wA">What does it do for them?</label><textarea id="wA"></textarea>
   <label for="wB">It works when</label><textarea id="wB"></textarea>
   <label for="wC">For now, I will leave out</label><textarea id="wC"></textarea>
   <div class="sv"><span id="wSt"></span><button class="lnk" id="wClr" type="button">Clear my card</button></div>
@@ -426,7 +455,7 @@ window.addEventListener('hashchange',function(){var n=parseInt(location.hash.sli
  var KEY='colab-day2::opening-card',mem={},ok=true;
  function rd(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){ok=false;return mem}}
  function wr(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){ok=false;mem=o}}
- var F2={nm:document.getElementById('wNm'),a:document.getElementById('wA'),b:document.getElementById('wB'),c:document.getElementById('wC')};
+ var F2={nm:document.getElementById('wNm'),who:document.getElementById('wWho'),a:document.getElementById('wA'),b:document.getElementById('wB'),c:document.getElementById('wC')};
  var need=document.getElementById('wNeed');
  var d=rd();for(var k in F2)F2[k].value=d[k]||'';
  function refreshNeed(){var e=!F2.nm.value.trim();need.style.display=e?'inline':'none';F2.nm.classList.toggle('bad',e)}
@@ -436,7 +465,7 @@ window.addEventListener('hashchange',function(){var n=parseInt(location.hash.sli
  document.getElementById('wClr').onclick=function(){if(confirm('Clear your card on this laptop?')){for(var k in F2)F2[k].value='';save()}};
  document.getElementById('wSt').textContent=d.updated?'Restored from this laptop':'Not saved yet';
  refreshNeed();
- /* data shape for the later facilitator database: {nm,a,b,c,updated} under one key per learner */
+ /* data shape for the later facilitator database: {nm,who,a,b,c,updated} under one key per learner */
 })();
 
 var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=slides.length)cur=h-1;
@@ -469,6 +498,55 @@ render();
   b.onclick=function(e){e.stopPropagation();open(t)};w.appendChild(b);
   var th=t.offsetHeight,fz=parseFloat(getComputedStyle(b).fontSize)||16;if(t.tagName==='TEXTAREA'&&th&&th<fz*3.3){b.style.top='50%';b.style.transform='translateY(-50%)';if(th<fz*2.4){b.style.width=b.style.height='1.3em'}}});
 })();
+</script>
+<script>
+/* >>> mycard js */
+(function(){
+ var CARDS={
+  opening:{key:'colab-day2::opening-card',tab:'Opening card',where:'Opening, on the “Your card” slide',
+   fields:[['nm','Your name'],['who','Who is it for?'],['a','What does it do for them?'],['b','It works when'],['c','For now, I will leave out']]},
+  mission:{key:'colab-day2::mission-card',tab:'Mission card',where:'Sprint 2, on the “Write the card” slide',
+   fields:[['agent','Agent'],['nm','Your name or code'],['user','Who is it for?'],['task','User journey'],['scope','Out of scope'],['input','First input'],['exp','Expected result'],['off','Off limits']]}};
+ var ORDER=['opening','mission'],stage=document.getElementById('in')||document.body,cur='opening',data={};
+ var btn=document.createElement('button');btn.id='mcBtn';btn.type='button';btn.setAttribute('aria-label','My card');btn.title='My card';
+ btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.6"/><circle cx="8.6" cy="10.4" r="1.7"/><path d="M5.9 15.6c.6-1.5 1.6-2.2 2.7-2.2s2.1.7 2.7 2.2M14 9.6h4M14 12.4h4M14 15.2h2.6"/></svg>';
+ var ov=document.createElement('div');ov.id='mcOv';ov.className='stopnav';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','My card');
+ ov.innerHTML='<div class="mcp"><div class="mch"><div class="mct" role="tablist"></div><button class="mcx" type="button" aria-label="Close">Close</button></div><div class="mcb"></div></div>';
+ stage.appendChild(btn);stage.appendChild(ov);
+ var tabs=ov.querySelector('.mct'),body=ov.querySelector('.mcb');
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function read(k){try{return JSON.parse(localStorage.getItem(CARDS[k].key)||'{}')||{}}catch(e){return {}}}
+ function filled(k){var o=data[k];return CARDS[k].fields.some(function(f){return typeof o[f[0]]==='string'&&o[f[0]].trim()})}
+ function home(k){var s=[].slice.call(document.querySelectorAll('.slide'));for(var i=0;i<s.length;i++)if(s[i].dataset.mycard===k)return i+1;return 0}
+ function paint(){
+  tabs.innerHTML=ORDER.map(function(k){return '<button type="button" role="tab" data-k="'+k+'" aria-selected="'+(k===cur)+'">'+CARDS[k].tab+'</button>'}).join('');
+  var c=CARDS[cur],o=data[cur],h=home(cur),edit=h?'<button class="mce" type="button" data-edit="'+h+'">Edit</button>':'',html;
+  if(filled(cur)){
+   html='<dl>'+c.fields.map(function(f){var v=typeof o[f[0]]==='string'?o[f[0]].trim():'';return '<dt>'+f[1]+'</dt><dd'+(v?'':' class="em"')+'>'+(v?esc(v):'Empty')+'</dd>'}).join('')+'</dl>'+
+   '<div class="mcf"><span>Read-only.'+(h?' Change it on the slide.':'')+'</span>'+edit+'</div>'}
+  else{
+   html='<div class="mcn">Not filled in yet.</div><p class="mcw">You fill it in during '+c.where+'.</p>'+(h?'<div class="mcf"><span>It is on this slide set.</span>'+edit+'</div>':'')}
+  body.innerHTML=html}
+ function open(){for(var k in CARDS)data[k]=read(k);
+  var best='opening',bt='';ORDER.forEach(function(k){var t=filled(k)&&data[k].updated||'';if(t>bt){bt=t;best=k}});cur=best;paint();
+  ov.classList.add('on');var a=tabs.querySelector('[aria-selected="true"]');if(a)a.focus()}
+ function close(){ov.classList.remove('on');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
+ btn.addEventListener('click',function(e){e.stopPropagation();open()});
+ ov.addEventListener('click',function(e){e.stopPropagation();
+  if(e.target===ov||e.target.closest('.mcx')){close();return}
+  var t=e.target.closest('[role="tab"]');if(t){cur=t.dataset.k;paint();var a=tabs.querySelector('[aria-selected="true"]');if(a)a.focus();return}
+  var d=e.target.closest('[data-edit]');if(d){var n=+d.dataset.edit;close();location.hash='#'+n}});
+ ['touchstart','touchend','mousedown'].forEach(function(n){ov.addEventListener(n,function(e){e.stopPropagation()},{passive:true})});
+ window.addEventListener('keydown',function(e){
+  if(!ov.classList.contains('on'))return;
+  e.stopImmediatePropagation();
+  if(e.key==='Escape'){e.preventDefault();close();return}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();cur=ORDER[(ORDER.indexOf(cur)+(e.key==='ArrowRight'?1:ORDER.length-1))%ORDER.length];paint();var a=tabs.querySelector('[aria-selected="true"]');if(a)a.focus();return}
+  if(e.key!=='Tab'&&e.key!=='Enter'&&e.key!==' ')e.preventDefault()},true);
+ window.addEventListener('message',function(e){if(e.data&&e.data.type==='mycard-open')open()});
+ window.openMyCard=open;
+})();
+/* <<< mycard js */
 </script>
 </body>
 </html>
