@@ -334,20 +334,20 @@ var ST=[
  {n:'Opening',s:'Opening',t:'09:00'},
  {n:'Sprint 1',s:'Sprint 1',t:'09:45'},
  {n:'Sprint 2',s:'Sprint 2',t:'11:15'},
- {n:'Sprint 3',s:'Sprint 3',t:'13:40'},
- {n:'Present',s:'Present',t:'15:00'}
+ {n:'Sprint 3',s:'Sprint 3',t:'13:45'},
+ {n:'Present',s:'Present',t:'15:20'}
 ];
 var F=[0,.25,.5,.75,1],RS=[{f:.5+.25*.5,l:'Lunch 12:00'}];
-/* today's journey: stops at their real times, 09:00 to 15:00 */
+/* today's journey: stops at their real times, 09:00 to 15:20 */
 var JS=[
  {n:'Opening',t:'09:00',l:'Your plan card',f:0},
- {n:'Sprint 1',t:'09:45',l:'One run that matches your journey',f:.125},
- {n:'Sprint 2A',t:'11:15',l:'Find one real problem',f:.375},
- {n:'Sprint 2B',t:'13:00',l:'Fix it. Prove it.',f:.667},
- {n:'Sprint 3',t:'13:40',l:'1–2 meaningful features, outside feedback',f:.778},
- {n:'Present',t:'15:00',l:'Your agent, demonstrated',f:1}
+ {n:'Sprint 1',t:'09:45',l:'One run that matches your journey',f:.118},
+ {n:'Sprint 2A',t:'11:15',l:'Find one real problem',f:.355},
+ {n:'Sprint 2B',t:'13:00',l:'Fix it. Prove it.',f:.632},
+ {n:'Sprint 3',t:'13:45',l:'1–2 meaningful features, outside feedback',f:.75},
+ {n:'Present',t:'15:20',l:'Your agent, demonstrated',f:1}
 ];
-var JLUNCH={f:.5,l:'Lunch 12:00'};
+var JLUNCH={f:.474,l:'Lunch 12:00'};
 /* one entry per click: a station index, or 'L' for the lunch stop */
 var JSEQ=[0,1,2,'L',3,4,5];
 var tl=document.getElementById('tl');

@@ -372,7 +372,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 </style>
 </head>
 <body>
-<script type="application/json" id="stepper-map">{"parts": [{"id": "s2", "label": "Sprint 2"}, {"id": "a", "label": "Sprint 2A", "steps": [{"id": "look", "label": "What to look for"}, {"id": "facts", "label": "Facts", "n": 2}, {"id": "bound", "label": "Boundaries", "n": 2}, {"id": "use", "label": "Usefulness", "n": 2}, {"id": "card", "label": "Mission card"}, {"id": "test", "label": "Test"}]}, {"id": "lunch", "label": "Lunch"}, {"id": "b", "label": "Sprint 2B", "steps": [{"id": "read", "label": "Read your log"}, {"id": "prove", "label": "Prove it"}]}]}</script>
+<script type="application/json" id="stepper-map">{"parts": [{"id": "s2", "label": "Sprint 2"}, {"id": "a", "label": "Sprint 2A", "steps": [{"id": "look", "label": "What to look for"}, {"id": "facts", "label": "Facts", "n": 2}, {"id": "bound", "label": "Boundaries", "n": 2}, {"id": "use", "label": "Usefulness", "n": 2}, {"id": "card", "label": "Mission card"}, {"id": "test", "label": "Test"}]}, {"id": "lunch", "label": "Lunch"}, {"id": "b", "label": "Sprint 2B", "steps": [{"id": "read", "label": "Read your log"}, {"id": "prove", "label": "Prove it"}]}, {"id": "brk", "label": "Break"}]}</script>
 <div id="app">
  <div id="bar"><i id="prog"></i></div>
  <div id="wrap"><div id="deck"><div id="in">
@@ -598,7 +598,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 
 <!-- 15 LUNCH -->
 <section class="slide" data-role="lunch" data-part="lunch" data-steps="0">
- <div class="lu">
+ <div class="lu" id="luW">
   <div class="luh">Lunch</div>
   <div class="lub"><small>Back at</small><b id="luT">13:00</b></div>
   <div class="lud" id="luD"></div>
@@ -635,6 +635,17 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  </div>
  <div class="same2">Same words. Same order. <span>Only the agent changed.</span></div>
  <div class="clk" data-clock data-min="20"></div>
+ <div class="foot">COLAB · DAY 2 · BUILD</div>
+</section>
+
+<!-- 22 BREAK -->
+<section class="slide" data-role="break" data-part="brk" data-steps="0">
+ <div class="lu" id="bkW">
+  <h2 class="luh">Break.</h2>
+  <div class="lub"><small>Back at</small><b id="bkT">13:45</b></div>
+  <div class="lud" id="bkD"></div>
+  <div class="luc"><span>Move the return time</span><button type="button" data-d="-5">&minus;5</button><button type="button" data-d="-1">&minus;1</button><button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button></div>
+ </div>
  <div class="foot">COLAB · DAY 2 · BUILD</div>
 </section>
 
@@ -698,7 +709,7 @@ var Typing=(function(){
 Stepper.build(slides,JSON.parse(document.getElementById('stepper-map').textContent));
 
 /* ---- timeline: Opening and Sprint 1 done, Sprint 2 current ---- */
-var ST=[{s:'Opening',t:'09:00'},{s:'Sprint 1',t:'09:45'},{s:'Sprint 2',t:'11:15'},{s:'Sprint 3',t:'13:40'},{s:'Present',t:'15:00'}];
+var ST=[{s:'Opening',t:'09:00'},{s:'Sprint 1',t:'09:45'},{s:'Sprint 2',t:'11:15'},{s:'Sprint 3',t:'13:45'},{s:'Present',t:'15:20'}];
 var F=[0,.25,.5,.75,1],RS=[.5+.25*.5];
 var tl=document.getElementById('tl'),ln=document.createElement('div'),fl=document.createElement('div');ln.className='ln';fl.className='fl';tl.appendChild(ln);tl.appendChild(fl);
 var rsE=RS.map(function(){var a=document.createElement('div');a.className='rs';tl.appendChild(a);return a});
@@ -851,7 +862,16 @@ setInterval(function(){clocks.forEach(function(c){c.tick()})},250);
  try{var r=parseInt(localStorage.getItem(KEY),10);if(r>=START+5&&r<=900)back=r}catch(e){}
  function fmt(m){return two(Math.floor(m/60))+':'+two(m%60)}
  function show(){document.getElementById('luT').textContent=fmt(back);document.getElementById('luD').textContent='Lunch · '+fmt(START)+' to '+fmt(back)+' · '+(back-START)+' min'}
- [].forEach.call(document.querySelectorAll('.luc button'),function(b){b.onclick=function(){back=Math.max(START+5,Math.min(900,back+parseInt(b.dataset.d,10)));try{localStorage.setItem(KEY,String(back))}catch(e){}show()}});
+ [].forEach.call(document.querySelectorAll('#luW .luc button'),function(b){b.onclick=function(){back=Math.max(START+5,Math.min(900,back+parseInt(b.dataset.d,10)));try{localStorage.setItem(KEY,String(back))}catch(e){}show()}});
+ show();
+})();
+/* ---- break: return time can be moved (13:30 to 13:45 by default) ---- */
+(function(){
+ var KEY='colab-day2::break-at',START=810,back=825;
+ try{var r=parseInt(localStorage.getItem(KEY),10);if(r>=START+5&&r<=900)back=r}catch(e){}
+ function fmt(m){return two(Math.floor(m/60))+':'+two(m%60)}
+ function show(){document.getElementById('bkT').textContent=fmt(back);document.getElementById('bkD').textContent='Break · '+fmt(START)+' to '+fmt(back)+' · '+(back-START)+' min'}
+ [].forEach.call(document.querySelectorAll('#bkW .luc button'),function(b){b.onclick=function(){back=Math.max(START+5,Math.min(900,back+parseInt(b.dataset.d,10)));try{localStorage.setItem(KEY,String(back))}catch(e){}show()}});
  show();
 })();
 

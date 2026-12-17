@@ -562,7 +562,7 @@ Stepper.build(slides,JSON.parse(document.getElementById('stepper-map').textConte
 function typeFollow(){if(typeof autoScroll==='function')autoScroll(slides[cur])}
 
 /* ---- timeline: everything before Present done, Present current ---- */
-var ST=[{s:'Opening',t:'09:00'},{s:'Sprint 1',t:'09:45'},{s:'Sprint 2',t:'11:15'},{s:'Sprint 3',t:'13:40'},{s:'Present',t:'15:00'}];
+var ST=[{s:'Opening',t:'09:00'},{s:'Sprint 1',t:'09:45'},{s:'Sprint 2',t:'11:15'},{s:'Sprint 3',t:'13:45'},{s:'Present',t:'15:20'}];
 var F=[0,.25,.5,.75,1],RS=[.5+.25*.5];
 var tl=document.getElementById('tl'),ln=document.createElement('div'),fl=document.createElement('div');ln.className='ln';fl.className='fl';tl.appendChild(ln);tl.appendChild(fl);
 var rsE=RS.map(function(){var a=document.createElement('div');a.className='rs';tl.appendChild(a);return a});

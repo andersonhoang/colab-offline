@@ -614,20 +614,20 @@ var ST=[
  {n:&#x27;Opening&#x27;,s:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;},
  {n:&#x27;Sprint 1&#x27;,s:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;},
  {n:&#x27;Sprint 2&#x27;,s:&#x27;Sprint 2&#x27;,t:&#x27;11:15&#x27;},
- {n:&#x27;Sprint 3&#x27;,s:&#x27;Sprint 3&#x27;,t:&#x27;13:40&#x27;},
- {n:&#x27;Present&#x27;,s:&#x27;Present&#x27;,t:&#x27;15:00&#x27;}
+ {n:&#x27;Sprint 3&#x27;,s:&#x27;Sprint 3&#x27;,t:&#x27;13:45&#x27;},
+ {n:&#x27;Present&#x27;,s:&#x27;Present&#x27;,t:&#x27;15:20&#x27;}
 ];
 var F=[0,.25,.5,.75,1],RS=[{f:.5+.25*.5,l:&#x27;Lunch 12:00&#x27;}];
-/* today&#x27;s journey: stops at their real times, 09:00 to 15:00 */
+/* today&#x27;s journey: stops at their real times, 09:00 to 15:20 */
 var JS=[
  {n:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;,l:&#x27;Your plan card&#x27;,f:0},
- {n:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;,l:&#x27;One run that matches your journey&#x27;,f:.125},
- {n:&#x27;Sprint 2A&#x27;,t:&#x27;11:15&#x27;,l:&#x27;Find one real problem&#x27;,f:.375},
- {n:&#x27;Sprint 2B&#x27;,t:&#x27;13:00&#x27;,l:&#x27;Fix it. Prove it.&#x27;,f:.667},
- {n:&#x27;Sprint 3&#x27;,t:&#x27;13:40&#x27;,l:&#x27;1–2 meaningful features, outside feedback&#x27;,f:.778},
- {n:&#x27;Present&#x27;,t:&#x27;15:00&#x27;,l:&#x27;Your agent, demonstrated&#x27;,f:1}
+ {n:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;,l:&#x27;One run that matches your journey&#x27;,f:.118},
+ {n:&#x27;Sprint 2A&#x27;,t:&#x27;11:15&#x27;,l:&#x27;Find one real problem&#x27;,f:.355},
+ {n:&#x27;Sprint 2B&#x27;,t:&#x27;13:00&#x27;,l:&#x27;Fix it. Prove it.&#x27;,f:.632},
+ {n:&#x27;Sprint 3&#x27;,t:&#x27;13:45&#x27;,l:&#x27;1–2 meaningful features, outside feedback&#x27;,f:.75},
+ {n:&#x27;Present&#x27;,t:&#x27;15:20&#x27;,l:&#x27;Your agent, demonstrated&#x27;,f:1}
 ];
-var JLUNCH={f:.5,l:&#x27;Lunch 12:00&#x27;};
+var JLUNCH={f:.474,l:&#x27;Lunch 12:00&#x27;};
 /* one entry per click: a station index, or &#x27;L&#x27; for the lunch stop */
 var JSEQ=[0,1,2,&#x27;L&#x27;,3,4,5];
 var tl=document.getElementById(&#x27;tl&#x27;);
@@ -1407,7 +1407,7 @@ function typeFollow(){if(typeof autoScroll===&#x27;function&#x27;)autoScroll(sli
   mkS(&#x27;path&#x27;,{d:&#x27;M0 -8 L7 6 L-7 6 Z&#x27;,class:&#x27;ah&#x27;,transform:&#x27;translate(&#x27;+x+&#x27;,&#x27;+y+&#x27;) rotate(&#x27;+(a+180)+&#x27;)&#x27;},document.getElementById(&#x27;arrows&#x27;))})})();
 
 /* ---- timeline: Opening done, Sprint 1 current ---- */
-var ST=[{n:&#x27;Opening&#x27;,s:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;},{n:&#x27;Sprint 1&#x27;,s:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;},{n:&#x27;Sprint 2&#x27;,s:&#x27;Sprint 2&#x27;,t:&#x27;11:15&#x27;},{n:&#x27;Sprint 3&#x27;,s:&#x27;Sprint 3&#x27;,t:&#x27;13:40&#x27;},{n:&#x27;Present&#x27;,s:&#x27;Present&#x27;,t:&#x27;15:00&#x27;}];
+var ST=[{n:&#x27;Opening&#x27;,s:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;},{n:&#x27;Sprint 1&#x27;,s:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;},{n:&#x27;Sprint 2&#x27;,s:&#x27;Sprint 2&#x27;,t:&#x27;11:15&#x27;},{n:&#x27;Sprint 3&#x27;,s:&#x27;Sprint 3&#x27;,t:&#x27;13:45&#x27;},{n:&#x27;Present&#x27;,s:&#x27;Present&#x27;,t:&#x27;15:20&#x27;}];
 var F=[0,.25,.5,.75,1],RS=[.5+.25*.5];
 var tl=document.getElementById(&#x27;tl&#x27;),ln=document.createElement(&#x27;div&#x27;),fl=document.createElement(&#x27;div&#x27;);ln.className=&#x27;ln&#x27;;fl.className=&#x27;fl&#x27;;tl.appendChild(ln);tl.appendChild(fl);
 var rsE=RS.map(function(){var a=document.createElement(&#x27;div&#x27;);a.className=&#x27;rs&#x27;;tl.appendChild(a);return a});
@@ -1882,7 +1882,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
-&lt;script type=&quot;application/json&quot; id=&quot;stepper-map&quot;&gt;{&quot;parts&quot;: [{&quot;id&quot;: &quot;s2&quot;, &quot;label&quot;: &quot;Sprint 2&quot;}, {&quot;id&quot;: &quot;a&quot;, &quot;label&quot;: &quot;Sprint 2A&quot;, &quot;steps&quot;: [{&quot;id&quot;: &quot;look&quot;, &quot;label&quot;: &quot;What to look for&quot;}, {&quot;id&quot;: &quot;facts&quot;, &quot;label&quot;: &quot;Facts&quot;, &quot;n&quot;: 2}, {&quot;id&quot;: &quot;bound&quot;, &quot;label&quot;: &quot;Boundaries&quot;, &quot;n&quot;: 2}, {&quot;id&quot;: &quot;use&quot;, &quot;label&quot;: &quot;Usefulness&quot;, &quot;n&quot;: 2}, {&quot;id&quot;: &quot;card&quot;, &quot;label&quot;: &quot;Mission card&quot;}, {&quot;id&quot;: &quot;test&quot;, &quot;label&quot;: &quot;Test&quot;}]}, {&quot;id&quot;: &quot;lunch&quot;, &quot;label&quot;: &quot;Lunch&quot;}, {&quot;id&quot;: &quot;b&quot;, &quot;label&quot;: &quot;Sprint 2B&quot;, &quot;steps&quot;: [{&quot;id&quot;: &quot;read&quot;, &quot;label&quot;: &quot;Read your log&quot;}, {&quot;id&quot;: &quot;prove&quot;, &quot;label&quot;: &quot;Prove it&quot;}]}]}&lt;/script&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;stepper-map&quot;&gt;{&quot;parts&quot;: [{&quot;id&quot;: &quot;s2&quot;, &quot;label&quot;: &quot;Sprint 2&quot;}, {&quot;id&quot;: &quot;a&quot;, &quot;label&quot;: &quot;Sprint 2A&quot;, &quot;steps&quot;: [{&quot;id&quot;: &quot;look&quot;, &quot;label&quot;: &quot;What to look for&quot;}, {&quot;id&quot;: &quot;facts&quot;, &quot;label&quot;: &quot;Facts&quot;, &quot;n&quot;: 2}, {&quot;id&quot;: &quot;bound&quot;, &quot;label&quot;: &quot;Boundaries&quot;, &quot;n&quot;: 2}, {&quot;id&quot;: &quot;use&quot;, &quot;label&quot;: &quot;Usefulness&quot;, &quot;n&quot;: 2}, {&quot;id&quot;: &quot;card&quot;, &quot;label&quot;: &quot;Mission card&quot;}, {&quot;id&quot;: &quot;test&quot;, &quot;label&quot;: &quot;Test&quot;}]}, {&quot;id&quot;: &quot;lunch&quot;, &quot;label&quot;: &quot;Lunch&quot;}, {&quot;id&quot;: &quot;b&quot;, &quot;label&quot;: &quot;Sprint 2B&quot;, &quot;steps&quot;: [{&quot;id&quot;: &quot;read&quot;, &quot;label&quot;: &quot;Read your log&quot;}, {&quot;id&quot;: &quot;prove&quot;, &quot;label&quot;: &quot;Prove it&quot;}]}, {&quot;id&quot;: &quot;brk&quot;, &quot;label&quot;: &quot;Break&quot;}]}&lt;/script&gt;
 &lt;div id=&quot;app&quot;&gt;
  &lt;div id=&quot;bar&quot;&gt;&lt;i id=&quot;prog&quot;&gt;&lt;/i&gt;&lt;/div&gt;
  &lt;div id=&quot;wrap&quot;&gt;&lt;div id=&quot;deck&quot;&gt;&lt;div id=&quot;in&quot;&gt;
@@ -2108,7 +2108,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 
 &lt;!-- 15 LUNCH --&gt;
 &lt;section class=&quot;slide&quot; data-role=&quot;lunch&quot; data-part=&quot;lunch&quot; data-steps=&quot;0&quot;&gt;
- &lt;div class=&quot;lu&quot;&gt;
+ &lt;div class=&quot;lu&quot; id=&quot;luW&quot;&gt;
   &lt;div class=&quot;luh&quot;&gt;Lunch&lt;/div&gt;
   &lt;div class=&quot;lub&quot;&gt;&lt;small&gt;Back at&lt;/small&gt;&lt;b id=&quot;luT&quot;&gt;13:00&lt;/b&gt;&lt;/div&gt;
   &lt;div class=&quot;lud&quot; id=&quot;luD&quot;&gt;&lt;/div&gt;
@@ -2145,6 +2145,17 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
  &lt;/div&gt;
  &lt;div class=&quot;same2&quot;&gt;Same words. Same order. &lt;span&gt;Only the agent changed.&lt;/span&gt;&lt;/div&gt;
  &lt;div class=&quot;clk&quot; data-clock data-min=&quot;20&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;foot&quot;&gt;COLAB · DAY 2 · BUILD&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- 22 BREAK --&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;break&quot; data-part=&quot;brk&quot; data-steps=&quot;0&quot;&gt;
+ &lt;div class=&quot;lu&quot; id=&quot;bkW&quot;&gt;
+  &lt;h2 class=&quot;luh&quot;&gt;Break.&lt;/h2&gt;
+  &lt;div class=&quot;lub&quot;&gt;&lt;small&gt;Back at&lt;/small&gt;&lt;b id=&quot;bkT&quot;&gt;13:45&lt;/b&gt;&lt;/div&gt;
+  &lt;div class=&quot;lud&quot; id=&quot;bkD&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;luc&quot;&gt;&lt;span&gt;Move the return time&lt;/span&gt;&lt;button type=&quot;button&quot; data-d=&quot;-5&quot;&gt;&amp;minus;5&lt;/button&gt;&lt;button type=&quot;button&quot; data-d=&quot;-1&quot;&gt;&amp;minus;1&lt;/button&gt;&lt;button type=&quot;button&quot; data-d=&quot;1&quot;&gt;+1&lt;/button&gt;&lt;button type=&quot;button&quot; data-d=&quot;5&quot;&gt;+5&lt;/button&gt;&lt;/div&gt;
+ &lt;/div&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB · DAY 2 · BUILD&lt;/div&gt;
 &lt;/section&gt;
 
@@ -2208,7 +2219,7 @@ var Typing=(function(){
 Stepper.build(slides,JSON.parse(document.getElementById(&#x27;stepper-map&#x27;).textContent));
 
 /* ---- timeline: Opening and Sprint 1 done, Sprint 2 current ---- */
-var ST=[{s:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;},{s:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;},{s:&#x27;Sprint 2&#x27;,t:&#x27;11:15&#x27;},{s:&#x27;Sprint 3&#x27;,t:&#x27;13:40&#x27;},{s:&#x27;Present&#x27;,t:&#x27;15:00&#x27;}];
+var ST=[{s:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;},{s:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;},{s:&#x27;Sprint 2&#x27;,t:&#x27;11:15&#x27;},{s:&#x27;Sprint 3&#x27;,t:&#x27;13:45&#x27;},{s:&#x27;Present&#x27;,t:&#x27;15:20&#x27;}];
 var F=[0,.25,.5,.75,1],RS=[.5+.25*.5];
 var tl=document.getElementById(&#x27;tl&#x27;),ln=document.createElement(&#x27;div&#x27;),fl=document.createElement(&#x27;div&#x27;);ln.className=&#x27;ln&#x27;;fl.className=&#x27;fl&#x27;;tl.appendChild(ln);tl.appendChild(fl);
 var rsE=RS.map(function(){var a=document.createElement(&#x27;div&#x27;);a.className=&#x27;rs&#x27;;tl.appendChild(a);return a});
@@ -2361,7 +2372,16 @@ setInterval(function(){clocks.forEach(function(c){c.tick()})},250);
  try{var r=parseInt(localStorage.getItem(KEY),10);if(r&gt;=START+5&amp;&amp;r&lt;=900)back=r}catch(e){}
  function fmt(m){return two(Math.floor(m/60))+&#x27;:&#x27;+two(m%60)}
  function show(){document.getElementById(&#x27;luT&#x27;).textContent=fmt(back);document.getElementById(&#x27;luD&#x27;).textContent=&#x27;Lunch · &#x27;+fmt(START)+&#x27; to &#x27;+fmt(back)+&#x27; · &#x27;+(back-START)+&#x27; min&#x27;}
- [].forEach.call(document.querySelectorAll(&#x27;.luc button&#x27;),function(b){b.onclick=function(){back=Math.max(START+5,Math.min(900,back+parseInt(b.dataset.d,10)));try{localStorage.setItem(KEY,String(back))}catch(e){}show()}});
+ [].forEach.call(document.querySelectorAll(&#x27;#luW .luc button&#x27;),function(b){b.onclick=function(){back=Math.max(START+5,Math.min(900,back+parseInt(b.dataset.d,10)));try{localStorage.setItem(KEY,String(back))}catch(e){}show()}});
+ show();
+})();
+/* ---- break: return time can be moved (13:30 to 13:45 by default) ---- */
+(function(){
+ var KEY=&#x27;colab-day2::break-at&#x27;,START=810,back=825;
+ try{var r=parseInt(localStorage.getItem(KEY),10);if(r&gt;=START+5&amp;&amp;r&lt;=900)back=r}catch(e){}
+ function fmt(m){return two(Math.floor(m/60))+&#x27;:&#x27;+two(m%60)}
+ function show(){document.getElementById(&#x27;bkT&#x27;).textContent=fmt(back);document.getElementById(&#x27;bkD&#x27;).textContent=&#x27;Break · &#x27;+fmt(START)+&#x27; to &#x27;+fmt(back)+&#x27; · &#x27;+(back-START)+&#x27; min&#x27;}
+ [].forEach.call(document.querySelectorAll(&#x27;#bkW .luc button&#x27;),function(b){b.onclick=function(){back=Math.max(START+5,Math.min(900,back+parseInt(b.dataset.d,10)));try{localStorage.setItem(KEY,String(back))}catch(e){}show()}});
  show();
 })();
 
@@ -2788,7 +2808,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   &lt;div class=&quot;big&quot; style=&quot;font-size:5em;font-weight:900;line-height:1.02&quot;&gt;Add your &lt;span style=&quot;color:var(--redlite)&quot;&gt;feature.&lt;/span&gt;&lt;/div&gt;
   &lt;div style=&quot;font-size:1.9em;margin-top:.6em;max-width:16em;line-height:1.25&quot;&gt;Pick one feature. Build it.&lt;/div&gt;
  &lt;/div&gt;
- &lt;div class=&quot;clk&quot; data-clock data-min=&quot;30&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;clk&quot; data-clock data-min=&quot;20&quot;&gt;&lt;/div&gt;
 &lt;/section&gt;
 
 &lt;!-- 7 PREP YOUR PITCH --&gt;
@@ -2800,7 +2820,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
   &lt;div&gt;&lt;i&gt;3&lt;/i&gt;&lt;b&gt;What will you type in the demo?&lt;/b&gt;&lt;/div&gt;
   &lt;div&gt;&lt;i&gt;4&lt;/i&gt;&lt;b&gt;What&#x27;s new since Sprint 2?&lt;/b&gt;&lt;/div&gt;
  &lt;/div&gt;
- &lt;div class=&quot;clk&quot; data-clock data-min=&quot;10&quot;&gt;&lt;/div&gt;
+ &lt;div class=&quot;clk&quot; data-clock data-min=&quot;20&quot;&gt;&lt;/div&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB · DAY 2 · BUILD&lt;/div&gt;
 &lt;/section&gt;
 
@@ -2808,7 +2828,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 &lt;section class=&quot;slide&quot; data-role=&quot;conv&quot; data-part=&quot;conv&quot; data-steps=&quot;1&quot;&gt;
  &lt;h2&gt;Half stay and demo. Half roam and try.&lt;/h2&gt;
  &lt;div class=&quot;cvscene&quot;&gt;&lt;/div&gt;
- &lt;div class=&quot;cvcp&quot;&gt;&lt;div class=&quot;c1&quot;&gt;Two roam, two demo. Swap when the clock ends.&lt;/div&gt;&lt;div class=&quot;c2 f&quot; data-s=&quot;1&quot;&gt;Visit at least 3 tables.&lt;/div&gt;&lt;/div&gt;
+ &lt;div class=&quot;cvcp&quot;&gt;&lt;div class=&quot;c1&quot;&gt;20 min, 5 min to swap, 20 min.&lt;/div&gt;&lt;div class=&quot;c2 f&quot; data-s=&quot;1&quot;&gt;Visit at least 3 tables.&lt;/div&gt;&lt;/div&gt;
  &lt;div class=&quot;clk&quot; data-clock data-min=&quot;20&quot;&gt;&lt;/div&gt;
  &lt;div class=&quot;foot&quot;&gt;COLAB · DAY 2 · BUILD&lt;/div&gt;
 &lt;/section&gt;
@@ -2946,7 +2966,7 @@ Stepper.build(slides,JSON.parse(document.getElementById(&#x27;stepper-map&#x27;)
 function typeFollow(){if(typeof autoScroll===&#x27;function&#x27;)autoScroll(slides[cur])}
 
 /* ---- timeline: Opening, Sprint 1 and Sprint 2 done, Sprint 3 current ---- */
-var ST=[{s:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;},{s:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;},{s:&#x27;Sprint 2&#x27;,t:&#x27;11:15&#x27;},{s:&#x27;Sprint 3&#x27;,t:&#x27;13:40&#x27;},{s:&#x27;Present&#x27;,t:&#x27;15:00&#x27;}];
+var ST=[{s:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;},{s:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;},{s:&#x27;Sprint 2&#x27;,t:&#x27;11:15&#x27;},{s:&#x27;Sprint 3&#x27;,t:&#x27;13:45&#x27;},{s:&#x27;Present&#x27;,t:&#x27;15:20&#x27;}];
 var F=[0,.25,.5,.75,1],RS=[.5+.25*.5];
 var tl=document.getElementById(&#x27;tl&#x27;),ln=document.createElement(&#x27;div&#x27;),fl=document.createElement(&#x27;div&#x27;);ln.className=&#x27;ln&#x27;;fl.className=&#x27;fl&#x27;;tl.appendChild(ln);tl.appendChild(fl);
 var rsE=RS.map(function(){var a=document.createElement(&#x27;div&#x27;);a.className=&#x27;rs&#x27;;tl.appendChild(a);return a});
@@ -3695,7 +3715,7 @@ Stepper.build(slides,JSON.parse(document.getElementById(&#x27;stepper-map&#x27;)
 function typeFollow(){if(typeof autoScroll===&#x27;function&#x27;)autoScroll(slides[cur])}
 
 /* ---- timeline: everything before Present done, Present current ---- */
-var ST=[{s:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;},{s:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;},{s:&#x27;Sprint 2&#x27;,t:&#x27;11:15&#x27;},{s:&#x27;Sprint 3&#x27;,t:&#x27;13:40&#x27;},{s:&#x27;Present&#x27;,t:&#x27;15:00&#x27;}];
+var ST=[{s:&#x27;Opening&#x27;,t:&#x27;09:00&#x27;},{s:&#x27;Sprint 1&#x27;,t:&#x27;09:45&#x27;},{s:&#x27;Sprint 2&#x27;,t:&#x27;11:15&#x27;},{s:&#x27;Sprint 3&#x27;,t:&#x27;13:45&#x27;},{s:&#x27;Present&#x27;,t:&#x27;15:20&#x27;}];
 var F=[0,.25,.5,.75,1],RS=[.5+.25*.5];
 var tl=document.getElementById(&#x27;tl&#x27;),ln=document.createElement(&#x27;div&#x27;),fl=document.createElement(&#x27;div&#x27;);ln.className=&#x27;ln&#x27;;fl.className=&#x27;fl&#x27;;tl.appendChild(ln);tl.appendChild(fl);
 var rsE=RS.map(function(){var a=document.createElement(&#x27;div&#x27;);a.className=&#x27;rs&#x27;;tl.appendChild(a);return a});
