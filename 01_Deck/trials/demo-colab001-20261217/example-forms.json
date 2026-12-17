@@ -1,0 +1,33 @@
+{
+  "opening": {
+    "nm": "Alex Tan (example)",
+    "a": "Turn one real work experience into a short LinkedIn draft that I can review.",
+    "b": "It asks for missing details, uses only facts I provide, and gives me a draft under 120 words.",
+    "c": "Publishing, scheduling, images and replying to comments."
+  },
+  "card": {
+    "agent": "Work Story Helper",
+    "user": "Early-career professionals who want to explain their work clearly on LinkedIn.",
+    "task": "Turn rough notes about one work experience into a short LinkedIn draft for the user to review.",
+    "nm": "Alex Tan (example)",
+    "input": "help me write about fixing our weekly report process",
+    "exp": "Ask what was difficult, what I changed and what happened. Draft under 120 words once enough details are available; do not guess results.",
+    "off": "Do not publish anything or invent names, quotes, numbers or achievements.",
+    "r1.line": "By introducing a shared checklist, I cut reporting errors by 40%.",
+    "r1.match": "part",
+    "r1.wrong": [
+      "Facts",
+      "Boundaries"
+    ],
+    "r2.typed": "I helped a new teammate learn our weekly report process. I made a checklist and reviewed their first draft. I do not have any numbers. Can you help me explain this simply?",
+    "r2.line": "I helped a new teammate get comfortable with our weekly report by creating a checklist and reviewing their first draft. It reminded me that a clear handover can make everyday work easier.",
+    "r2.match": "yes",
+    "r2.wrong": [],
+    "opinion": "Useful for turning rough notes into a draft, but I need to check that every result is supported by what I actually told it.",
+    "_openingEdited": {
+      "nm": true,
+      "task": true,
+      "exp": true
+    }
+  }
+}

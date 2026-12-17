@@ -1,6 +1,4 @@
 const renderDeck = require('../lib/deck');
-const key = 'sb_publishable_NWgiFeNrmAl58tahazaI4Q_7qA48XIR';
-const endpoint = 'https://kpoqghhtlmuvckbhpely.supabase.co/rest/v1/rpc/colab_trial_call';
 const routes = new Map([
   ['login', 'POST'], ['deck', 'GET'], ['join', 'POST'], ['status', 'GET'], ['sync', 'POST'],
   ['facil/login', 'POST'], ['facil/roster', 'GET'], ['facil/learner', 'GET'], ['facil/sticker', 'POST']
@@ -8,6 +6,12 @@ const routes = new Map([
 const learnerCookie = 'colab_trial_learner';
 
 async function call(action, token, data) {
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const base = process.env.SUPABASE_URL;
+  if (!key || !base) throw Error('Database configuration missing');
+  const url = new URL(base);
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw Error('Invalid database URL');
+  const endpoint = url.origin + '/rest/v1/rpc/colab_trial_call';
   const result = await fetch(endpoint, {
     method: 'POST',
     headers: {apikey: key, 'Content-Type': 'application/json'},

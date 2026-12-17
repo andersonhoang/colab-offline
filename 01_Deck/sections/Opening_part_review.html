@@ -430,7 +430,7 @@ window.addEventListener('hashchange',function(){var n=parseInt(location.hash.sli
  var need=document.getElementById('wNeed');
  var d=rd();for(var k in F2)F2[k].value=d[k]||'';
  function refreshNeed(){var e=!F2.nm.value.trim();need.style.display=e?'inline':'none';F2.nm.classList.toggle('bad',e)}
- function save(){var o={};for(var k in F2)o[k]=F2[k].value;o.updated=new Date().toISOString();wr(o);
+ function save(){var o=rd();for(var k in F2)o[k]=F2[k].value;o.updated=new Date().toISOString();wr(o);
   document.getElementById('wSt').innerHTML=ok?'<span class="ok">Saved on this laptop</span>':'<span class="bad">Not saved: this browser blocks storage. Keep this tab open.</span>';refreshNeed()}
  for(var k3 in F2)F2[k3].addEventListener('input',save);
  document.getElementById('wClr').onclick=function(){if(confirm('Clear your card on this laptop?')){for(var k in F2)F2[k].value='';save()}};

@@ -1,0 +1,44 @@
+{
+  "row": {
+    "id": "colab001",
+    "seen": "2026-12-17T05:31:50.694915+00:00",
+    "forms": {
+      "card": {
+        "nm": "",
+        "exp": "",
+        "off": "",
+        "task": "",
+        "user": "",
+        "agent": "",
+        "input": "",
+        "opinion": "",
+        "r1.line": "testing pastea",
+        "r2.line": "",
+        "updated": "2026-12-08T07:36:48.309Z",
+        "r2.typed": "ouiuoiu"
+      },
+      "opening": {
+        "a": "A agent to summarize my ",
+        "b": "kjh",
+        "c": "mnbmnb",
+        "nm": "",
+        "acc": "",
+        "mod": "",
+        "rej": "",
+        "updated": "2026-12-08T07:06:15.472Z"
+      }
+    },
+    "typed": "2026-12-08T07:36:52.766967+00:00",
+    "run_id": "93022933-d44a-4970-af81-3fa3b54099d4",
+    "stickers": {
+      "s1": {
+        "at": "2026-12-08T07:11:49.639942+00:00",
+        "by": "facil001",
+        "color": "green"
+      }
+    },
+    "sticker_version": "2026-12-08T07:11:49.639954+00:00"
+  },
+  "form_fingerprint": "ea8f54df0fbe945975a0f3112b7455e7",
+  "other_rows_fingerprint": "318ca8e919034e5218ecd85166eeb045"
+}

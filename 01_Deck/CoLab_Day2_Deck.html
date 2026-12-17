@@ -76,7 +76,8 @@ window.addEventListener('hashchange',function(){if(ready===F().length)start()});
       Q[decodeURIComponent(kv[0])] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
     });
   } catch (e) {}
-  var MOCK = Q.mock === '1';
+  var TRIAL = window.colabTrial || null;
+  var MOCK = !TRIAL && Q.mock === '1';
   var API = (CFG.api || '').replace(/\/+$/, '');
   if (!API && !MOCK) return;
 
@@ -97,7 +98,9 @@ window.addEventListener('hashchange',function(){if(ready===F().length)start()});
 
   var L = null;
   try { L = JSON.parse(ld(K_L) || 'null'); } catch (e) { L = null; }
+  if (TRIAL) L = { id: TRIAL.id };
   var status = null, offline = false, fails = 0, since = '', timer = 0, pulseUntil = 0, pulseTo = 0;
+  var answered = false, lastPollAt = 0, pollBusy = false;
   var badge, dlg, inp, err;
 
   /* ---- transport (real or mock) ---- */
@@ -133,7 +136,7 @@ window.addEventListener('hashchange',function(){if(ready===F().length)start()});
   /* ---- badge ---- */
   function render() {
     if (!badge) return;
-    if (!L) { badge.style.display = 'none'; return; }
+    if (!L || !answered) { badge.style.display = 'none'; return; }
     var pulsing = Date.now() < pulseUntil;
     badge.style.display = 'flex';
     if (status && COL[status.color]) {
@@ -164,30 +167,43 @@ window.addEventListener('hashchange',function(){if(ready===F().length)start()});
     }
   }
   function poll() {
-    if (!L || document.hidden) return;
+    if (!L || document.hidden || pollBusy) return;
+    var frame = document.querySelector('#p1.on'), checking = false;
+    try { checking = !!(frame && frame.contentDocument.querySelector('[data-role="check"].active')); } catch (e) {}
+    var interval = MOCK ? 1500 : (checking ? 5000 : (CFG.poll || 30000));
+    if (Date.now() - lastPollAt < interval) return;
+    lastPollAt = Date.now(); pollBusy = true;
     var q = '/status?id=' + encodeURIComponent(L.id) + (since ? '&since=' + encodeURIComponent(since) : '') + (L.token ? '&token=' + encodeURIComponent(L.token) : '');
     req('GET', q).then(function (r) {
+      if (r.status !== 200 && r.status !== 304) { fails++; if (fails >= 2) offline = true; render(); return; }
+      answered = true;
       fails = 0; offline = false;
       if (r.status === 200 && r.json) { if (r.json.serverTime) since = r.json.serverTime; applyStatus(r.json); }
       render();
-    }, function () { fails++; if (fails >= 2) offline = true; render(); });
+    }, function () { fails++; if (fails >= 2) offline = true; render(); }).finally(function () { pollBusy = false; });
   }
   /* the learner's saved forms go to the server when they change (so a facilitator can read them) */
-  var lastSent = '', syncTimer = 0;
+  var lastSent = '', syncTimer = 0, syncBusy = false;
   function readForms() {
     var o = {}, any = false;
     FORMS.forEach(function (f) { var v = ld(f[1]); if (v) { try { o[f[0]] = JSON.parse(v); any = true; } catch (e) {} } });
     return any ? o : null;
   }
   function sync() {
-    if (!L) return;
+    if (!L || syncBusy || document.hidden) return;
     var f = readForms(); if (!f) return;
     var s = JSON.stringify(f); if (s === lastSent) return;
-    req('POST', '/sync', { id: L.id, token: L.token || undefined, forms: f }).then(function (r) { if (r.status === 200) lastSent = s; }, function () {});
+    syncBusy = true;
+    req('POST', '/sync', { id: L.id, token: L.token || undefined, forms: f }).then(function (r) {
+      if (r.status === 200) {
+        lastSent = s;
+        FORMS.forEach(function (pair) { if (f[pair[0]]) sv(pair[1] + ':synced', JSON.stringify(f[pair[0]])); });
+      }
+    }, function () {}).finally(function () { syncBusy = false; });
   }
   function startPoll() {
     clearInterval(timer); clearInterval(syncTimer);
-    timer = setInterval(poll, MOCK ? 1500 : Math.max(2000, CFG.poll || 5000));
+    timer = setInterval(poll, MOCK ? 1500 : 5000);
     syncTimer = setInterval(sync, MOCK ? 1500 : 4000);
     lastSent = '';
     poll(); sync();
@@ -230,7 +246,7 @@ window.addEventListener('hashchange',function(){if(ready===F().length)start()});
   function init() {
     badge = document.createElement('button');
     badge.id = 'sg-badge'; badge.type = 'button'; badge.title = 'Your ID and sticker';
-    badge.onclick = function () { openDlg(''); };
+    badge.onclick = function () { if (!TRIAL) openDlg(''); };
     document.body.appendChild(badge);
 
     dlg = document.createElement('div');
@@ -270,6 +286,7 @@ window.addEventListener('hashchange',function(){if(ready===F().length)start()});
     }
 
     render();
+    if (TRIAL) { startPoll(); return; }
     if (L) startPoll();
     if (Q.id && (!L || L.id.toLowerCase() !== String(Q.id).toLowerCase())) join(Q.id, true);
     else if (!L && (Q.join !== undefined || MOCK)) openDlg('');
@@ -710,7 +727,7 @@ window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(locatio
  var need=document.getElementById(&#x27;wNeed&#x27;);
  var d=rd();for(var k in F2)F2[k].value=d[k]||&#x27;&#x27;;
  function refreshNeed(){var e=!F2.nm.value.trim();need.style.display=e?&#x27;inline&#x27;:&#x27;none&#x27;;F2.nm.classList.toggle(&#x27;bad&#x27;,e)}
- function save(){var o={};for(var k in F2)o[k]=F2[k].value;o.updated=new Date().toISOString();wr(o);
+ function save(){var o=rd();for(var k in F2)o[k]=F2[k].value;o.updated=new Date().toISOString();wr(o);
   document.getElementById(&#x27;wSt&#x27;).innerHTML=ok?&#x27;&lt;span class=&quot;ok&quot;&gt;Saved on this laptop&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;bad&quot;&gt;Not saved: this browser blocks storage. Keep this tab open.&lt;/span&gt;&#x27;;refreshNeed()}
  for(var k3 in F2)F2[k3].addEventListener(&#x27;input&#x27;,save);
  document.getElementById(&#x27;wClr&#x27;).onclick=function(){if(confirm(&#x27;Clear your card on this laptop?&#x27;)){for(var k in F2)F2[k].value=&#x27;&#x27;;save()}};
@@ -1642,6 +1659,8 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .sv .ok{color:var(--green);font-weight:700}.sv .bad{color:var(--red);font-weight:700}
 .lnk{background:none;border:0;text-decoration:underline;color:var(--mute);font:inherit;cursor:pointer}
 .hint{font-size:1em;color:var(--mute);line-height:1.3;margin-top:.3em}
+.scope-reminder{margin-top:.65em;padding:.55em .7em;border-left:3px solid var(--red);background:var(--paper);font-size:.95em;line-height:1.3;max-height:4.4em;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+.scope-reminder strong{display:block;margin-bottom:.2em}
 .sv .btn{font-size:1.43em}
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:1em}
 .opw{display:flex;gap:1.2em;align-items:flex-end}
@@ -2028,6 +2047,7 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
    &lt;label for=&quot;kUser&quot;&gt;User: who is it for?&lt;/label&gt;&lt;textarea id=&quot;kUser&quot; data-k=&quot;user&quot; placeholder=&quot;Who is it for?&quot;&gt;&lt;/textarea&gt;
    &lt;label for=&quot;kTask&quot;&gt;Task: what does it do for them?&lt;/label&gt;&lt;textarea id=&quot;kTask&quot; data-k=&quot;task&quot; placeholder=&quot;What does it do for them?&quot;&gt;&lt;/textarea&gt;
    &lt;label for=&quot;kNm&quot; style=&quot;text-transform:none;letter-spacing:0;color:var(--mute)&quot;&gt;Your name or code (optional)&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;kNm&quot; data-k=&quot;nm&quot; autocomplete=&quot;off&quot;&gt;
+   &lt;div class=&quot;scope-reminder&quot; id=&quot;kScope&quot; hidden&gt;&lt;strong&gt;For now, I will leave out&lt;/strong&gt;&lt;span id=&quot;kScopeText&quot;&gt;&lt;/span&gt;&lt;/div&gt;
   &lt;/div&gt;
   &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;2 · What the tester gets&lt;/h3&gt;
    &lt;label for=&quot;kIn&quot;&gt;First input: the exact text the tester types first&lt;/label&gt;&lt;textarea id=&quot;kIn&quot; data-k=&quot;input&quot; placeholder=&quot;The exact text the tester types first&quot;&gt;&lt;/textarea&gt;
@@ -2257,6 +2277,7 @@ function render(anim){
   if(on){s.dataset.stp=step;s.querySelectorAll(&#x27;.f&#x27;).forEach(function(e){e.classList.toggle(&#x27;on&#x27;,+e.dataset.s&lt;=step)})}
   else{s.querySelectorAll(&#x27;.f&#x27;).forEach(function(e){e.classList.remove(&#x27;on&#x27;)});Typing.reset(s)}});
  var s=slides[cur],role=s.dataset.role;applyTl(tlState(s));
+ if(role===&#x27;card&#x27;&amp;&amp;window._refreshOpeningCarryover)window._refreshOpeningCarryover();
  if(role===&#x27;title&#x27;)document.getElementById(&#x27;s2art&#x27;).classList.toggle(&#x27;on&#x27;,step&gt;=1);
  if(role===&#x27;fix&#x27;)document.getElementById(&#x27;fx&#x27;).classList.toggle(&#x27;pick&#x27;,step&gt;=3);
  if(role===&#x27;act&#x27;&amp;&amp;window._same)window._same();
@@ -2290,15 +2311,28 @@ window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(locatio
  function wr(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){ok=false;mem=o}}
  var S=rd(),fields=[].slice.call(document.querySelectorAll(&#x27;[data-k]&#x27;));
  fields.forEach(function(f){f.value=S[f.dataset.k]||&#x27;&#x27;});
+ var carry={nm:&#x27;nm&#x27;,task:&#x27;a&#x27;,exp:&#x27;b&#x27;};
+ function opening(){try{return JSON.parse(localStorage.getItem(&#x27;colab-day2::opening-card&#x27;)||&#x27;{}&#x27;)||{}}catch(e){return {}}}
+ function refreshOpening(){var O=opening(),changed=false,edited=S._openingEdited||{};
+  fields.forEach(function(f){var k=f.dataset.k,from=carry[k];
+   if(from&amp;&amp;!edited[k]&amp;&amp;!f.value.trim()&amp;&amp;typeof O[from]===&#x27;string&#x27;&amp;&amp;O[from].trim()){S[k]=f.value=O[from];changed=true}});
+  var scope=typeof O.c===&#x27;string&#x27;?O.c:&#x27;&#x27;;
+  document.getElementById(&#x27;kScopeText&#x27;).textContent=scope;
+  document.getElementById(&#x27;kScope&#x27;).hidden=!scope.trim();
+  if(changed){S.updated=new Date().toISOString();wr(S);status()}}
+ window._refreshOpeningCarryover=refreshOpening;
+ window.addEventListener(&#x27;storage&#x27;,function(e){if(e.key===&#x27;colab-day2::opening-card&#x27;||e.key===null)refreshOpening()});
+ window.addEventListener(&#x27;focus&#x27;,refreshOpening);
+ window.addEventListener(&#x27;pageshow&#x27;,refreshOpening);
  function paint(){[].forEach.call(document.querySelectorAll(&#x27;[data-g]&#x27;),function(b){b.classList.toggle(&#x27;on&#x27;,S[b.dataset.g]===b.dataset.v)});
   [].forEach.call(document.querySelectorAll(&#x27;[data-m]&#x27;),function(b){b.classList.toggle(&#x27;on&#x27;,(S[b.dataset.m]||[]).indexOf(b.dataset.v)&gt;-1)})}
  function status(){var h=ok?&#x27;&lt;span class=&quot;ok&quot;&gt;Saved on this laptop&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;bad&quot;&gt;Not saved: this browser blocks storage. Keep this tab open.&lt;/span&gt;&#x27;;
   document.getElementById(&#x27;kSt&#x27;).innerHTML=h;document.getElementById(&#x27;lgSt&#x27;).innerHTML=h}
  function save(){fields.forEach(function(f){S[f.dataset.k]=f.value});S.updated=new Date().toISOString();wr(S);status()}
- fields.forEach(function(f){f.addEventListener(&#x27;input&#x27;,save)});
+ fields.forEach(function(f){f.addEventListener(&#x27;input&#x27;,function(){if(carry[f.dataset.k]){S._openingEdited=S._openingEdited||{};S._openingEdited[f.dataset.k]=true}save()})});
  [].forEach.call(document.querySelectorAll(&#x27;[data-g]&#x27;),function(b){b.onclick=function(){var g=b.dataset.g;S[g]=S[g]===b.dataset.v?&#x27;&#x27;:b.dataset.v;save();paint()}});
  [].forEach.call(document.querySelectorAll(&#x27;[data-m]&#x27;),function(b){b.onclick=function(){var g=b.dataset.m,a=(S[g]||[]).slice(),i=a.indexOf(b.dataset.v);if(i&gt;-1)a.splice(i,1);else a.push(b.dataset.v);S[g]=a;save();paint()}});
- document.getElementById(&#x27;kClr&#x27;).onclick=function(){if(confirm(&#x27;Clear your card and log on this laptop?&#x27;)){S={};fields.forEach(function(f){f.value=&#x27;&#x27;});save();paint()}};
+ document.getElementById(&#x27;kClr&#x27;).onclick=function(){if(confirm(&#x27;Clear your card and log on this laptop?&#x27;)){S={_openingEdited:{nm:true,task:true,exp:true},&#x27;r1.match&#x27;:&#x27;&#x27;,&#x27;r2.match&#x27;:&#x27;&#x27;,&#x27;r1.wrong&#x27;:[],&#x27;r2.wrong&#x27;:[]};fields.forEach(function(f){f.value=&#x27;&#x27;});save();paint()}};
  function v(k){return (S[k]||&#x27;&#x27;).trim()}
  function copy(t,out){function done(m){out.innerHTML=&#x27;&lt;span class=&quot;&#x27;+(m===&#x27;Copied&#x27;?&#x27;ok&#x27;:&#x27;bad&#x27;)+&#x27;&quot;&gt;&#x27;+m+&#x27;&lt;/span&gt;&#x27;}
   function fb(){var x=document.createElement(&#x27;textarea&#x27;);x.value=t;document.body.appendChild(x);x.select();var r=false;try{r=document.execCommand(&#x27;copy&#x27;)}catch(e){}document.body.removeChild(x);done(r?&#x27;Copied&#x27;:&#x27;Copy failed: select and copy manually&#x27;)}
@@ -2324,7 +2358,7 @@ window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(locatio
  window._same=same;
  document.getElementById(&#x27;swc1&#x27;).onclick=function(){copy(v(&#x27;input&#x27;),document.getElementById(&#x27;swSt&#x27;))};
  document.getElementById(&#x27;swc2&#x27;).onclick=function(){copy(v(&#x27;r2.typed&#x27;),document.getElementById(&#x27;swSt&#x27;))};
- same();paint();
+ refreshOpening();same();paint();
  /* data shape for the later facilitator database: one object per learner under one key: {agent,user,task,input,exp,off,nm,&#x27;r1.line&#x27;,&#x27;r1.match&#x27;,&#x27;r1.wrong&#x27;,...,opinion,updated} */
 })();
 

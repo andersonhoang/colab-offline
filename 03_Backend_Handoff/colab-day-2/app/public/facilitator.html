@@ -74,6 +74,7 @@ main{max-width:1080px;margin:0 auto;padding:18px 16px 90px}
 .row{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:10px 14px;grid-template-columns:1fr auto;grid-template-areas:"id chip" "meta qb";align-items:center;cursor:pointer;text-align:left;width:100%}
 .row:hover{border-color:var(--ink)}
 .row .id{grid-area:id;font-size:24px;font-weight:800}
+.row .name{display:block;font-size:18px;font-weight:600;overflow-wrap:anywhere}
 .row .chip{grid-area:chip;justify-self:end}
 .row .meta{grid-area:meta;font-size:17px;color:var(--mute);font-weight:500}
 .row .qs{grid-area:qb;display:flex;gap:8px;justify-self:end}
@@ -187,7 +188,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--line)}
     var users = ['Early-career professionals who did real work but cannot say it in LinkedIn language.', 'Busy managers who want to post about their team without sounding like a press release.', 'Freelancers who finish a project and never write about it.'];
     var u = users[l.n % 3];
     var f = {
-      opening: { a: 'A user types one real work experience and gets one LinkedIn draft back.', b: 'The draft uses only what the user said and the user can approve it before posting.', c: 'Scheduling, images and comments.', acc: 'Ask a clarifying question first. It keeps the draft honest.', mod: 'Shorter drafts, under 120 words.', rej: 'Auto-publishing. The user wants to review everything.', nm: l.id, updated: new Date(T0 - 3000000).toISOString() },
+      opening: { nm: 'Sample learner ' + l.n, a: 'A user types one real work experience and gets one LinkedIn draft back.', b: 'The draft uses only what the user said and the user can approve it before posting.', c: 'Scheduling, images and comments.', updated: new Date(T0 - 3000000).toISOString() },
       card: { agent: 'LinkedIn PAA', user: u, task: 'Turns one work experience into one LinkedIn draft the user approves.', input: 'i handled a difficult client situation', exp: 'It asks what happened before writing anything, then gives a short draft with no invented numbers.', off: 'Never publish. Never invent figures or quotes.', nm: l.id, updated: new Date(T0 - 1200000).toISOString() }
     };
     if (l.n % 4 !== 0) {
@@ -200,17 +201,6 @@ details.sec[open]>summary{border-bottom:1px solid var(--line)}
       f.card['r2.wrong'] = ['Gaps'];
       f.card.opinion = 'It asks good questions but it still guesses when I stay vague.';
     }
-    if (l.n % 3 === 0) {
-      f.card.feat = 'Remember the user\'s tone from last time';
-      f.card['x1.line'] = 'Last time you liked a calm tone, so here is a calm draft.';
-      f.card['x1.match'] = 'yes';
-      f.card['x1.wrong'] = [];
-      f.card['x2.typed'] = 'make it punchy';
-      f.card['x2.line'] = 'Here is a punchier version.';
-      f.card['x2.match'] = 'part';
-      f.card['x2.wrong'] = ['Usefulness'];
-      f.card.xop = 'Good, but it forgot the tone once.';
-    }
     return f;
   }
   function mockRoster() {
@@ -218,9 +208,9 @@ details.sec[open]>summary{border-bottom:1px solid var(--line)}
     SEED.forEach(function (l) {
       seen[l.id] = 1;
       var live = fm[l.id];
-      list.push({ id: l.id, lastSeen: new Date(Date.now() - l.seenSec * 1000).toISOString(), lastTyped: live ? live.at : (l.typedMin == null ? null : new Date(T0 - l.typedMin * 60000).toISOString()), stickers: st[l.id] || {} });
+      list.push({ id: l.id, name: ((live ? live.forms : sampleForms(l)).opening || {}).nm || '', lastSeen: new Date(Date.now() - l.seenSec * 1000).toISOString(), lastTyped: live ? live.at : (l.typedMin == null ? null : new Date(T0 - l.typedMin * 60000).toISOString()), stickers: st[l.id] || {} });
     });
-    Object.keys(fm).forEach(function (id) { if (!seen[id]) list.push({ id: id, lastSeen: new Date().toISOString(), lastTyped: fm[id].at, stickers: st[id] || {} }); });
+    Object.keys(fm).forEach(function (id) { if (!seen[id]) list.push({ id: id, name: ((fm[id].forms || {}).opening || {}).nm || '', lastSeen: new Date().toISOString(), lastTyped: fm[id].at, stickers: st[id] || {} }); });
     list.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
     return { learners: list, serverTime: new Date().toISOString() };
   }
@@ -318,14 +308,14 @@ details.sec[open]>summary{border-bottom:1px solid var(--line)}
       var k = cur(l);
       if ((filter === 'red' || filter === 'yellow' || filter === 'green') && k !== filter) return false;
       if (filter === 'none' && k) return false;
-      if (query && l.id.indexOf(query) < 0) return false;
+      if (query && (l.id + ' ' + (l.name || '')).toLowerCase().indexOf(query) < 0) return false;
       return true;
     });
   }
   var TILES = [['all', 'All joined', ''], ['red', 'Red', 'r'], ['yellow', 'Yellow', 'y'], ['green', 'Green', 'g'], ['none', 'Not checked', '']];
   function rowHtml(l) {
     var k = cur(l), t = ago(l.lastTyped);
-    return '<div class="row" role="button" tabindex="0" data-id="' + l.id + '"><span class="id">' + l.id + '</span>' + chip(k) +
+    return '<div class="row" role="button" tabindex="0" data-id="' + esc(l.id) + '"><span class="id">' + esc(l.id) + (l.name ? '<span class="name">' + esc(l.name) + '</span>' : '') + '</span>' + chip(k) +
       '<span class="meta"><span class="dot' + (isOn(l) ? ' on' : '') + '"></span>' + (t ? 'Typed ' + t : 'Not typed yet') + '</span>' +
       '<span class="qs">' + ORDER.map(function (c) { return '<button class="qb ' + c + (k === c ? ' sel' : '') + '" type="button" data-q="' + c + '" aria-label="' + COLORS[c].word + ' sticker for ' + l.id + '" aria-pressed="' + (k === c) + '">' + svg(c) + '</button>'; }).join('') + '</span></div>';
   }
@@ -335,8 +325,8 @@ details.sec[open]>summary{border-bottom:1px solid var(--line)}
     var tiles = host.querySelector('.tiles');
     if (!tiles) {
       lastList = ''; lastTiles = '';
-      host.innerHTML = '<section class="view"><div class="tiles" id="tiles"></div><div class="bar"><h2 id="lh"></h2><div class="find"><input id="q" inputmode="numeric" autocomplete="off" placeholder="Find an ID, e.g. 017" aria-label="Find an ID"><button class="btn alt" id="qg" type="button">Open</button></div></div><div class="list" id="list"></div></section>';
-      $('q').addEventListener('input', function () { query = $('q').value.trim().replace(/\D/g, ''); $('q').value = query; paintList(); });
+      host.innerHTML = '<section class="view"><div class="tiles" id="tiles"></div><div class="bar"><h2 id="lh"></h2><div class="find"><input id="q" autocomplete="off" placeholder="Find a name or ID" aria-label="Find a name or ID"><button class="btn alt" id="qg" type="button">Open</button></div></div><div class="list" id="list"></div></section>';
+      $('q').addEventListener('input', function () { query = $('q').value.trim().toLowerCase(); paintList(); });
       $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') openFind(); });
       $('qg').onclick = openFind;
       $('tiles').addEventListener('click', function (e) { var t = e.target.closest('.tile'); if (!t) return; filter = t.dataset.f; paintList(); });
@@ -392,10 +382,9 @@ details.sec[open]>summary{border-bottom:1px solid var(--line)}
   var MATCH = { yes: 'Yes', part: 'Partly', no: 'No' };
   function val(v) { if (Array.isArray(v)) return v.length ? v.join(', ') : ''; if (MATCH[v]) return MATCH[v]; return v == null ? '' : String(v); }
   var SECTIONS = [
-    ['Opening card', 'opening', [['a', 'My first working scenario is'], ['b', 'It works when'], ['c', 'For now, I will leave out'], ['acc', 'Accepted'], ['mod', 'Modified'], ['rej', 'Rejected'], ['nm', 'Name or code']]],
+    ['Opening card', 'opening', [['nm', 'Name'], ['a', 'My first working scenario is'], ['b', 'It works when'], ['c', 'For now, I will leave out']]],
     ['Mission card', 'card', [['agent', 'Agent'], ['user', 'User'], ['task', 'Task'], ['input', 'First input'], ['exp', 'Expected result'], ['off', 'Off limits'], ['nm', 'Name or code']]],
     ['Sprint 2 · Tester\'s log', 'card', [['r1.line', 'Run 1 · line judged'], ['r1.match', 'Run 1 · matched the card?'], ['r1.wrong', 'Run 1 · what went wrong'], ['r2.typed', 'Run 2 · what they typed'], ['r2.line', 'Run 2 · line judged'], ['r2.match', 'Run 2 · matched the card?'], ['r2.wrong', 'Run 2 · what went wrong'], ['opinion', 'Opinion']]],
-    ['Sprint 3 · New feature and visitor\'s log', 'card', [['feat', 'New feature'], ['x1.line', 'Run 1 · line judged'], ['x1.match', 'Run 1 · matched the card?'], ['x1.wrong', 'Run 1 · what went wrong'], ['x2.typed', 'Run 2 · what they typed'], ['x2.line', 'Run 2 · line judged'], ['x2.match', 'Run 2 · matched the card?'], ['x2.wrong', 'Run 2 · what went wrong'], ['xop', 'Opinion']]]
   ];
   function secHtml(s, forms, openState) {
     var src = (forms || {})[s[1]] || {}, n = 0;
@@ -411,6 +400,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--line)}
     var k = cur(d), t = ago(d.lastTyped);
     var dh = '<section class="view"><button class="btn alt back" type="button" id="bk">← All learners</button>' +
       '<div class="dh"><h1>' + esc(d.id) + '</h1>' + chip(k) + '</div>' +
+      (((d.forms || {}).opening || {}).nm ? '<p class="sub">' + esc(d.forms.opening.nm) + '</p>' : '') +
       '<p class="sub"><span class="dot' + (isOn(d) ? ' on' : '') + '"></span>' + (t ? 'Typed ' + t : 'Not typed yet') + ' · ' + (isOn(d) ? 'online now' : 'not online') + '</p>' +
       '<div class="give"><h2>Give a sticker</h2><div class="sbs">' + ORDER.map(function (c) { return '<button class="sb ' + c + (k === c ? ' sel' : '') + '" type="button" data-q="' + c + '" aria-pressed="' + (k === c) + '">' + svg(c) + COLORS[c].word + '<small>' + COLORS[c].note + '</small></button>'; }).join('') +
       '<button class="sb" type="button" data-q="clear">Clear<small>Take the sticker away</small></button></div></div>' +
@@ -460,7 +450,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--line)}
       'Tap the green, yellow or red square on a row to give that sticker. Tap it again to clear it. Use Undo if you tapped the wrong one.',
       'The learner sees the sticker at the top right of their screen within a few seconds.',
       '<b>Typed</b> shows when they last typed in a form. A green dot means they are online now.',
-      'Tap a row to see everything they typed. To find an ID, type its last three digits.'
+      'Tap a row to see their current workshop forms. Search by name, full ID or its last three digits.'
     ],
     detail: [
       'This page shows what this learner typed, updated every few seconds.',

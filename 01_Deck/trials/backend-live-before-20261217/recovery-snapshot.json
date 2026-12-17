@@ -1,0 +1,83 @@
+{
+  "runs": [
+    {
+      "id": "93022933-d44a-4970-af81-3fa3b54099d4",
+      "closed_at": null,
+      "opened_at": "2026-12-08T03:57:48.963571+00:00"
+    }
+  ],
+  "counts": {
+    "ids": 60,
+    "attempts": 0,
+    "learners": 3,
+    "sessions": 4
+  },
+  "functions": [
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,anon=X/postgres}",
+      "name": "colab_browser_workbook",
+      "definition": "CREATE OR REPLACE FUNCTION public.colab_browser_workbook(p_token text, p_learner text, p_answers jsonb DEFAULT NULL::jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare owner_hash bytea;\nbegin\n if p_token is null or p_token !~ '^[a-f0-9]{64}$' or p_learner is null or p_learner !~ '^colab(?!000)[0-9]{3}$' then\n  raise insufficient_privilege;\n end if;\n owner_hash := extensions.digest(p_token,'sha256');\n if p_answers is null then\n  return coalesce((select jsonb_agg(jsonb_build_object('workbook', workbook, 'field', field, 'answer', answer, 'updated_at', updated_at))\n   from public.colab_browser_answers where browser_hash=owner_hash and learner_id=p_learner),'[]'::jsonb);\n end if;\n if jsonb_typeof(p_answers) <> 'array' or jsonb_array_length(p_answers)>100 then raise invalid_parameter_value; end if;\n insert into public.colab_browser_answers(browser_hash, learner_id, workbook, field, answer)\n select owner_hash,p_learner,workbook,field,answer from jsonb_to_recordset(p_answers) as r(workbook text,field text,answer jsonb)\n on conflict (browser_hash,learner_id,workbook,field) do update set answer=excluded.answer,updated_at=now();\n return '[]'::jsonb;\nend $function$\n"
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,anon=X/postgres}",
+      "name": "colab_trial_call",
+      "definition": "CREATE OR REPLACE FUNCTION public.colab_trial_call(p_action text, p_token text DEFAULT NULL::text, p_data jsonb DEFAULT '{}'::jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n current_run uuid; actor text; actor_role text; secret_token text; learner text; current_time_iso timestamptz := statement_timestamp();\n row_data colab_trial.learners%rowtype; tries int; checkpoint text; color text; payload jsonb; since_time timestamptz;\nbegin\n select id into current_run from colab_trial.runs where closed_at is null for share;\n if current_run is null then return '{\"status\":503,\"body\":{\"error\":\"run_closed\"}}'; end if;\n if p_action in ('login','facil/login') then\n  actor := p_data->>'id';\n  select role into actor_role from colab_trial.ids where id=actor;\n  if actor_role is distinct from (case when p_action='login' then 'learner' else 'facilitator' end) then return '{\"status\":401,\"body\":{\"error\":\"bad_login\"}}'; end if;\n  insert into colab_trial.attempts as a values (actor,current_time_iso,1)\n   on conflict(id) do update set started=case when a.started < current_time_iso-interval '5 minutes' then current_time_iso else a.started end,\n   attempts=case when a.started < current_time_iso-interval '5 minutes' then 1 else least(a.attempts+1,6) end returning attempts into tries;\n  if tries>5 then return '{\"status\":429,\"body\":{\"error\":\"too_many_tries\"}}'; end if;\n  if not public.colab_verify_workshop_code(p_data->>'code') then return '{\"status\":401,\"body\":{\"error\":\"bad_login\"}}'; end if;\n  delete from colab_trial.attempts where id=actor;\n  delete from colab_trial.sessions where id=actor and expires<=current_time_iso;\n  secret_token := encode(extensions.gen_random_bytes(32),'hex');\n  insert into colab_trial.sessions values(extensions.digest(secret_token,'sha256'),current_run,actor,current_time_iso+interval '12 hours');\n  if actor_role='learner' then\n   insert into colab_trial.learners(run_id,id,seen) values(current_run,actor,current_time_iso) on conflict (run_id,id) do update set seen=excluded.seen;\n  end if;\n  return jsonb_build_object('status',200,'body',jsonb_build_object('id',actor,'token',secret_token));\n end if;\n if p_token is null or p_token !~ '^[a-f0-9]{64}$' then return '{\"status\":401,\"body\":{}}'; end if;\n select s.id,i.role into actor,actor_role from colab_trial.sessions s join colab_trial.ids i on i.id=s.id\n  where s.token_hash=extensions.digest(p_token,'sha256') and s.expires>current_time_iso and s.run_id=current_run;\n if actor is null or actor_role is distinct from (case when left(p_action,6)='facil/' then 'facilitator' else 'learner' end) then return '{\"status\":401,\"body\":{}}'; end if;\n learner := coalesce(p_data->>'id',actor);\n if actor_role='learner' and learner<>actor then return '{\"status\":404,\"body\":{\"error\":\"unknown_id\"}}'; end if;\n if p_action='join' then return jsonb_build_object('status',200,'body',jsonb_build_object('id',actor)); end if;\n if p_action='facil/roster' then\n  select coalesce(jsonb_agg(jsonb_build_object('id',id,'lastSeen',seen,'lastTyped',typed,'stickers',stickers) order by id),'[]') into payload from colab_trial.learners where run_id=current_run;\n  return jsonb_build_object('status',200,'body',jsonb_build_object('learners',payload,'serverTime',current_time_iso));\n end if;\n select * into row_data from colab_trial.learners where run_id=current_run and id=learner;\n if not found then return '{\"status\":404,\"body\":{\"error\":\"unknown_id\"}}'; end if;\n if p_action='status' then\n  update colab_trial.learners set seen=current_time_iso where run_id=current_run and id=actor and seen < current_time_iso-interval '25 seconds';\n  begin since_time := (p_data->>'since')::timestamptz; exception when invalid_datetime_format or datetime_field_overflow then since_time := null; end;\n  if since_time is not null and since_time <= current_time_iso and coalesce(row_data.sticker_version,'-infinity') < since_time then return '{\"status\":304}'; end if;\n  return jsonb_build_object('status',200,'body',jsonb_build_object('stickers',row_data.stickers,'serverTime',current_time_iso));\n elsif p_action='sync' then\n  payload := p_data->'forms';\n  if payload is null or jsonb_typeof(payload)<>'object' or octet_length(payload::text)>262144\n   or (payload ? 'opening' and jsonb_typeof(payload->'opening')<>'object')\n   or (payload ? 'card' and jsonb_typeof(payload->'card')<>'object') then return '{\"status\":400,\"body\":{\"error\":\"bad_forms\"}}'; end if;\n  update colab_trial.learners set forms=forms||payload,typed=current_time_iso where run_id=current_run and id=actor and forms is distinct from (forms||payload);\n  return '{\"status\":200,\"body\":{}}';\n elsif p_action in ('deck','facil/learner') then\n  return jsonb_build_object('status',200,'body',jsonb_build_object('id',learner,'run',current_run,'lastSeen',row_data.seen,'lastTyped',row_data.typed,'stickers',row_data.stickers,'forms',row_data.forms));\n elsif p_action='facil/sticker' then\n  checkpoint := p_data->>'checkpoint'; color := p_data->>'color';\n  if checkpoint is null or checkpoint !~ '^s[1-9][0-9]?$' or not (p_data ? 'color') or (color is not null and color not in ('green','yellow','red')) then return '{\"status\":400,\"body\":{\"error\":\"bad_sticker\"}}'; end if;\n  update colab_trial.learners set stickers=case when color is null then stickers-checkpoint else stickers||jsonb_build_object(checkpoint,jsonb_build_object('color',color,'at',clock_timestamp(),'by',actor)) end,\n    sticker_version=clock_timestamp() where run_id=current_run and id=learner returning stickers into payload;\n  return jsonb_build_object('status',200,'body',jsonb_build_object('stickers',payload));\n end if;\n return '{\"status\":404,\"body\":{}}';\nend $function$\n"
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,anon=X/postgres}",
+      "name": "colab_verify_workshop_code",
+      "definition": "CREATE OR REPLACE FUNCTION public.colab_verify_workshop_code(p_code text)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n select coalesce((select case when p_code is not null and octet_length(p_code) between 1 and 64 then\n code_hash = extensions.crypt(p_code,code_hash) else false end\n from public.colab_workshop_access where workshop='day2'),false);\n$function$\n"
+    }
+  ],
+  "table_acl": [
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=arw/postgres}",
+      "rls": true,
+      "table": "colab_day2_answers",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "rls": true,
+      "table": "colab_workshop_access",
+      "schema": "public"
+    },
+    {
+      "acl": null,
+      "rls": false,
+      "table": "attempts",
+      "schema": "colab_trial"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "rls": true,
+      "table": "colab_browser_answers",
+      "schema": "public"
+    },
+    {
+      "acl": null,
+      "rls": false,
+      "table": "runs",
+      "schema": "colab_trial"
+    },
+    {
+      "acl": null,
+      "rls": false,
+      "table": "sessions",
+      "schema": "colab_trial"
+    },
+    {
+      "acl": null,
+      "rls": false,
+      "table": "ids",
+      "schema": "colab_trial"
+    },
+    {
+      "acl": null,
+      "rls": false,
+      "table": "learners",
+      "schema": "colab_trial"
+    }
+  ],
+  "data_fingerprint": "b8e303a99d076f51578b100100d16dba"
+}

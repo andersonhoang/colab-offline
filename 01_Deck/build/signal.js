@@ -14,7 +14,8 @@
       Q[decodeURIComponent(kv[0])] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
     });
   } catch (e) {}
-  var MOCK = Q.mock === '1';
+  var TRIAL = window.colabTrial || null;
+  var MOCK = !TRIAL && Q.mock === '1';
   var API = (CFG.api || '').replace(/\/+$/, '');
   if (!API && !MOCK) return;
 
@@ -35,7 +36,9 @@
 
   var L = null;
   try { L = JSON.parse(ld(K_L) || 'null'); } catch (e) { L = null; }
+  if (TRIAL) L = { id: TRIAL.id };
   var status = null, offline = false, fails = 0, since = '', timer = 0, pulseUntil = 0, pulseTo = 0;
+  var answered = false, lastPollAt = 0, pollBusy = false;
   var badge, dlg, inp, err;
 
   /* ---- transport (real or mock) ---- */
@@ -71,7 +74,7 @@
   /* ---- badge ---- */
   function render() {
     if (!badge) return;
-    if (!L) { badge.style.display = 'none'; return; }
+    if (!L || !answered) { badge.style.display = 'none'; return; }
     var pulsing = Date.now() < pulseUntil;
     badge.style.display = 'flex';
     if (status && COL[status.color]) {
@@ -102,30 +105,43 @@
     }
   }
   function poll() {
-    if (!L || document.hidden) return;
+    if (!L || document.hidden || pollBusy) return;
+    var frame = document.querySelector('#p1.on'), checking = false;
+    try { checking = !!(frame && frame.contentDocument.querySelector('[data-role="check"].active')); } catch (e) {}
+    var interval = MOCK ? 1500 : (checking ? 5000 : (CFG.poll || 30000));
+    if (Date.now() - lastPollAt < interval) return;
+    lastPollAt = Date.now(); pollBusy = true;
     var q = '/status?id=' + encodeURIComponent(L.id) + (since ? '&since=' + encodeURIComponent(since) : '') + (L.token ? '&token=' + encodeURIComponent(L.token) : '');
     req('GET', q).then(function (r) {
+      if (r.status !== 200 && r.status !== 304) { fails++; if (fails >= 2) offline = true; render(); return; }
+      answered = true;
       fails = 0; offline = false;
       if (r.status === 200 && r.json) { if (r.json.serverTime) since = r.json.serverTime; applyStatus(r.json); }
       render();
-    }, function () { fails++; if (fails >= 2) offline = true; render(); });
+    }, function () { fails++; if (fails >= 2) offline = true; render(); }).finally(function () { pollBusy = false; });
   }
   /* the learner's saved forms go to the server when they change (so a facilitator can read them) */
-  var lastSent = '', syncTimer = 0;
+  var lastSent = '', syncTimer = 0, syncBusy = false;
   function readForms() {
     var o = {}, any = false;
     FORMS.forEach(function (f) { var v = ld(f[1]); if (v) { try { o[f[0]] = JSON.parse(v); any = true; } catch (e) {} } });
     return any ? o : null;
   }
   function sync() {
-    if (!L) return;
+    if (!L || syncBusy || document.hidden) return;
     var f = readForms(); if (!f) return;
     var s = JSON.stringify(f); if (s === lastSent) return;
-    req('POST', '/sync', { id: L.id, token: L.token || undefined, forms: f }).then(function (r) { if (r.status === 200) lastSent = s; }, function () {});
+    syncBusy = true;
+    req('POST', '/sync', { id: L.id, token: L.token || undefined, forms: f }).then(function (r) {
+      if (r.status === 200) {
+        lastSent = s;
+        FORMS.forEach(function (pair) { if (f[pair[0]]) sv(pair[1] + ':synced', JSON.stringify(f[pair[0]])); });
+      }
+    }, function () {}).finally(function () { syncBusy = false; });
   }
   function startPoll() {
     clearInterval(timer); clearInterval(syncTimer);
-    timer = setInterval(poll, MOCK ? 1500 : Math.max(2000, CFG.poll || 5000));
+    timer = setInterval(poll, MOCK ? 1500 : 5000);
     syncTimer = setInterval(sync, MOCK ? 1500 : 4000);
     lastSent = '';
     poll(); sync();
@@ -168,7 +184,7 @@
   function init() {
     badge = document.createElement('button');
     badge.id = 'sg-badge'; badge.type = 'button'; badge.title = 'Your ID and sticker';
-    badge.onclick = function () { openDlg(''); };
+    badge.onclick = function () { if (!TRIAL) openDlg(''); };
     document.body.appendChild(badge);
 
     dlg = document.createElement('div');
@@ -208,6 +224,7 @@
     }
 
     render();
+    if (TRIAL) { startPoll(); return; }
     if (L) startPoll();
     if (Q.id && (!L || L.id.toLowerCase() !== String(Q.id).toLowerCase())) join(Q.id, true);
     else if (!L && (Q.join !== undefined || MOCK)) openDlg('');

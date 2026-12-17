@@ -1,0 +1,126 @@
+{
+  "ids": [
+    {
+      "max": "colab050",
+      "min": "colab001",
+      "role": "learner",
+      "count": 50
+    },
+    {
+      "max": "facil010",
+      "min": "facil001",
+      "role": "facilitator",
+      "count": 10
+    }
+  ],
+  "runs": [
+    {
+      "id": "93022933-d44a-4970-af81-3fa3b54099d4",
+      "closed_at": null,
+      "opened_at": "2026-12-08T03:57:48.963571+00:00"
+    }
+  ],
+  "counts": {
+    "ids": 60,
+    "attempts": 0,
+    "learners": 3,
+    "sessions": 4
+  },
+  "tables": [
+    {
+      "rls": true,
+      "table": "colab_day2_answers",
+      "schema": "public",
+      "anon_access": false,
+      "authenticated_access": false
+    },
+    {
+      "rls": true,
+      "table": "runs",
+      "schema": "colab_trial",
+      "anon_access": false,
+      "authenticated_access": false
+    },
+    {
+      "rls": true,
+      "table": "ids",
+      "schema": "colab_trial",
+      "anon_access": false,
+      "authenticated_access": false
+    },
+    {
+      "rls": true,
+      "table": "sessions",
+      "schema": "colab_trial",
+      "anon_access": false,
+      "authenticated_access": false
+    },
+    {
+      "rls": true,
+      "table": "attempts",
+      "schema": "colab_trial",
+      "anon_access": false,
+      "authenticated_access": false
+    },
+    {
+      "rls": true,
+      "table": "learners",
+      "schema": "colab_trial",
+      "anon_access": false,
+      "authenticated_access": false
+    },
+    {
+      "rls": true,
+      "table": "colab_workshop_access",
+      "schema": "public",
+      "anon_access": false,
+      "authenticated_access": false
+    },
+    {
+      "rls": true,
+      "table": "colab_browser_answers",
+      "schema": "public",
+      "anon_access": false,
+      "authenticated_access": false
+    }
+  ],
+  "functions": [
+    {
+      "config": [
+        "search_path=\"\""
+      ],
+      "function": "colab_browser_workbook(text,text,jsonb)",
+      "anon_execute": false,
+      "public_execute": false,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "config": [
+        "search_path=\"\""
+      ],
+      "function": "colab_trial_call(text,text,jsonb)",
+      "anon_execute": true,
+      "public_execute": false,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "config": [
+        "search_path=\"\""
+      ],
+      "function": "colab_verify_workshop_code(text)",
+      "anon_execute": false,
+      "public_execute": false,
+      "security_definer": false,
+      "authenticated_execute": false
+    }
+  ],
+  "implementation": {
+    "roster_name": true,
+    "inline_verifier": true,
+    "nested_preservation": true,
+    "no_helper_dependency": true
+  },
+  "data_fingerprint": "b8e303a99d076f51578b100100d16dba"
+}
