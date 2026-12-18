@@ -1,0 +1,48 @@
+{
+  "teamId": "team_i6Z9C7hnQis0p7tHypYZnri9",
+  "requestBody": {
+    "name": "colab-day-2",
+    "project": "prj_ZEpEY5nWakHkZ2lbn3X0w949rEBK",
+    "target": "production",
+    "files": [
+      {
+        "file": "api/colab.js",
+        "sha": "34cd15f69bf0c910e7cd62e4f344c222c26acac4",
+        "size": 3458
+      },
+      {
+        "file": "lib/deck.js",
+        "sha": "c4f039d7f4e789bfba62aa65df64511e2912d1d5",
+        "size": 1661
+      },
+      {
+        "file": "lib/CoLab_Day2_Deck.html",
+        "sha": "cd22ae7b2075a5aee0616e4c10cfa101af46f7f0",
+        "size": 436553
+      },
+      {
+        "file": "public/index.html",
+        "sha": "0f58a0c8a4422edb4aa4c733b4794d91aa458a2f",
+        "size": 4909
+      },
+      {
+        "file": "public/facilitator.html",
+        "sha": "7ebf64b5b42c5c1ac316202beff0c0f3a1d7bd07",
+        "size": 33980
+      },
+      {
+        "file": "vercel.json",
+        "sha": "b2bb515d83a305baaab1247cddb1b4974e889ca8",
+        "size": 394
+      }
+    ],
+    "projectSettings": {
+      "framework": null,
+      "buildCommand": null,
+      "installCommand": null,
+      "outputDirectory": "public",
+      "nodeVersion": "24.x",
+      "serverlessFunctionRegion": "sin1"
+    }
+  }
+}

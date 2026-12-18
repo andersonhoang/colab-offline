@@ -187,9 +187,13 @@ details.sec[open]>summary{border-bottom:1px solid var(--line)}
   function sampleForms(l) {
     var users = ['Early-career professionals who did real work but cannot say it in LinkedIn language.', 'Busy managers who want to post about their team without sounding like a press release.', 'Freelancers who finish a project and never write about it.'];
     var u = users[l.n % 3];
+    var journey = 'The user shares one real work experience, answers clarifying questions, then reviews one LinkedIn draft.';
+    var expected = 'The draft uses only what the user said and the user can approve it before posting.';
+    var scope = 'Scheduling, images and comments.';
+    var name = 'Sample learner ' + l.n;
     var f = {
-      opening: { nm: 'Sample learner ' + l.n, a: 'A user types one real work experience and gets one LinkedIn draft back.', b: 'The draft uses only what the user said and the user can approve it before posting.', c: 'Scheduling, images and comments.', updated: new Date(T0 - 3000000).toISOString() },
-      card: { agent: 'LinkedIn PAA', user: u, task: 'Turns one work experience into one LinkedIn draft the user approves.', input: 'i handled a difficult client situation', exp: 'It asks what happened before writing anything, then gives a short draft with no invented numbers.', off: 'Never publish. Never invent figures or quotes.', nm: l.id, updated: new Date(T0 - 1200000).toISOString() }
+      opening: { nm: name, who: u, a: journey, b: expected, c: scope, updated: new Date(T0 - 3000000).toISOString() },
+      card: { agent: 'LinkedIn PAA', user: u, task: journey, scope: scope, input: 'i handled a difficult client situation', exp: expected, off: 'Never publish. Never invent figures or quotes.', nm: name, _fromCard: { nm: true, user: true, task: true, exp: true, scope: true }, updated: new Date(T0 - 1200000).toISOString() }
     };
     if (l.n % 4 !== 0) {
       f.card['r1.line'] = l.n % 5 === 0 ? 'Great story! Here is your post: “I increased satisfaction by 40%.”' : 'Tell me more: what did the client want, and what did you do?';
@@ -382,8 +386,8 @@ details.sec[open]>summary{border-bottom:1px solid var(--line)}
   var MATCH = { yes: 'Yes', part: 'Partly', no: 'No' };
   function val(v) { if (Array.isArray(v)) return v.length ? v.join(', ') : ''; if (MATCH[v]) return MATCH[v]; return v == null ? '' : String(v); }
   var SECTIONS = [
-    ['Opening card', 'opening', [['nm', 'Name'], ['a', 'My first working scenario is'], ['b', 'It works when'], ['c', 'For now, I will leave out']]],
-    ['Mission card', 'card', [['agent', 'Agent'], ['user', 'User'], ['task', 'Task'], ['input', 'First input'], ['exp', 'Expected result'], ['off', 'Off limits'], ['nm', 'Name or code']]],
+    ['Opening card', 'opening', [['nm', 'Name'], ['who', 'Who is it for?'], ['a', 'What does it do for them?'], ['b', 'It works when'], ['c', 'For now, I will leave out']]],
+    ['Mission card', 'card', [['agent', 'Agent'], ['user', 'User'], ['task', 'User journey'], ['scope', 'Out of scope'], ['input', 'First input'], ['exp', 'Expected result'], ['off', 'Off limits'], ['nm', 'Name or code']]],
     ['Sprint 2 · Tester\'s log', 'card', [['r1.line', 'Run 1 · line judged'], ['r1.match', 'Run 1 · matched the card?'], ['r1.wrong', 'Run 1 · what went wrong'], ['r2.typed', 'Run 2 · what they typed'], ['r2.line', 'Run 2 · line judged'], ['r2.match', 'Run 2 · matched the card?'], ['r2.wrong', 'Run 2 · what went wrong'], ['opinion', 'Opinion']]],
   ];
   function secHtml(s, forms, openState) {

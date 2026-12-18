@@ -6,20 +6,21 @@ html,body{margin:0;height:100%;background:#0d0d0d;overflow:hidden}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
 iframe.on{opacity:1;visibility:visible;transition:opacity .35s ease}
 /* sticker signal: badge (top right), join dialog, preview panel. Nothing here shows unless a learner has joined. */
-#sg-badge{position:fixed;top:12px;right:12px;z-index:60;display:none;align-items:center;gap:10px;font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:#2a2a28;border-radius:.8em;padding:8px 14px;cursor:pointer;border:0;box-shadow:0 2px 10px rgba(0,0,0,.25);--glow:rgba(255,255,255,.5);max-width:calc(100vw - 24px)}
-#sg-badge svg{width:34px;height:34px;flex:none;display:block}
+#sg-badge{position:fixed;top:12px;right:12px;z-index:60;display:none;align-items:center;gap:8px;box-sizing:border-box;height:34px;font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:#2a2a28;border-radius:.8em;padding:6px 12px;cursor:pointer;border:0;box-shadow:0 2px 6px rgba(0,0,0,.25);--glow:rgba(255,255,255,.5);max-width:min(360px,calc(100vw - 24px))}
+#sg-badge svg{width:20px;height:20px;flex:none;display:block}
+#sg-badge .sg-identity{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sg-badge .t{display:flex;flex-direction:column;gap:2px}
 #sg-badge .w{font-size:17px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 #sg-badge .s{font-size:13px;font-weight:500;opacity:.92}
 #sg-badge.wait{background:rgba(42,42,40,.82);font-size:13px;font-weight:600;padding:6px 12px;gap:8px}
 #sg-badge.wait i{width:8px;height:8px;border-radius:50%;background:#8fd4b0;flex:none}
 #sg-badge.off i{background:#999}
-#sg-badge .o{font-size:12px;font-weight:600;opacity:.85}
+#sg-badge .o{font-size:12px;font-weight:600;opacity:.85;flex:none}
 #sg-badge.green{background:#3E8F68;--glow:rgba(62,143,104,.7)}
 #sg-badge.yellow{background:#D9A43A;color:#1d1d1b;--glow:rgba(217,164,58,.8)}
 #sg-badge.red{background:#C9463A;--glow:rgba(201,70,58,.7)}
 #sg-badge.pulse{animation:sgp 1.4s ease-in-out infinite}
-@keyframes sgp{0%,100%{transform:scale(1);box-shadow:0 0 0 0 var(--glow)}50%{transform:scale(1.07);box-shadow:0 0 0 16px rgba(255,255,255,0)}}
+@keyframes sgp{0%,100%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 0 6px rgba(255,255,255,0)}}
 @media (prefers-reduced-motion:reduce){#sg-badge.pulse{animation:none;outline:3px solid #fff;outline-offset:2px}}
 #sg-dlg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #sg-dlg.on{display:flex}
@@ -101,7 +102,7 @@ window.addEventListener('hashchange',function(){if(ready===F().length)start()});
   if (TRIAL) L = { id: TRIAL.id };
   var status = null, offline = false, fails = 0, since = '', timer = 0, pulseUntil = 0, pulseTo = 0;
   var answered = false, lastPollAt = 0, pollBusy = false;
-  var badge, dlg, inp, err;
+  var badge, dlg, inp, err, badgeMarkup = '';
 
   /* ---- transport (real or mock) ---- */
   function req(m, p, b) {
@@ -134,22 +135,64 @@ window.addEventListener('hashchange',function(){if(ready===F().length)start()});
   }
 
   /* ---- badge ---- */
+  function learnerLabel() {
+    var name = '';
+    try { var card = JSON.parse(ld(FORMS[0][1]) || '{}'); if (card && typeof card.nm === 'string') name = card.nm.trim(); } catch (e) {}
+    return L.id + (name ? ' · ' + name : '');
+  }
+  function placeBadge() {
+    if (!badge || badge.style.display === 'none') return;
+    // Keep the compact badge above the card icon; at smaller scales or beside
+    // the convention clock, move left of whichever control it would cover.
+    badge.style.right = '12px'; badge.style.top = '12px'; badge.style.maxWidth = '';
+    var frame = document.querySelector('iframe.on');
+    if (!frame) return;
+    try {
+      var origin = frame.getBoundingClientRect();
+      ['#mcBtn', '.slide.active[data-role="conv"] .clk'].forEach(function (selector) {
+        var control = frame.contentDocument.querySelector(selector);
+        if (!control) return;
+        var c = control.getBoundingClientRect(), r = badge.getBoundingClientRect();
+        var left = origin.left + c.left, top = origin.top + c.top;
+        var right = origin.left + c.right, bottom = origin.top + c.bottom;
+        if (!c.width || !c.height || r.right + 8 <= left || r.left >= right + 8 || r.bottom + 8 <= top || r.top >= bottom + 8) return;
+        var inset = Math.ceil(window.innerWidth - left + 12);
+        if (window.innerWidth - inset - 12 >= 120) {
+          badge.style.right = inset + 'px';
+          badge.style.maxWidth = 'min(360px, calc(100vw - ' + (inset + 12) + 'px))';
+        } else {
+          badge.style.top = Math.ceil(bottom + 12) + 'px';
+        }
+      });
+    } catch (e) {} // The deck still works if an embedded frame is unavailable.
+  }
+  function openCard() {
+    var frame = document.querySelector('iframe.on');
+    if (frame && frame.contentWindow) { frame.contentWindow.postMessage({ type: 'mycard-open' }, '*'); return; }
+    if (typeof window.openMyCard === 'function') { window.openMyCard(); return; }
+    if (!TRIAL) openDlg('');
+  }
   function render() {
     if (!badge) return;
     if (!L || !answered) { badge.style.display = 'none'; return; }
     var pulsing = Date.now() < pulseUntil;
+    var label = learnerLabel(), description = '', markup = '';
     badge.style.display = 'flex';
     if (status && COL[status.color]) {
       var c = COL[status.color], cp = CP[status.cp];
       badge.className = status.color + (pulsing ? ' pulse' : '');
-      badge.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' + c.svg + '</svg><span class="t"><span class="w">' + c.word + ' sticker</span>' +
-        (cp && cp.back ? '<span class="s">Break until ' + cp.back + '</span>' : '') + (offline ? '<span class="o">offline</span>' : '') + '</span>';
-      badge.setAttribute('aria-label', c.word + ' sticker' + (cp && cp.back ? '. Break until ' + cp.back : ''));
+      description = c.word + ' sticker' + (cp && cp.back ? '. Break until ' + cp.back : '');
+      markup = '<svg viewBox="0 0 40 40" aria-hidden="true">' + c.svg + '</svg>';
     } else {
       badge.className = 'wait' + (offline ? ' off' : '');
-      badge.innerHTML = '<i></i><span>' + esc(L.id) + (offline ? ' · offline' : '') + '</span>';
-      badge.setAttribute('aria-label', 'Your ID is ' + L.id);
+      markup = '<i></i>';
     }
+    markup += '<span class="sg-identity">' + esc(label) + '</span>' + (offline ? '<span class="o">offline</span>' : '');
+    // Focusing the parent during a pointer click must keep its target alive.
+    if (markup !== badgeMarkup) { badge.innerHTML = markup; badgeMarkup = markup; }
+    var title = label + (description ? '. ' + description : '') + (offline ? '. Offline' : '') + '. Open My card';
+    badge.title = title; badge.setAttribute('aria-label', title);
+    placeBadge();
     clearTimeout(pulseTo);
     if (pulsing) pulseTo = setTimeout(render, pulseUntil - Date.now() + 50);
   }
@@ -245,8 +288,8 @@ window.addEventListener('hashchange',function(){if(ready===F().length)start()});
 
   function init() {
     badge = document.createElement('button');
-    badge.id = 'sg-badge'; badge.type = 'button'; badge.title = 'Your ID and sticker';
-    badge.onclick = function () { if (!TRIAL) openDlg(''); };
+    badge.id = 'sg-badge'; badge.type = 'button'; badge.title = 'My card';
+    badge.onclick = openCard;
     document.body.appendChild(badge);
 
     dlg = document.createElement('div');
@@ -285,6 +328,13 @@ window.addEventListener('hashchange',function(){if(ready===F().length)start()});
       document.body.appendChild(mp);
     }
 
+    window.addEventListener('storage', function (e) { if (e.key === FORMS[0][1] || e.key === null) render(); });
+    window.addEventListener('focus', render);
+    window.addEventListener('resize', placeBadge);
+    window.addEventListener('message', function (e) {
+      var frame = document.querySelector('iframe.on');
+      if (frame && e.source === frame.contentWindow) placeBadge();
+    });
     render();
     if (TRIAL) { startPoll(); return; }
     if (L) startPoll();
@@ -371,11 +421,12 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .later span{font-size:1em;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--red);margin-right:.4em}
 .later i{font-style:normal;font-size:1.15em;background:var(--panel);border-radius:2em;padding:.25em .9em}
 /* your card */
-.cardp{max-width:46em;width:100%;margin:0 auto;background:var(--white);border:1px solid var(--line);border-radius:.6em;padding:.9em 1.4em}
-.cardp label{display:flex;align-items:baseline;gap:.6em;font-size:1em;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:700;margin:.4em 0 .15em}
+.cardp{max-width:46em;width:100%;margin:0 auto;background:var(--white);border:1px solid var(--line);border-radius:.6em;padding:.75em 1.4em .7em}
+.cardp label{display:flex;align-items:baseline;gap:.6em;font-size:1em;letter-spacing:.12em;text-transform:uppercase;color:var(--red);font-weight:700;margin:.3em 0 .1em}
 .cardp label:first-child{margin-top:0}
 .cardp textarea,.cardp input{width:100%;font:inherit;font-size:1.1em;border:1.5px solid var(--line);border-radius:.35em;padding:.4em .55em;background:#fff;color:var(--ink)}
-.cardp textarea{height:3.3em;resize:none}
+.cardp textarea{height:2.05em;resize:none;line-height:1.25;padding-top:.3em;padding-bottom:.3em}
+.cardp #wA{height:3.35em}
 .slide[data-role=&quot;wb&quot;] h2{margin-bottom:.15em}
 .cardp input.bad{border-color:var(--red);border-width:2px}
 .cardp textarea:focus,.cardp input:focus{outline:2px solid var(--red);border-color:var(--red)}
@@ -479,6 +530,34 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .slide.typing .gauto{transition:none}
 @media print{.slide.typing .gauto{transition:none}}
 /* &lt;&lt;&lt; typing css */
+/* &gt;&gt;&gt; mycard css */
+#mcBtn{font:inherit;position:absolute;top:3.2em;right:.8em;z-index:1000;width:1.8em;height:1.8em;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;border-radius:.5em}
+#mcBtn svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 .12em .18em rgba(20,20,20,.32));transition:filter .2s}
+#mcBtn:hover svg,#mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(20,20,20,.55))}
+#mcBtn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#in:has(.slide.active.dark) #mcBtn{color:#fff}
+#in:has(.slide.active.dark) #mcBtn svg{filter:drop-shadow(0 .12em .2em rgba(0,0,0,.75))}
+#in:has(.slide.active.dark) #mcBtn:hover svg,#in:has(.slide.active.dark) #mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(0,0,0,.95))}
+#mcOv{position:absolute;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(20,20,20,.5);color:var(--ink);font-family:&quot;Inter&quot;,&quot;Segoe UI&quot;,system-ui,sans-serif}
+#mcOv.on{display:flex}
+.mcp{width:43em;max-width:92%;max-height:90%;overflow:auto;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:1em 1.4em 1.1em;text-align:left}
+.mch{display:flex;align-items:center;gap:1.2em;border-bottom:1px solid var(--line);margin-bottom:.8em}
+.mct{display:flex;gap:1.4em;flex:1}
+.mct button,.mcx,.mce{font:inherit;background:none;border:0;cursor:pointer;color:var(--mute)}
+.mct button{font-size:1.15em;font-weight:700;padding:.4em 0 .5em;margin-bottom:-1px;border-bottom:3px solid transparent}
+.mct button[aria-selected=&quot;true&quot;]{color:var(--ink);font-weight:800;border-bottom-color:var(--red)}
+.mcx{font-size:1.1em;font-weight:700;padding:.3em .5em;border-radius:.4em}
+.mct button:focus-visible,.mcx:focus-visible,.mce:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mcb dl{display:grid;grid-template-columns:11em 1fr;gap:.5em 1em;align-items:baseline}
+.mcb dt{font-size:.85em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mcb dd{font-size:1.1em;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.mcb dd.em{color:var(--mute)}
+.mcn{font-size:1.4em;font-weight:800;margin-bottom:.3em}
+.mcw{font-size:1.1em;line-height:1.35;color:var(--mute)}
+.mcf{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:.9em;padding-top:.7em;border-top:1px solid var(--line);font-size:1.05em;color:var(--mute)}
+.mce{font-size:1.05em;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:.2em;padding:.2em .3em}
+@media print{#mcBtn,#mcOv{display:none!important}}
+/* &lt;&lt;&lt; mycard css */
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -534,12 +613,13 @@ h2{font-size:2.2em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 &lt;/section&gt;
 
 &lt;!-- 9 YOUR CARD --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;wb&quot; data-part=&quot;card&quot; data-steps=&quot;0&quot;&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;wb&quot; data-part=&quot;card&quot; data-steps=&quot;0&quot; data-mycard=&quot;opening&quot;&gt;
  &lt;h2&gt;Your card.&lt;/h2&gt;
  &lt;div class=&quot;cardp stopnav&quot;&gt;
   &lt;label for=&quot;wNm&quot;&gt;Your name &lt;span class=&quot;need&quot; id=&quot;wNeed&quot;&gt;Name needed&lt;/span&gt;&lt;/label&gt;
   &lt;input id=&quot;wNm&quot; autocomplete=&quot;off&quot;&gt;
-  &lt;label for=&quot;wA&quot;&gt;My first working scenario is&lt;/label&gt;&lt;textarea id=&quot;wA&quot;&gt;&lt;/textarea&gt;
+  &lt;label for=&quot;wWho&quot;&gt;Who is it for?&lt;/label&gt;&lt;textarea id=&quot;wWho&quot;&gt;&lt;/textarea&gt;
+  &lt;label for=&quot;wA&quot;&gt;What does it do for them?&lt;/label&gt;&lt;textarea id=&quot;wA&quot;&gt;&lt;/textarea&gt;
   &lt;label for=&quot;wB&quot;&gt;It works when&lt;/label&gt;&lt;textarea id=&quot;wB&quot;&gt;&lt;/textarea&gt;
   &lt;label for=&quot;wC&quot;&gt;For now, I will leave out&lt;/label&gt;&lt;textarea id=&quot;wC&quot;&gt;&lt;/textarea&gt;
   &lt;div class=&quot;sv&quot;&gt;&lt;span id=&quot;wSt&quot;&gt;&lt;/span&gt;&lt;button class=&quot;lnk&quot; id=&quot;wClr&quot; type=&quot;button&quot;&gt;Clear my card&lt;/button&gt;&lt;/div&gt;
@@ -723,7 +803,7 @@ window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(locatio
  var KEY=&#x27;colab-day2::opening-card&#x27;,mem={},ok=true;
  function rd(){try{return JSON.parse(localStorage.getItem(KEY)||&#x27;{}&#x27;)}catch(e){ok=false;return mem}}
  function wr(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){ok=false;mem=o}}
- var F2={nm:document.getElementById(&#x27;wNm&#x27;),a:document.getElementById(&#x27;wA&#x27;),b:document.getElementById(&#x27;wB&#x27;),c:document.getElementById(&#x27;wC&#x27;)};
+ var F2={nm:document.getElementById(&#x27;wNm&#x27;),who:document.getElementById(&#x27;wWho&#x27;),a:document.getElementById(&#x27;wA&#x27;),b:document.getElementById(&#x27;wB&#x27;),c:document.getElementById(&#x27;wC&#x27;)};
  var need=document.getElementById(&#x27;wNeed&#x27;);
  var d=rd();for(var k in F2)F2[k].value=d[k]||&#x27;&#x27;;
  function refreshNeed(){var e=!F2.nm.value.trim();need.style.display=e?&#x27;inline&#x27;:&#x27;none&#x27;;F2.nm.classList.toggle(&#x27;bad&#x27;,e)}
@@ -733,7 +813,7 @@ window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(locatio
  document.getElementById(&#x27;wClr&#x27;).onclick=function(){if(confirm(&#x27;Clear your card on this laptop?&#x27;)){for(var k in F2)F2[k].value=&#x27;&#x27;;save()}};
  document.getElementById(&#x27;wSt&#x27;).textContent=d.updated?&#x27;Restored from this laptop&#x27;:&#x27;Not saved yet&#x27;;
  refreshNeed();
- /* data shape for the later facilitator database: {nm,a,b,c,updated} under one key per learner */
+ /* data shape for the later facilitator database: {nm,who,a,b,c,updated} under one key per learner */
 })();
 
 window.__deck={goto:function(n,st){cur=Math.max(0,Math.min(slides.length-1,n));step=st===&#x27;last&#x27;?mx(slides[cur]):(st||0);render(false)}};
@@ -768,6 +848,55 @@ render(false);
   b.onclick=function(e){e.stopPropagation();open(t)};w.appendChild(b);
   var th=t.offsetHeight,fz=parseFloat(getComputedStyle(b).fontSize)||16;if(t.tagName===&#x27;TEXTAREA&#x27;&amp;&amp;th&amp;&amp;th&lt;fz*3.3){b.style.top=&#x27;50%&#x27;;b.style.transform=&#x27;translateY(-50%)&#x27;;if(th&lt;fz*2.4){b.style.width=b.style.height=&#x27;1.3em&#x27;}}});
 })();
+&lt;/script&gt;
+&lt;script&gt;
+/* &gt;&gt;&gt; mycard js */
+(function(){
+ var CARDS={
+  opening:{key:&#x27;colab-day2::opening-card&#x27;,tab:&#x27;Opening card&#x27;,where:&#x27;Opening, on the “Your card” slide&#x27;,
+   fields:[[&#x27;nm&#x27;,&#x27;Your name&#x27;],[&#x27;who&#x27;,&#x27;Who is it for?&#x27;],[&#x27;a&#x27;,&#x27;What does it do for them?&#x27;],[&#x27;b&#x27;,&#x27;It works when&#x27;],[&#x27;c&#x27;,&#x27;For now, I will leave out&#x27;]]},
+  mission:{key:&#x27;colab-day2::mission-card&#x27;,tab:&#x27;Mission card&#x27;,where:&#x27;Sprint 2, on the “Write the card” slide&#x27;,
+   fields:[[&#x27;agent&#x27;,&#x27;Agent&#x27;],[&#x27;nm&#x27;,&#x27;Your name&#x27;],[&#x27;user&#x27;,&#x27;Who is it for?&#x27;],[&#x27;task&#x27;,&#x27;User journey&#x27;],[&#x27;scope&#x27;,&#x27;Out of scope&#x27;],[&#x27;input&#x27;,&#x27;First input&#x27;],[&#x27;exp&#x27;,&#x27;Expected result&#x27;],[&#x27;off&#x27;,&#x27;Off limits&#x27;]]}};
+ var ORDER=[&#x27;opening&#x27;,&#x27;mission&#x27;],stage=document.getElementById(&#x27;in&#x27;)||document.body,cur=&#x27;opening&#x27;,data={};
+ var btn=document.createElement(&#x27;button&#x27;);btn.id=&#x27;mcBtn&#x27;;btn.type=&#x27;button&#x27;;btn.setAttribute(&#x27;aria-label&#x27;,&#x27;My card&#x27;);btn.title=&#x27;My card&#x27;;
+ btn.innerHTML=&#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;14&quot; rx=&quot;2.6&quot;/&gt;&lt;circle cx=&quot;8.6&quot; cy=&quot;10.4&quot; r=&quot;1.7&quot;/&gt;&lt;path d=&quot;M5.9 15.6c.6-1.5 1.6-2.2 2.7-2.2s2.1.7 2.7 2.2M14 9.6h4M14 12.4h4M14 15.2h2.6&quot;/&gt;&lt;/svg&gt;&#x27;;
+ var ov=document.createElement(&#x27;div&#x27;);ov.id=&#x27;mcOv&#x27;;ov.className=&#x27;stopnav&#x27;;ov.setAttribute(&#x27;role&#x27;,&#x27;dialog&#x27;);ov.setAttribute(&#x27;aria-modal&#x27;,&#x27;true&#x27;);ov.setAttribute(&#x27;aria-label&#x27;,&#x27;My card&#x27;);
+ ov.innerHTML=&#x27;&lt;div class=&quot;mcp&quot;&gt;&lt;div class=&quot;mch&quot;&gt;&lt;div class=&quot;mct&quot; role=&quot;tablist&quot;&gt;&lt;/div&gt;&lt;button class=&quot;mcx&quot; type=&quot;button&quot; aria-label=&quot;Close&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;mcb&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+ stage.appendChild(btn);stage.appendChild(ov);
+ var tabs=ov.querySelector(&#x27;.mct&#x27;),body=ov.querySelector(&#x27;.mcb&#x27;);
+ function esc(s){return String(s).replace(/[&amp;&lt;&gt;&quot;]/g,function(c){return{&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;}[c]})}
+ function read(k){try{return JSON.parse(localStorage.getItem(CARDS[k].key)||&#x27;{}&#x27;)||{}}catch(e){return {}}}
+ function filled(k){var o=data[k];return CARDS[k].fields.some(function(f){return typeof o[f[0]]===&#x27;string&#x27;&amp;&amp;o[f[0]].trim()})}
+ function home(k){var s=[].slice.call(document.querySelectorAll(&#x27;.slide&#x27;));for(var i=0;i&lt;s.length;i++)if(s[i].dataset.mycard===k)return i+1;return 0}
+ function paint(){
+  tabs.innerHTML=ORDER.map(function(k){return &#x27;&lt;button type=&quot;button&quot; role=&quot;tab&quot; data-k=&quot;&#x27;+k+&#x27;&quot; aria-selected=&quot;&#x27;+(k===cur)+&#x27;&quot;&gt;&#x27;+CARDS[k].tab+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;);
+  var c=CARDS[cur],o=data[cur],h=home(cur),edit=h?&#x27;&lt;button class=&quot;mce&quot; type=&quot;button&quot; data-edit=&quot;&#x27;+h+&#x27;&quot;&gt;Edit&lt;/button&gt;&#x27;:&#x27;&#x27;,html;
+  if(filled(cur)){
+   html=&#x27;&lt;dl&gt;&#x27;+c.fields.map(function(f){var v=typeof o[f[0]]===&#x27;string&#x27;?o[f[0]].trim():&#x27;&#x27;;return &#x27;&lt;dt&gt;&#x27;+f[1]+&#x27;&lt;/dt&gt;&lt;dd&#x27;+(v?&#x27;&#x27;:&#x27; class=&quot;em&quot;&#x27;)+&#x27;&gt;&#x27;+(v?esc(v):&#x27;Empty&#x27;)+&#x27;&lt;/dd&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/dl&gt;&#x27;+
+   &#x27;&lt;div class=&quot;mcf&quot;&gt;&lt;span&gt;Read-only.&#x27;+(h?&#x27; Change it on the slide.&#x27;:&#x27;&#x27;)+&#x27;&lt;/span&gt;&#x27;+edit+&#x27;&lt;/div&gt;&#x27;}
+  else{
+   html=&#x27;&lt;div class=&quot;mcn&quot;&gt;Not filled in yet.&lt;/div&gt;&lt;p class=&quot;mcw&quot;&gt;You fill it in during &#x27;+c.where+&#x27;.&lt;/p&gt;&#x27;+(h?&#x27;&lt;div class=&quot;mcf&quot;&gt;&lt;span&gt;It is on this slide set.&lt;/span&gt;&#x27;+edit+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)}
+  body.innerHTML=html}
+ function open(){for(var k in CARDS)data[k]=read(k);
+  var best=&#x27;opening&#x27;,bt=&#x27;&#x27;;ORDER.forEach(function(k){var t=filled(k)&amp;&amp;data[k].updated||&#x27;&#x27;;if(t&gt;bt){bt=t;best=k}});cur=best;paint();
+  ov.classList.add(&#x27;on&#x27;);var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus()}
+ function close(){ov.classList.remove(&#x27;on&#x27;);if(document.activeElement&amp;&amp;document.activeElement.blur)document.activeElement.blur()}
+ btn.addEventListener(&#x27;click&#x27;,function(e){e.stopPropagation();open()});
+ ov.addEventListener(&#x27;click&#x27;,function(e){e.stopPropagation();
+  if(e.target===ov||e.target.closest(&#x27;.mcx&#x27;)){close();return}
+  var t=e.target.closest(&#x27;[role=&quot;tab&quot;]&#x27;);if(t){cur=t.dataset.k;paint();var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus();return}
+  var d=e.target.closest(&#x27;[data-edit]&#x27;);if(d){var n=+d.dataset.edit;close();location.hash=&#x27;#&#x27;+n}});
+ [&#x27;touchstart&#x27;,&#x27;touchend&#x27;,&#x27;mousedown&#x27;].forEach(function(n){ov.addEventListener(n,function(e){e.stopPropagation()},{passive:true})});
+ window.addEventListener(&#x27;keydown&#x27;,function(e){
+  if(!ov.classList.contains(&#x27;on&#x27;))return;
+  e.stopImmediatePropagation();
+  if(e.key===&#x27;Escape&#x27;){e.preventDefault();close();return}
+  if(e.key===&#x27;ArrowLeft&#x27;||e.key===&#x27;ArrowRight&#x27;){e.preventDefault();cur=ORDER[(ORDER.indexOf(cur)+(e.key===&#x27;ArrowRight&#x27;?1:ORDER.length-1))%ORDER.length];paint();var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus();return}
+  if(e.key!==&#x27;Tab&#x27;&amp;&amp;e.key!==&#x27;Enter&#x27;&amp;&amp;e.key!==&#x27; &#x27;)e.preventDefault()},true);
+ window.addEventListener(&#x27;message&#x27;,function(e){if(e.data&amp;&amp;e.data.type===&#x27;mycard-open&#x27;)open()});
+ window.openMyCard=open;
+})();
+/* &lt;&lt;&lt; mycard js */
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
@@ -1186,6 +1315,34 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .slide.typing .gauto{transition:none}
 @media print{.slide.typing .gauto{transition:none}}
 /* &lt;&lt;&lt; typing css */
+/* &gt;&gt;&gt; mycard css */
+#mcBtn{font:inherit;position:absolute;top:3.2em;right:.8em;z-index:1000;width:1.8em;height:1.8em;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;border-radius:.5em}
+#mcBtn svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 .12em .18em rgba(20,20,20,.32));transition:filter .2s}
+#mcBtn:hover svg,#mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(20,20,20,.55))}
+#mcBtn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#in:has(.slide.active.dark) #mcBtn{color:#fff}
+#in:has(.slide.active.dark) #mcBtn svg{filter:drop-shadow(0 .12em .2em rgba(0,0,0,.75))}
+#in:has(.slide.active.dark) #mcBtn:hover svg,#in:has(.slide.active.dark) #mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(0,0,0,.95))}
+#mcOv{position:absolute;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(20,20,20,.5);color:var(--ink);font-family:&quot;Inter&quot;,&quot;Segoe UI&quot;,system-ui,sans-serif}
+#mcOv.on{display:flex}
+.mcp{width:43em;max-width:92%;max-height:90%;overflow:auto;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:1em 1.4em 1.1em;text-align:left}
+.mch{display:flex;align-items:center;gap:1.2em;border-bottom:1px solid var(--line);margin-bottom:.8em}
+.mct{display:flex;gap:1.4em;flex:1}
+.mct button,.mcx,.mce{font:inherit;background:none;border:0;cursor:pointer;color:var(--mute)}
+.mct button{font-size:1.15em;font-weight:700;padding:.4em 0 .5em;margin-bottom:-1px;border-bottom:3px solid transparent}
+.mct button[aria-selected=&quot;true&quot;]{color:var(--ink);font-weight:800;border-bottom-color:var(--red)}
+.mcx{font-size:1.1em;font-weight:700;padding:.3em .5em;border-radius:.4em}
+.mct button:focus-visible,.mcx:focus-visible,.mce:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mcb dl{display:grid;grid-template-columns:11em 1fr;gap:.5em 1em;align-items:baseline}
+.mcb dt{font-size:.85em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mcb dd{font-size:1.1em;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.mcb dd.em{color:var(--mute)}
+.mcn{font-size:1.4em;font-weight:800;margin-bottom:.3em}
+.mcw{font-size:1.1em;line-height:1.35;color:var(--mute)}
+.mcf{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:.9em;padding-top:.7em;border-top:1px solid var(--line);font-size:1.05em;color:var(--mute)}
+.mce{font-size:1.05em;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:.2em;padding:.2em .3em}
+@media print{#mcBtn,#mcOv{display:none!important}}
+/* &lt;&lt;&lt; mycard css */
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -1522,6 +1679,55 @@ try{parent.postMessage({t:&#x27;ready&#x27;,n:slides.length},&#x27;*&#x27;)}catc
 render(false);
 })();
 &lt;/script&gt;
+&lt;script&gt;
+/* &gt;&gt;&gt; mycard js */
+(function(){
+ var CARDS={
+  opening:{key:&#x27;colab-day2::opening-card&#x27;,tab:&#x27;Opening card&#x27;,where:&#x27;Opening, on the “Your card” slide&#x27;,
+   fields:[[&#x27;nm&#x27;,&#x27;Your name&#x27;],[&#x27;who&#x27;,&#x27;Who is it for?&#x27;],[&#x27;a&#x27;,&#x27;What does it do for them?&#x27;],[&#x27;b&#x27;,&#x27;It works when&#x27;],[&#x27;c&#x27;,&#x27;For now, I will leave out&#x27;]]},
+  mission:{key:&#x27;colab-day2::mission-card&#x27;,tab:&#x27;Mission card&#x27;,where:&#x27;Sprint 2, on the “Write the card” slide&#x27;,
+   fields:[[&#x27;agent&#x27;,&#x27;Agent&#x27;],[&#x27;nm&#x27;,&#x27;Your name&#x27;],[&#x27;user&#x27;,&#x27;Who is it for?&#x27;],[&#x27;task&#x27;,&#x27;User journey&#x27;],[&#x27;scope&#x27;,&#x27;Out of scope&#x27;],[&#x27;input&#x27;,&#x27;First input&#x27;],[&#x27;exp&#x27;,&#x27;Expected result&#x27;],[&#x27;off&#x27;,&#x27;Off limits&#x27;]]}};
+ var ORDER=[&#x27;opening&#x27;,&#x27;mission&#x27;],stage=document.getElementById(&#x27;in&#x27;)||document.body,cur=&#x27;opening&#x27;,data={};
+ var btn=document.createElement(&#x27;button&#x27;);btn.id=&#x27;mcBtn&#x27;;btn.type=&#x27;button&#x27;;btn.setAttribute(&#x27;aria-label&#x27;,&#x27;My card&#x27;);btn.title=&#x27;My card&#x27;;
+ btn.innerHTML=&#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;14&quot; rx=&quot;2.6&quot;/&gt;&lt;circle cx=&quot;8.6&quot; cy=&quot;10.4&quot; r=&quot;1.7&quot;/&gt;&lt;path d=&quot;M5.9 15.6c.6-1.5 1.6-2.2 2.7-2.2s2.1.7 2.7 2.2M14 9.6h4M14 12.4h4M14 15.2h2.6&quot;/&gt;&lt;/svg&gt;&#x27;;
+ var ov=document.createElement(&#x27;div&#x27;);ov.id=&#x27;mcOv&#x27;;ov.className=&#x27;stopnav&#x27;;ov.setAttribute(&#x27;role&#x27;,&#x27;dialog&#x27;);ov.setAttribute(&#x27;aria-modal&#x27;,&#x27;true&#x27;);ov.setAttribute(&#x27;aria-label&#x27;,&#x27;My card&#x27;);
+ ov.innerHTML=&#x27;&lt;div class=&quot;mcp&quot;&gt;&lt;div class=&quot;mch&quot;&gt;&lt;div class=&quot;mct&quot; role=&quot;tablist&quot;&gt;&lt;/div&gt;&lt;button class=&quot;mcx&quot; type=&quot;button&quot; aria-label=&quot;Close&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;mcb&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+ stage.appendChild(btn);stage.appendChild(ov);
+ var tabs=ov.querySelector(&#x27;.mct&#x27;),body=ov.querySelector(&#x27;.mcb&#x27;);
+ function esc(s){return String(s).replace(/[&amp;&lt;&gt;&quot;]/g,function(c){return{&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;}[c]})}
+ function read(k){try{return JSON.parse(localStorage.getItem(CARDS[k].key)||&#x27;{}&#x27;)||{}}catch(e){return {}}}
+ function filled(k){var o=data[k];return CARDS[k].fields.some(function(f){return typeof o[f[0]]===&#x27;string&#x27;&amp;&amp;o[f[0]].trim()})}
+ function home(k){var s=[].slice.call(document.querySelectorAll(&#x27;.slide&#x27;));for(var i=0;i&lt;s.length;i++)if(s[i].dataset.mycard===k)return i+1;return 0}
+ function paint(){
+  tabs.innerHTML=ORDER.map(function(k){return &#x27;&lt;button type=&quot;button&quot; role=&quot;tab&quot; data-k=&quot;&#x27;+k+&#x27;&quot; aria-selected=&quot;&#x27;+(k===cur)+&#x27;&quot;&gt;&#x27;+CARDS[k].tab+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;);
+  var c=CARDS[cur],o=data[cur],h=home(cur),edit=h?&#x27;&lt;button class=&quot;mce&quot; type=&quot;button&quot; data-edit=&quot;&#x27;+h+&#x27;&quot;&gt;Edit&lt;/button&gt;&#x27;:&#x27;&#x27;,html;
+  if(filled(cur)){
+   html=&#x27;&lt;dl&gt;&#x27;+c.fields.map(function(f){var v=typeof o[f[0]]===&#x27;string&#x27;?o[f[0]].trim():&#x27;&#x27;;return &#x27;&lt;dt&gt;&#x27;+f[1]+&#x27;&lt;/dt&gt;&lt;dd&#x27;+(v?&#x27;&#x27;:&#x27; class=&quot;em&quot;&#x27;)+&#x27;&gt;&#x27;+(v?esc(v):&#x27;Empty&#x27;)+&#x27;&lt;/dd&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/dl&gt;&#x27;+
+   &#x27;&lt;div class=&quot;mcf&quot;&gt;&lt;span&gt;Read-only.&#x27;+(h?&#x27; Change it on the slide.&#x27;:&#x27;&#x27;)+&#x27;&lt;/span&gt;&#x27;+edit+&#x27;&lt;/div&gt;&#x27;}
+  else{
+   html=&#x27;&lt;div class=&quot;mcn&quot;&gt;Not filled in yet.&lt;/div&gt;&lt;p class=&quot;mcw&quot;&gt;You fill it in during &#x27;+c.where+&#x27;.&lt;/p&gt;&#x27;+(h?&#x27;&lt;div class=&quot;mcf&quot;&gt;&lt;span&gt;It is on this slide set.&lt;/span&gt;&#x27;+edit+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)}
+  body.innerHTML=html}
+ function open(){for(var k in CARDS)data[k]=read(k);
+  var best=&#x27;opening&#x27;,bt=&#x27;&#x27;;ORDER.forEach(function(k){var t=filled(k)&amp;&amp;data[k].updated||&#x27;&#x27;;if(t&gt;bt){bt=t;best=k}});cur=best;paint();
+  ov.classList.add(&#x27;on&#x27;);var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus()}
+ function close(){ov.classList.remove(&#x27;on&#x27;);if(document.activeElement&amp;&amp;document.activeElement.blur)document.activeElement.blur()}
+ btn.addEventListener(&#x27;click&#x27;,function(e){e.stopPropagation();open()});
+ ov.addEventListener(&#x27;click&#x27;,function(e){e.stopPropagation();
+  if(e.target===ov||e.target.closest(&#x27;.mcx&#x27;)){close();return}
+  var t=e.target.closest(&#x27;[role=&quot;tab&quot;]&#x27;);if(t){cur=t.dataset.k;paint();var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus();return}
+  var d=e.target.closest(&#x27;[data-edit]&#x27;);if(d){var n=+d.dataset.edit;close();location.hash=&#x27;#&#x27;+n}});
+ [&#x27;touchstart&#x27;,&#x27;touchend&#x27;,&#x27;mousedown&#x27;].forEach(function(n){ov.addEventListener(n,function(e){e.stopPropagation()},{passive:true})});
+ window.addEventListener(&#x27;keydown&#x27;,function(e){
+  if(!ov.classList.contains(&#x27;on&#x27;))return;
+  e.stopImmediatePropagation();
+  if(e.key===&#x27;Escape&#x27;){e.preventDefault();close();return}
+  if(e.key===&#x27;ArrowLeft&#x27;||e.key===&#x27;ArrowRight&#x27;){e.preventDefault();cur=ORDER[(ORDER.indexOf(cur)+(e.key===&#x27;ArrowRight&#x27;?1:ORDER.length-1))%ORDER.length];paint();var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus();return}
+  if(e.key!==&#x27;Tab&#x27;&amp;&amp;e.key!==&#x27;Enter&#x27;&amp;&amp;e.key!==&#x27; &#x27;)e.preventDefault()},true);
+ window.addEventListener(&#x27;message&#x27;,function(e){if(e.data&amp;&amp;e.data.type===&#x27;mycard-open&#x27;)open()});
+ window.openMyCard=open;
+})();
+/* &lt;&lt;&lt; mycard js */
+&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
 "></iframe>
@@ -1659,8 +1865,18 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .sv .ok{color:var(--green);font-weight:700}.sv .bad{color:var(--red);font-weight:700}
 .lnk{background:none;border:0;text-decoration:underline;color:var(--mute);font:inherit;cursor:pointer}
 .hint{font-size:1em;color:var(--mute);line-height:1.3;margin-top:.3em}
-.scope-reminder{margin-top:.65em;padding:.55em .7em;border-left:3px solid var(--red);background:var(--paper);font-size:.95em;line-height:1.3;max-height:4.4em;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
-.scope-reminder strong{display:block;margin-bottom:.2em}
+.slide[data-role=&quot;card&quot;].slide[data-part]:not(.dark){padding-top:4.6em}
+.slide[data-role=&quot;card&quot;] .pw label{display:flex;justify-content:space-between;align-items:baseline;gap:.6em;white-space:nowrap;font-size:.85em;margin:.3em 0 .08em}
+.slide[data-role=&quot;card&quot;] .pw textarea{height:3.3em;line-height:1.2;padding-top:.3em;padding-bottom:.3em}
+.slide[data-role=&quot;card&quot;] #kTask{height:4.6em}
+.slide[data-role=&quot;card&quot;] .pw{padding:.55em 1em .5em}
+.slide[data-role=&quot;card&quot;] .r2{display:grid;grid-template-columns:1fr 1fr;gap:.8em}
+.slide[data-role=&quot;card&quot;] .r2 label{margin-top:.4em}
+.slide[data-role=&quot;card&quot;] .sv,.slide[data-role=&quot;card&quot;] .sv .lnk{font-size:.85em}
+.chip{font-size:1em;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 .6em;line-height:1.4}
+.chip[hidden]{display:none}
+.fnote{font-size:.85em;line-height:1.25;color:var(--mute);margin:.1em 0 .1em}
+.fnote[hidden]{display:none}
 .sv .btn{font-size:1.43em}
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:1em}
 .opw{display:flex;gap:1.2em;align-items:flex-end}
@@ -1898,6 +2114,34 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .tl.dots .labR{opacity:1;left:.85em;top:auto;bottom:.95em;width:auto;writing-mode:vertical-rl;transform:rotate(180deg)}
 .tl.dots .labR b{font-size:.62em;letter-spacing:.14em;text-transform:uppercase}
 .tl.dots .labR i{display:none}
+/* &gt;&gt;&gt; mycard css */
+#mcBtn{font:inherit;position:absolute;top:3.2em;right:.8em;z-index:1000;width:1.8em;height:1.8em;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;border-radius:.5em}
+#mcBtn svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 .12em .18em rgba(20,20,20,.32));transition:filter .2s}
+#mcBtn:hover svg,#mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(20,20,20,.55))}
+#mcBtn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#in:has(.slide.active.dark) #mcBtn{color:#fff}
+#in:has(.slide.active.dark) #mcBtn svg{filter:drop-shadow(0 .12em .2em rgba(0,0,0,.75))}
+#in:has(.slide.active.dark) #mcBtn:hover svg,#in:has(.slide.active.dark) #mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(0,0,0,.95))}
+#mcOv{position:absolute;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(20,20,20,.5);color:var(--ink);font-family:&quot;Inter&quot;,&quot;Segoe UI&quot;,system-ui,sans-serif}
+#mcOv.on{display:flex}
+.mcp{width:43em;max-width:92%;max-height:90%;overflow:auto;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:1em 1.4em 1.1em;text-align:left}
+.mch{display:flex;align-items:center;gap:1.2em;border-bottom:1px solid var(--line);margin-bottom:.8em}
+.mct{display:flex;gap:1.4em;flex:1}
+.mct button,.mcx,.mce{font:inherit;background:none;border:0;cursor:pointer;color:var(--mute)}
+.mct button{font-size:1.15em;font-weight:700;padding:.4em 0 .5em;margin-bottom:-1px;border-bottom:3px solid transparent}
+.mct button[aria-selected=&quot;true&quot;]{color:var(--ink);font-weight:800;border-bottom-color:var(--red)}
+.mcx{font-size:1.1em;font-weight:700;padding:.3em .5em;border-radius:.4em}
+.mct button:focus-visible,.mcx:focus-visible,.mce:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mcb dl{display:grid;grid-template-columns:11em 1fr;gap:.5em 1em;align-items:baseline}
+.mcb dt{font-size:.85em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mcb dd{font-size:1.1em;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.mcb dd.em{color:var(--mute)}
+.mcn{font-size:1.4em;font-weight:800;margin-bottom:.3em}
+.mcw{font-size:1.1em;line-height:1.35;color:var(--mute)}
+.mcf{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:.9em;padding-top:.7em;border-top:1px solid var(--line);font-size:1.05em;color:var(--mute)}
+.mce{font-size:1.05em;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:.2em;padding:.2em .3em}
+@media print{#mcBtn,#mcOv{display:none!important}}
+/* &lt;&lt;&lt; mycard css */
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -2039,22 +2283,22 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 &lt;/section&gt;
 
 &lt;!-- 10 BUILD YOUR CARD --&gt;
-&lt;section class=&quot;slide&quot; data-role=&quot;card&quot; data-part=&quot;a&quot; data-step=&quot;card&quot; data-steps=&quot;0&quot;&gt;
- &lt;h2 style=&quot;margin-bottom:.3em&quot;&gt;Write the card. Hands off after that.&lt;/h2&gt;
+&lt;section class=&quot;slide&quot; data-role=&quot;card&quot; data-part=&quot;a&quot; data-step=&quot;card&quot; data-steps=&quot;0&quot; data-mycard=&quot;mission&quot;&gt;
+ &lt;h2 style=&quot;margin-bottom:.15em&quot;&gt;Write the card. Hands off after that.&lt;/h2&gt;
  &lt;div class=&quot;wb stopnav&quot;&gt;
-  &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;1 · Your agent&lt;/h3&gt;
-   &lt;label for=&quot;kAgent&quot;&gt;Agent&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;kAgent&quot; data-k=&quot;agent&quot; placeholder=&quot;LinkedIn PAA&quot; autocomplete=&quot;off&quot;&gt;
-   &lt;label for=&quot;kUser&quot;&gt;User: who is it for?&lt;/label&gt;&lt;textarea id=&quot;kUser&quot; data-k=&quot;user&quot; placeholder=&quot;Who is it for?&quot;&gt;&lt;/textarea&gt;
-   &lt;label for=&quot;kTask&quot;&gt;Task: what does it do for them?&lt;/label&gt;&lt;textarea id=&quot;kTask&quot; data-k=&quot;task&quot; placeholder=&quot;What does it do for them?&quot;&gt;&lt;/textarea&gt;
-   &lt;label for=&quot;kNm&quot; style=&quot;text-transform:none;letter-spacing:0;color:var(--mute)&quot;&gt;Your name or code (optional)&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;kNm&quot; data-k=&quot;nm&quot; autocomplete=&quot;off&quot;&gt;
-   &lt;div class=&quot;scope-reminder&quot; id=&quot;kScope&quot; hidden&gt;&lt;strong&gt;For now, I will leave out&lt;/strong&gt;&lt;span id=&quot;kScopeText&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;1 · Your agent&lt;/h3&gt;&lt;div class=&quot;fnote&quot; id=&quot;kNote&quot; hidden&gt;From your card. Edit it to match what you built.&lt;/div&gt;
+   &lt;div class=&quot;r2&quot;&gt;&lt;div&gt;&lt;label for=&quot;kAgent&quot;&gt;Agent&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;kAgent&quot; data-k=&quot;agent&quot; placeholder=&quot;LinkedIn PAA&quot; autocomplete=&quot;off&quot;&gt;&lt;/div&gt;
+   &lt;div&gt;&lt;label for=&quot;kNm&quot;&gt;Your name&lt;span class=&quot;chip&quot; data-for=&quot;nm&quot; hidden&gt;From your card&lt;/span&gt;&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;kNm&quot; data-k=&quot;nm&quot; autocomplete=&quot;off&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+   &lt;label for=&quot;kUser&quot;&gt;Who is it for?&lt;span class=&quot;chip&quot; data-for=&quot;user&quot; hidden&gt;From your card&lt;/span&gt;&lt;/label&gt;&lt;textarea id=&quot;kUser&quot; data-k=&quot;user&quot; placeholder=&quot;Who is it for?&quot;&gt;&lt;/textarea&gt;
+   &lt;label for=&quot;kTask&quot;&gt;User journey&lt;span class=&quot;chip&quot; data-for=&quot;task&quot; hidden&gt;From your card&lt;/span&gt;&lt;/label&gt;&lt;textarea id=&quot;kTask&quot; data-k=&quot;task&quot; placeholder=&quot;What the user does, step by step&quot;&gt;&lt;/textarea&gt;
+   &lt;label for=&quot;kScope&quot;&gt;Out of scope&lt;span class=&quot;chip&quot; data-for=&quot;scope&quot; hidden&gt;From your card&lt;/span&gt;&lt;/label&gt;&lt;textarea id=&quot;kScope&quot; data-k=&quot;scope&quot; placeholder=&quot;What it doesn&#x27;t do yet&quot;&gt;&lt;/textarea&gt;
   &lt;/div&gt;
   &lt;div class=&quot;pw&quot;&gt;&lt;h3&gt;2 · What the tester gets&lt;/h3&gt;
-   &lt;label for=&quot;kIn&quot;&gt;First input: the exact text the tester types first&lt;/label&gt;&lt;textarea id=&quot;kIn&quot; data-k=&quot;input&quot; placeholder=&quot;The exact text the tester types first&quot;&gt;&lt;/textarea&gt;
+   &lt;label for=&quot;kIn&quot;&gt;First input&lt;/label&gt;&lt;textarea id=&quot;kIn&quot; data-k=&quot;input&quot; placeholder=&quot;The exact text the tester types first&quot;&gt;&lt;/textarea&gt;
    &lt;div class=&quot;sv&quot;&gt;&lt;button class=&quot;btn alt&quot; id=&quot;kAi&quot; type=&quot;button&quot;&gt;Copy a prompt to fill the test fields&lt;/button&gt;&lt;span id=&quot;kAis&quot;&gt;&lt;/span&gt;&lt;/div&gt;
    &lt;div class=&quot;hint&quot;&gt;Optional. Paste it in a separate chat, not your agent.&lt;/div&gt;
-   &lt;label for=&quot;kExp&quot;&gt;Expected result: what a good reply looks like&lt;/label&gt;&lt;textarea id=&quot;kExp&quot; data-k=&quot;exp&quot; placeholder=&quot;What a good reply looks like&quot;&gt;&lt;/textarea&gt;
-   &lt;label for=&quot;kOff&quot;&gt;Off limits: what it should never do&lt;/label&gt;&lt;textarea id=&quot;kOff&quot; data-k=&quot;off&quot; placeholder=&quot;What it should never do&quot;&gt;&lt;/textarea&gt;
+   &lt;label for=&quot;kExp&quot;&gt;Expected result&lt;span class=&quot;chip&quot; data-for=&quot;exp&quot; hidden&gt;From your card&lt;/span&gt;&lt;/label&gt;&lt;textarea id=&quot;kExp&quot; data-k=&quot;exp&quot; placeholder=&quot;What a good reply looks like&quot;&gt;&lt;/textarea&gt;
+   &lt;label for=&quot;kOff&quot;&gt;Off limits&lt;/label&gt;&lt;textarea id=&quot;kOff&quot; data-k=&quot;off&quot; placeholder=&quot;What it should never do&quot;&gt;&lt;/textarea&gt;
    &lt;div class=&quot;sv&quot;&gt;&lt;span id=&quot;kSt&quot;&gt;&lt;/span&gt;&lt;button class=&quot;lnk&quot; id=&quot;kClr&quot; type=&quot;button&quot;&gt;Clear my card and log&lt;/button&gt;&lt;/div&gt;
   &lt;/div&gt;
  &lt;/div&gt;
@@ -2311,15 +2555,14 @@ window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(locatio
  function wr(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){ok=false;mem=o}}
  var S=rd(),fields=[].slice.call(document.querySelectorAll(&#x27;[data-k]&#x27;));
  fields.forEach(function(f){f.value=S[f.dataset.k]||&#x27;&#x27;});
- var carry={nm:&#x27;nm&#x27;,task:&#x27;a&#x27;,exp:&#x27;b&#x27;};
+ var carry={nm:&#x27;nm&#x27;,user:&#x27;who&#x27;,task:&#x27;a&#x27;,exp:&#x27;b&#x27;,scope:&#x27;c&#x27;};
  function opening(){try{return JSON.parse(localStorage.getItem(&#x27;colab-day2::opening-card&#x27;)||&#x27;{}&#x27;)||{}}catch(e){return {}}}
  function refreshOpening(){var O=opening(),changed=false,edited=S._openingEdited||{};
   fields.forEach(function(f){var k=f.dataset.k,from=carry[k];
-   if(from&amp;&amp;!edited[k]&amp;&amp;!f.value.trim()&amp;&amp;typeof O[from]===&#x27;string&#x27;&amp;&amp;O[from].trim()){S[k]=f.value=O[from];changed=true}});
-  var scope=typeof O.c===&#x27;string&#x27;?O.c:&#x27;&#x27;;
-  document.getElementById(&#x27;kScopeText&#x27;).textContent=scope;
-  document.getElementById(&#x27;kScope&#x27;).hidden=!scope.trim();
+   if(from&amp;&amp;!edited[k]&amp;&amp;!f.value.trim()&amp;&amp;typeof O[from]===&#x27;string&#x27;&amp;&amp;O[from].trim()){S[k]=f.value=O[from];(S._fromCard=S._fromCard||{})[k]=true;changed=true}});
+  tags();
   if(changed){S.updated=new Date().toISOString();wr(S);status()}}
+ function tags(){var any=false;[].forEach.call(document.querySelectorAll(&#x27;.chip[data-for]&#x27;),function(el){var k=el.dataset.for;el.hidden=!((S._fromCard||{})[k]&amp;&amp;!(S._openingEdited||{})[k]);if(!el.hidden)any=true});document.getElementById(&#x27;kNote&#x27;).hidden=!any}
  window._refreshOpeningCarryover=refreshOpening;
  window.addEventListener(&#x27;storage&#x27;,function(e){if(e.key===&#x27;colab-day2::opening-card&#x27;||e.key===null)refreshOpening()});
  window.addEventListener(&#x27;focus&#x27;,refreshOpening);
@@ -2329,10 +2572,10 @@ window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(locatio
  function status(){var h=ok?&#x27;&lt;span class=&quot;ok&quot;&gt;Saved on this laptop&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;bad&quot;&gt;Not saved: this browser blocks storage. Keep this tab open.&lt;/span&gt;&#x27;;
   document.getElementById(&#x27;kSt&#x27;).innerHTML=h;document.getElementById(&#x27;lgSt&#x27;).innerHTML=h}
  function save(){fields.forEach(function(f){S[f.dataset.k]=f.value});S.updated=new Date().toISOString();wr(S);status()}
- fields.forEach(function(f){f.addEventListener(&#x27;input&#x27;,function(){if(carry[f.dataset.k]){S._openingEdited=S._openingEdited||{};S._openingEdited[f.dataset.k]=true}save()})});
+ fields.forEach(function(f){f.addEventListener(&#x27;input&#x27;,function(){if(carry[f.dataset.k]){S._openingEdited=S._openingEdited||{};S._openingEdited[f.dataset.k]=true;tags()}save()})});
  [].forEach.call(document.querySelectorAll(&#x27;[data-g]&#x27;),function(b){b.onclick=function(){var g=b.dataset.g;S[g]=S[g]===b.dataset.v?&#x27;&#x27;:b.dataset.v;save();paint()}});
  [].forEach.call(document.querySelectorAll(&#x27;[data-m]&#x27;),function(b){b.onclick=function(){var g=b.dataset.m,a=(S[g]||[]).slice(),i=a.indexOf(b.dataset.v);if(i&gt;-1)a.splice(i,1);else a.push(b.dataset.v);S[g]=a;save();paint()}});
- document.getElementById(&#x27;kClr&#x27;).onclick=function(){if(confirm(&#x27;Clear your card and log on this laptop?&#x27;)){S={_openingEdited:{nm:true,task:true,exp:true},&#x27;r1.match&#x27;:&#x27;&#x27;,&#x27;r2.match&#x27;:&#x27;&#x27;,&#x27;r1.wrong&#x27;:[],&#x27;r2.wrong&#x27;:[]};fields.forEach(function(f){f.value=&#x27;&#x27;});save();paint()}};
+ document.getElementById(&#x27;kClr&#x27;).onclick=function(){if(confirm(&#x27;Clear your card and log on this laptop?&#x27;)){S={_openingEdited:{nm:true,user:true,task:true,exp:true,scope:true},_fromCard:{},&#x27;r1.match&#x27;:&#x27;&#x27;,&#x27;r2.match&#x27;:&#x27;&#x27;,&#x27;r1.wrong&#x27;:[],&#x27;r2.wrong&#x27;:[]};fields.forEach(function(f){f.value=&#x27;&#x27;});tags();save();paint()}};
  function v(k){return (S[k]||&#x27;&#x27;).trim()}
  function copy(t,out){function done(m){out.innerHTML=&#x27;&lt;span class=&quot;&#x27;+(m===&#x27;Copied&#x27;?&#x27;ok&#x27;:&#x27;bad&#x27;)+&#x27;&quot;&gt;&#x27;+m+&#x27;&lt;/span&gt;&#x27;}
   function fb(){var x=document.createElement(&#x27;textarea&#x27;);x.value=t;document.body.appendChild(x);x.select();var r=false;try{r=document.execCommand(&#x27;copy&#x27;)}catch(e){}document.body.removeChild(x);done(r?&#x27;Copied&#x27;:&#x27;Copy failed: select and copy manually&#x27;)}
@@ -2340,7 +2583,7 @@ window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(locatio
  function e0(k){return v(k)||&#x27;(empty)&#x27;}
  document.getElementById(&#x27;kAi&#x27;).onclick=function(){
   copy(&#x27;I\&#x27;m testing an AI agent I built. Fill in this test card for it.\n\n&#x27;+
-    &#x27;Agent: &#x27;+e0(&#x27;agent&#x27;)+&#x27;\nUser: &#x27;+e0(&#x27;user&#x27;)+&#x27;\nTask: &#x27;+e0(&#x27;task&#x27;)+&#x27;\n\n&#x27;+
+    &#x27;Agent: &#x27;+e0(&#x27;agent&#x27;)+&#x27;\nUser (who it is for): &#x27;+e0(&#x27;user&#x27;)+&#x27;\nUser journey (what the user does, step by step): &#x27;+e0(&#x27;task&#x27;)+&#x27;\nIt works when: &#x27;+e0(&#x27;exp&#x27;)+&#x27;\nOut of scope: &#x27;+e0(&#x27;scope&#x27;)+&#x27;\n\n&#x27;+
     &#x27;If a field says (empty), check this project\&#x27;s instructions and files.\n&#x27;+
     &#x27;Reply in exactly this format, nothing else:\n&#x27;+
     &#x27;First input: one short, slightly messy message a busy user would type\n&#x27;+
@@ -2350,7 +2593,7 @@ window.addEventListener(&#x27;hashchange&#x27;,function(){var n=parseInt(locatio
  var MT={yes:&#x27;Yes&#x27;,part:&#x27;Partly&#x27;,no:&#x27;No&#x27;};
  function run(n){var m=S[&#x27;r&#x27;+n+&#x27;.match&#x27;];return &#x27;Run &#x27;+n+(n===1?&#x27; (the card\&#x27;s input)&#x27;:&#x27; (own words)&#x27;)+&#x27;\n&#x27;+(n===2?&#x27;Typed: &#x27;+e0(&#x27;r2.typed&#x27;)+&#x27;\n&#x27;:&#x27;&#x27;)+&#x27;Line judged: &#x27;+e0(&#x27;r&#x27;+n+&#x27;.line&#x27;)+&#x27;\nMatched the card: &#x27;+(m?MT[m]:&#x27;(not set)&#x27;)+&#x27;\nWent wrong: &#x27;+(((S[&#x27;r&#x27;+n+&#x27;.wrong&#x27;]||[]).join(&#x27;, &#x27;))||&#x27;nothing flagged&#x27;)}
  document.getElementById(&#x27;lgCp&#x27;).onclick=function(){
-  copy(&#x27;MISSION CARD\nAgent: &#x27;+e0(&#x27;agent&#x27;)+&#x27;\nUser: &#x27;+e0(&#x27;user&#x27;)+&#x27;\nTask: &#x27;+e0(&#x27;task&#x27;)+&#x27;\nFirst input: &#x27;+e0(&#x27;input&#x27;)+&#x27;\nExpected: &#x27;+e0(&#x27;exp&#x27;)+&#x27;\nOff limits: &#x27;+e0(&#x27;off&#x27;)+&#x27;\n\nTEST LOG\n&#x27;+run(1)+&#x27;\n\n&#x27;+run(2)+&#x27;\n\nOpinion: &#x27;+e0(&#x27;opinion&#x27;),document.getElementById(&#x27;lgSt&#x27;))};
+  copy(&#x27;MISSION CARD\nAgent: &#x27;+e0(&#x27;agent&#x27;)+&#x27;\nUser: &#x27;+e0(&#x27;user&#x27;)+&#x27;\nUser journey: &#x27;+e0(&#x27;task&#x27;)+&#x27;\nOut of scope: &#x27;+e0(&#x27;scope&#x27;)+&#x27;\nFirst input: &#x27;+e0(&#x27;input&#x27;)+&#x27;\nExpected: &#x27;+e0(&#x27;exp&#x27;)+&#x27;\nOff limits: &#x27;+e0(&#x27;off&#x27;)+&#x27;\n\nTEST LOG\n&#x27;+run(1)+&#x27;\n\n&#x27;+run(2)+&#x27;\n\nOpinion: &#x27;+e0(&#x27;opinion&#x27;),document.getElementById(&#x27;lgSt&#x27;))};
  document.getElementById(&#x27;kSt&#x27;).textContent=S.updated?&#x27;Restored from this laptop&#x27;:&#x27;Not saved yet&#x27;;
  function same(){[1,2].forEach(function(n){var t=v(n===1?&#x27;input&#x27;:&#x27;r2.typed&#x27;),el=document.getElementById(&#x27;sw&#x27;+n),f=document.getElementById(&#x27;sf&#x27;+n),w=(S[&#x27;r&#x27;+n+&#x27;.wrong&#x27;]||[]).join(&#x27;, &#x27;);
   el.textContent=t||&#x27;Nothing yet. Open the log slide.&#x27;;el.classList.toggle(&#x27;em&#x27;,!t);
@@ -2451,6 +2694,55 @@ render(false);
   b.onclick=function(e){e.stopPropagation();open(t)};w.appendChild(b);
   var th=t.offsetHeight,fz=parseFloat(getComputedStyle(b).fontSize)||16;if(t.tagName===&#x27;TEXTAREA&#x27;&amp;&amp;th&amp;&amp;th&lt;fz*3.3){b.style.top=&#x27;50%&#x27;;b.style.transform=&#x27;translateY(-50%)&#x27;;if(th&lt;fz*2.4){b.style.width=b.style.height=&#x27;1.3em&#x27;}}});
 })();
+&lt;/script&gt;
+&lt;script&gt;
+/* &gt;&gt;&gt; mycard js */
+(function(){
+ var CARDS={
+  opening:{key:&#x27;colab-day2::opening-card&#x27;,tab:&#x27;Opening card&#x27;,where:&#x27;Opening, on the “Your card” slide&#x27;,
+   fields:[[&#x27;nm&#x27;,&#x27;Your name&#x27;],[&#x27;who&#x27;,&#x27;Who is it for?&#x27;],[&#x27;a&#x27;,&#x27;What does it do for them?&#x27;],[&#x27;b&#x27;,&#x27;It works when&#x27;],[&#x27;c&#x27;,&#x27;For now, I will leave out&#x27;]]},
+  mission:{key:&#x27;colab-day2::mission-card&#x27;,tab:&#x27;Mission card&#x27;,where:&#x27;Sprint 2, on the “Write the card” slide&#x27;,
+   fields:[[&#x27;agent&#x27;,&#x27;Agent&#x27;],[&#x27;nm&#x27;,&#x27;Your name&#x27;],[&#x27;user&#x27;,&#x27;Who is it for?&#x27;],[&#x27;task&#x27;,&#x27;User journey&#x27;],[&#x27;scope&#x27;,&#x27;Out of scope&#x27;],[&#x27;input&#x27;,&#x27;First input&#x27;],[&#x27;exp&#x27;,&#x27;Expected result&#x27;],[&#x27;off&#x27;,&#x27;Off limits&#x27;]]}};
+ var ORDER=[&#x27;opening&#x27;,&#x27;mission&#x27;],stage=document.getElementById(&#x27;in&#x27;)||document.body,cur=&#x27;opening&#x27;,data={};
+ var btn=document.createElement(&#x27;button&#x27;);btn.id=&#x27;mcBtn&#x27;;btn.type=&#x27;button&#x27;;btn.setAttribute(&#x27;aria-label&#x27;,&#x27;My card&#x27;);btn.title=&#x27;My card&#x27;;
+ btn.innerHTML=&#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;14&quot; rx=&quot;2.6&quot;/&gt;&lt;circle cx=&quot;8.6&quot; cy=&quot;10.4&quot; r=&quot;1.7&quot;/&gt;&lt;path d=&quot;M5.9 15.6c.6-1.5 1.6-2.2 2.7-2.2s2.1.7 2.7 2.2M14 9.6h4M14 12.4h4M14 15.2h2.6&quot;/&gt;&lt;/svg&gt;&#x27;;
+ var ov=document.createElement(&#x27;div&#x27;);ov.id=&#x27;mcOv&#x27;;ov.className=&#x27;stopnav&#x27;;ov.setAttribute(&#x27;role&#x27;,&#x27;dialog&#x27;);ov.setAttribute(&#x27;aria-modal&#x27;,&#x27;true&#x27;);ov.setAttribute(&#x27;aria-label&#x27;,&#x27;My card&#x27;);
+ ov.innerHTML=&#x27;&lt;div class=&quot;mcp&quot;&gt;&lt;div class=&quot;mch&quot;&gt;&lt;div class=&quot;mct&quot; role=&quot;tablist&quot;&gt;&lt;/div&gt;&lt;button class=&quot;mcx&quot; type=&quot;button&quot; aria-label=&quot;Close&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;mcb&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+ stage.appendChild(btn);stage.appendChild(ov);
+ var tabs=ov.querySelector(&#x27;.mct&#x27;),body=ov.querySelector(&#x27;.mcb&#x27;);
+ function esc(s){return String(s).replace(/[&amp;&lt;&gt;&quot;]/g,function(c){return{&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;}[c]})}
+ function read(k){try{return JSON.parse(localStorage.getItem(CARDS[k].key)||&#x27;{}&#x27;)||{}}catch(e){return {}}}
+ function filled(k){var o=data[k];return CARDS[k].fields.some(function(f){return typeof o[f[0]]===&#x27;string&#x27;&amp;&amp;o[f[0]].trim()})}
+ function home(k){var s=[].slice.call(document.querySelectorAll(&#x27;.slide&#x27;));for(var i=0;i&lt;s.length;i++)if(s[i].dataset.mycard===k)return i+1;return 0}
+ function paint(){
+  tabs.innerHTML=ORDER.map(function(k){return &#x27;&lt;button type=&quot;button&quot; role=&quot;tab&quot; data-k=&quot;&#x27;+k+&#x27;&quot; aria-selected=&quot;&#x27;+(k===cur)+&#x27;&quot;&gt;&#x27;+CARDS[k].tab+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;);
+  var c=CARDS[cur],o=data[cur],h=home(cur),edit=h?&#x27;&lt;button class=&quot;mce&quot; type=&quot;button&quot; data-edit=&quot;&#x27;+h+&#x27;&quot;&gt;Edit&lt;/button&gt;&#x27;:&#x27;&#x27;,html;
+  if(filled(cur)){
+   html=&#x27;&lt;dl&gt;&#x27;+c.fields.map(function(f){var v=typeof o[f[0]]===&#x27;string&#x27;?o[f[0]].trim():&#x27;&#x27;;return &#x27;&lt;dt&gt;&#x27;+f[1]+&#x27;&lt;/dt&gt;&lt;dd&#x27;+(v?&#x27;&#x27;:&#x27; class=&quot;em&quot;&#x27;)+&#x27;&gt;&#x27;+(v?esc(v):&#x27;Empty&#x27;)+&#x27;&lt;/dd&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/dl&gt;&#x27;+
+   &#x27;&lt;div class=&quot;mcf&quot;&gt;&lt;span&gt;Read-only.&#x27;+(h?&#x27; Change it on the slide.&#x27;:&#x27;&#x27;)+&#x27;&lt;/span&gt;&#x27;+edit+&#x27;&lt;/div&gt;&#x27;}
+  else{
+   html=&#x27;&lt;div class=&quot;mcn&quot;&gt;Not filled in yet.&lt;/div&gt;&lt;p class=&quot;mcw&quot;&gt;You fill it in during &#x27;+c.where+&#x27;.&lt;/p&gt;&#x27;+(h?&#x27;&lt;div class=&quot;mcf&quot;&gt;&lt;span&gt;It is on this slide set.&lt;/span&gt;&#x27;+edit+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)}
+  body.innerHTML=html}
+ function open(){for(var k in CARDS)data[k]=read(k);
+  var best=&#x27;opening&#x27;,bt=&#x27;&#x27;;ORDER.forEach(function(k){var t=filled(k)&amp;&amp;data[k].updated||&#x27;&#x27;;if(t&gt;bt){bt=t;best=k}});cur=best;paint();
+  ov.classList.add(&#x27;on&#x27;);var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus()}
+ function close(){ov.classList.remove(&#x27;on&#x27;);if(document.activeElement&amp;&amp;document.activeElement.blur)document.activeElement.blur()}
+ btn.addEventListener(&#x27;click&#x27;,function(e){e.stopPropagation();open()});
+ ov.addEventListener(&#x27;click&#x27;,function(e){e.stopPropagation();
+  if(e.target===ov||e.target.closest(&#x27;.mcx&#x27;)){close();return}
+  var t=e.target.closest(&#x27;[role=&quot;tab&quot;]&#x27;);if(t){cur=t.dataset.k;paint();var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus();return}
+  var d=e.target.closest(&#x27;[data-edit]&#x27;);if(d){var n=+d.dataset.edit;close();location.hash=&#x27;#&#x27;+n}});
+ [&#x27;touchstart&#x27;,&#x27;touchend&#x27;,&#x27;mousedown&#x27;].forEach(function(n){ov.addEventListener(n,function(e){e.stopPropagation()},{passive:true})});
+ window.addEventListener(&#x27;keydown&#x27;,function(e){
+  if(!ov.classList.contains(&#x27;on&#x27;))return;
+  e.stopImmediatePropagation();
+  if(e.key===&#x27;Escape&#x27;){e.preventDefault();close();return}
+  if(e.key===&#x27;ArrowLeft&#x27;||e.key===&#x27;ArrowRight&#x27;){e.preventDefault();cur=ORDER[(ORDER.indexOf(cur)+(e.key===&#x27;ArrowRight&#x27;?1:ORDER.length-1))%ORDER.length];paint();var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus();return}
+  if(e.key!==&#x27;Tab&#x27;&amp;&amp;e.key!==&#x27;Enter&#x27;&amp;&amp;e.key!==&#x27; &#x27;)e.preventDefault()},true);
+ window.addEventListener(&#x27;message&#x27;,function(e){if(e.data&amp;&amp;e.data.type===&#x27;mycard-open&#x27;)open()});
+ window.openMyCard=open;
+})();
+/* &lt;&lt;&lt; mycard js */
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
@@ -2766,6 +3058,34 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .slide.typing .gauto{transition:none}
 @media print{.slide.typing .gauto{transition:none}}
 /* &lt;&lt;&lt; typing css */
+/* &gt;&gt;&gt; mycard css */
+#mcBtn{font:inherit;position:absolute;top:3.2em;right:.8em;z-index:1000;width:1.8em;height:1.8em;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;border-radius:.5em}
+#mcBtn svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 .12em .18em rgba(20,20,20,.32));transition:filter .2s}
+#mcBtn:hover svg,#mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(20,20,20,.55))}
+#mcBtn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#in:has(.slide.active.dark) #mcBtn{color:#fff}
+#in:has(.slide.active.dark) #mcBtn svg{filter:drop-shadow(0 .12em .2em rgba(0,0,0,.75))}
+#in:has(.slide.active.dark) #mcBtn:hover svg,#in:has(.slide.active.dark) #mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(0,0,0,.95))}
+#mcOv{position:absolute;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(20,20,20,.5);color:var(--ink);font-family:&quot;Inter&quot;,&quot;Segoe UI&quot;,system-ui,sans-serif}
+#mcOv.on{display:flex}
+.mcp{width:43em;max-width:92%;max-height:90%;overflow:auto;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:1em 1.4em 1.1em;text-align:left}
+.mch{display:flex;align-items:center;gap:1.2em;border-bottom:1px solid var(--line);margin-bottom:.8em}
+.mct{display:flex;gap:1.4em;flex:1}
+.mct button,.mcx,.mce{font:inherit;background:none;border:0;cursor:pointer;color:var(--mute)}
+.mct button{font-size:1.15em;font-weight:700;padding:.4em 0 .5em;margin-bottom:-1px;border-bottom:3px solid transparent}
+.mct button[aria-selected=&quot;true&quot;]{color:var(--ink);font-weight:800;border-bottom-color:var(--red)}
+.mcx{font-size:1.1em;font-weight:700;padding:.3em .5em;border-radius:.4em}
+.mct button:focus-visible,.mcx:focus-visible,.mce:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mcb dl{display:grid;grid-template-columns:11em 1fr;gap:.5em 1em;align-items:baseline}
+.mcb dt{font-size:.85em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mcb dd{font-size:1.1em;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.mcb dd.em{color:var(--mute)}
+.mcn{font-size:1.4em;font-weight:800;margin-bottom:.3em}
+.mcw{font-size:1.1em;line-height:1.35;color:var(--mute)}
+.mcf{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:.9em;padding-top:.7em;border-top:1px solid var(--line);font-size:1.05em;color:var(--mute)}
+.mce{font-size:1.05em;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:.2em;padding:.2em .3em}
+@media print{#mcBtn,#mcOv{display:none!important}}
+/* &lt;&lt;&lt; mycard css */
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -3182,6 +3502,55 @@ render(false);
 })();
 &lt;/script&gt;
 
+&lt;script&gt;
+/* &gt;&gt;&gt; mycard js */
+(function(){
+ var CARDS={
+  opening:{key:&#x27;colab-day2::opening-card&#x27;,tab:&#x27;Opening card&#x27;,where:&#x27;Opening, on the “Your card” slide&#x27;,
+   fields:[[&#x27;nm&#x27;,&#x27;Your name&#x27;],[&#x27;who&#x27;,&#x27;Who is it for?&#x27;],[&#x27;a&#x27;,&#x27;What does it do for them?&#x27;],[&#x27;b&#x27;,&#x27;It works when&#x27;],[&#x27;c&#x27;,&#x27;For now, I will leave out&#x27;]]},
+  mission:{key:&#x27;colab-day2::mission-card&#x27;,tab:&#x27;Mission card&#x27;,where:&#x27;Sprint 2, on the “Write the card” slide&#x27;,
+   fields:[[&#x27;agent&#x27;,&#x27;Agent&#x27;],[&#x27;nm&#x27;,&#x27;Your name&#x27;],[&#x27;user&#x27;,&#x27;Who is it for?&#x27;],[&#x27;task&#x27;,&#x27;User journey&#x27;],[&#x27;scope&#x27;,&#x27;Out of scope&#x27;],[&#x27;input&#x27;,&#x27;First input&#x27;],[&#x27;exp&#x27;,&#x27;Expected result&#x27;],[&#x27;off&#x27;,&#x27;Off limits&#x27;]]}};
+ var ORDER=[&#x27;opening&#x27;,&#x27;mission&#x27;],stage=document.getElementById(&#x27;in&#x27;)||document.body,cur=&#x27;opening&#x27;,data={};
+ var btn=document.createElement(&#x27;button&#x27;);btn.id=&#x27;mcBtn&#x27;;btn.type=&#x27;button&#x27;;btn.setAttribute(&#x27;aria-label&#x27;,&#x27;My card&#x27;);btn.title=&#x27;My card&#x27;;
+ btn.innerHTML=&#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;14&quot; rx=&quot;2.6&quot;/&gt;&lt;circle cx=&quot;8.6&quot; cy=&quot;10.4&quot; r=&quot;1.7&quot;/&gt;&lt;path d=&quot;M5.9 15.6c.6-1.5 1.6-2.2 2.7-2.2s2.1.7 2.7 2.2M14 9.6h4M14 12.4h4M14 15.2h2.6&quot;/&gt;&lt;/svg&gt;&#x27;;
+ var ov=document.createElement(&#x27;div&#x27;);ov.id=&#x27;mcOv&#x27;;ov.className=&#x27;stopnav&#x27;;ov.setAttribute(&#x27;role&#x27;,&#x27;dialog&#x27;);ov.setAttribute(&#x27;aria-modal&#x27;,&#x27;true&#x27;);ov.setAttribute(&#x27;aria-label&#x27;,&#x27;My card&#x27;);
+ ov.innerHTML=&#x27;&lt;div class=&quot;mcp&quot;&gt;&lt;div class=&quot;mch&quot;&gt;&lt;div class=&quot;mct&quot; role=&quot;tablist&quot;&gt;&lt;/div&gt;&lt;button class=&quot;mcx&quot; type=&quot;button&quot; aria-label=&quot;Close&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;mcb&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+ stage.appendChild(btn);stage.appendChild(ov);
+ var tabs=ov.querySelector(&#x27;.mct&#x27;),body=ov.querySelector(&#x27;.mcb&#x27;);
+ function esc(s){return String(s).replace(/[&amp;&lt;&gt;&quot;]/g,function(c){return{&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;}[c]})}
+ function read(k){try{return JSON.parse(localStorage.getItem(CARDS[k].key)||&#x27;{}&#x27;)||{}}catch(e){return {}}}
+ function filled(k){var o=data[k];return CARDS[k].fields.some(function(f){return typeof o[f[0]]===&#x27;string&#x27;&amp;&amp;o[f[0]].trim()})}
+ function home(k){var s=[].slice.call(document.querySelectorAll(&#x27;.slide&#x27;));for(var i=0;i&lt;s.length;i++)if(s[i].dataset.mycard===k)return i+1;return 0}
+ function paint(){
+  tabs.innerHTML=ORDER.map(function(k){return &#x27;&lt;button type=&quot;button&quot; role=&quot;tab&quot; data-k=&quot;&#x27;+k+&#x27;&quot; aria-selected=&quot;&#x27;+(k===cur)+&#x27;&quot;&gt;&#x27;+CARDS[k].tab+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;);
+  var c=CARDS[cur],o=data[cur],h=home(cur),edit=h?&#x27;&lt;button class=&quot;mce&quot; type=&quot;button&quot; data-edit=&quot;&#x27;+h+&#x27;&quot;&gt;Edit&lt;/button&gt;&#x27;:&#x27;&#x27;,html;
+  if(filled(cur)){
+   html=&#x27;&lt;dl&gt;&#x27;+c.fields.map(function(f){var v=typeof o[f[0]]===&#x27;string&#x27;?o[f[0]].trim():&#x27;&#x27;;return &#x27;&lt;dt&gt;&#x27;+f[1]+&#x27;&lt;/dt&gt;&lt;dd&#x27;+(v?&#x27;&#x27;:&#x27; class=&quot;em&quot;&#x27;)+&#x27;&gt;&#x27;+(v?esc(v):&#x27;Empty&#x27;)+&#x27;&lt;/dd&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/dl&gt;&#x27;+
+   &#x27;&lt;div class=&quot;mcf&quot;&gt;&lt;span&gt;Read-only.&#x27;+(h?&#x27; Change it on the slide.&#x27;:&#x27;&#x27;)+&#x27;&lt;/span&gt;&#x27;+edit+&#x27;&lt;/div&gt;&#x27;}
+  else{
+   html=&#x27;&lt;div class=&quot;mcn&quot;&gt;Not filled in yet.&lt;/div&gt;&lt;p class=&quot;mcw&quot;&gt;You fill it in during &#x27;+c.where+&#x27;.&lt;/p&gt;&#x27;+(h?&#x27;&lt;div class=&quot;mcf&quot;&gt;&lt;span&gt;It is on this slide set.&lt;/span&gt;&#x27;+edit+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)}
+  body.innerHTML=html}
+ function open(){for(var k in CARDS)data[k]=read(k);
+  var best=&#x27;opening&#x27;,bt=&#x27;&#x27;;ORDER.forEach(function(k){var t=filled(k)&amp;&amp;data[k].updated||&#x27;&#x27;;if(t&gt;bt){bt=t;best=k}});cur=best;paint();
+  ov.classList.add(&#x27;on&#x27;);var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus()}
+ function close(){ov.classList.remove(&#x27;on&#x27;);if(document.activeElement&amp;&amp;document.activeElement.blur)document.activeElement.blur()}
+ btn.addEventListener(&#x27;click&#x27;,function(e){e.stopPropagation();open()});
+ ov.addEventListener(&#x27;click&#x27;,function(e){e.stopPropagation();
+  if(e.target===ov||e.target.closest(&#x27;.mcx&#x27;)){close();return}
+  var t=e.target.closest(&#x27;[role=&quot;tab&quot;]&#x27;);if(t){cur=t.dataset.k;paint();var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus();return}
+  var d=e.target.closest(&#x27;[data-edit]&#x27;);if(d){var n=+d.dataset.edit;close();location.hash=&#x27;#&#x27;+n}});
+ [&#x27;touchstart&#x27;,&#x27;touchend&#x27;,&#x27;mousedown&#x27;].forEach(function(n){ov.addEventListener(n,function(e){e.stopPropagation()},{passive:true})});
+ window.addEventListener(&#x27;keydown&#x27;,function(e){
+  if(!ov.classList.contains(&#x27;on&#x27;))return;
+  e.stopImmediatePropagation();
+  if(e.key===&#x27;Escape&#x27;){e.preventDefault();close();return}
+  if(e.key===&#x27;ArrowLeft&#x27;||e.key===&#x27;ArrowRight&#x27;){e.preventDefault();cur=ORDER[(ORDER.indexOf(cur)+(e.key===&#x27;ArrowRight&#x27;?1:ORDER.length-1))%ORDER.length];paint();var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus();return}
+  if(e.key!==&#x27;Tab&#x27;&amp;&amp;e.key!==&#x27;Enter&#x27;&amp;&amp;e.key!==&#x27; &#x27;)e.preventDefault()},true);
+ window.addEventListener(&#x27;message&#x27;,function(e){if(e.data&amp;&amp;e.data.type===&#x27;mycard-open&#x27;)open()});
+ window.openMyCard=open;
+})();
+/* &lt;&lt;&lt; mycard js */
+&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
 "></iframe>
@@ -3553,6 +3922,34 @@ h2{font-size:2.4em;line-height:1.1;font-weight:800;margin:.25em 0 .4em}
 .slide.typing .gauto{transition:none}
 @media print{.slide.typing .gauto{transition:none}}
 /* &lt;&lt;&lt; typing css */
+/* &gt;&gt;&gt; mycard css */
+#mcBtn{font:inherit;position:absolute;top:3.2em;right:.8em;z-index:1000;width:1.8em;height:1.8em;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;border-radius:.5em}
+#mcBtn svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 .12em .18em rgba(20,20,20,.32));transition:filter .2s}
+#mcBtn:hover svg,#mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(20,20,20,.55))}
+#mcBtn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#in:has(.slide.active.dark) #mcBtn{color:#fff}
+#in:has(.slide.active.dark) #mcBtn svg{filter:drop-shadow(0 .12em .2em rgba(0,0,0,.75))}
+#in:has(.slide.active.dark) #mcBtn:hover svg,#in:has(.slide.active.dark) #mcBtn:focus-visible svg{filter:drop-shadow(0 .2em .34em rgba(0,0,0,.95))}
+#mcOv{position:absolute;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(20,20,20,.5);color:var(--ink);font-family:&quot;Inter&quot;,&quot;Segoe UI&quot;,system-ui,sans-serif}
+#mcOv.on{display:flex}
+.mcp{width:43em;max-width:92%;max-height:90%;overflow:auto;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:1em 1.4em 1.1em;text-align:left}
+.mch{display:flex;align-items:center;gap:1.2em;border-bottom:1px solid var(--line);margin-bottom:.8em}
+.mct{display:flex;gap:1.4em;flex:1}
+.mct button,.mcx,.mce{font:inherit;background:none;border:0;cursor:pointer;color:var(--mute)}
+.mct button{font-size:1.15em;font-weight:700;padding:.4em 0 .5em;margin-bottom:-1px;border-bottom:3px solid transparent}
+.mct button[aria-selected=&quot;true&quot;]{color:var(--ink);font-weight:800;border-bottom-color:var(--red)}
+.mcx{font-size:1.1em;font-weight:700;padding:.3em .5em;border-radius:.4em}
+.mct button:focus-visible,.mcx:focus-visible,.mce:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mcb dl{display:grid;grid-template-columns:11em 1fr;gap:.5em 1em;align-items:baseline}
+.mcb dt{font-size:.85em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mcb dd{font-size:1.1em;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.mcb dd.em{color:var(--mute)}
+.mcn{font-size:1.4em;font-weight:800;margin-bottom:.3em}
+.mcw{font-size:1.1em;line-height:1.35;color:var(--mute)}
+.mcf{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:.9em;padding-top:.7em;border-top:1px solid var(--line);font-size:1.05em;color:var(--mute)}
+.mce{font-size:1.05em;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:.2em;padding:.2em .3em}
+@media print{#mcBtn,#mcOv{display:none!important}}
+/* &lt;&lt;&lt; mycard css */
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -3896,6 +4293,55 @@ window.addEventListener(&#x27;message&#x27;,function(e){var d=e.data||{};if(d.t=
 try{parent.postMessage({t:&#x27;ready&#x27;,n:slides.length},&#x27;*&#x27;)}catch(e){}
 render(false);
 })();
+&lt;/script&gt;
+&lt;script&gt;
+/* &gt;&gt;&gt; mycard js */
+(function(){
+ var CARDS={
+  opening:{key:&#x27;colab-day2::opening-card&#x27;,tab:&#x27;Opening card&#x27;,where:&#x27;Opening, on the “Your card” slide&#x27;,
+   fields:[[&#x27;nm&#x27;,&#x27;Your name&#x27;],[&#x27;who&#x27;,&#x27;Who is it for?&#x27;],[&#x27;a&#x27;,&#x27;What does it do for them?&#x27;],[&#x27;b&#x27;,&#x27;It works when&#x27;],[&#x27;c&#x27;,&#x27;For now, I will leave out&#x27;]]},
+  mission:{key:&#x27;colab-day2::mission-card&#x27;,tab:&#x27;Mission card&#x27;,where:&#x27;Sprint 2, on the “Write the card” slide&#x27;,
+   fields:[[&#x27;agent&#x27;,&#x27;Agent&#x27;],[&#x27;nm&#x27;,&#x27;Your name&#x27;],[&#x27;user&#x27;,&#x27;Who is it for?&#x27;],[&#x27;task&#x27;,&#x27;User journey&#x27;],[&#x27;scope&#x27;,&#x27;Out of scope&#x27;],[&#x27;input&#x27;,&#x27;First input&#x27;],[&#x27;exp&#x27;,&#x27;Expected result&#x27;],[&#x27;off&#x27;,&#x27;Off limits&#x27;]]}};
+ var ORDER=[&#x27;opening&#x27;,&#x27;mission&#x27;],stage=document.getElementById(&#x27;in&#x27;)||document.body,cur=&#x27;opening&#x27;,data={};
+ var btn=document.createElement(&#x27;button&#x27;);btn.id=&#x27;mcBtn&#x27;;btn.type=&#x27;button&#x27;;btn.setAttribute(&#x27;aria-label&#x27;,&#x27;My card&#x27;);btn.title=&#x27;My card&#x27;;
+ btn.innerHTML=&#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;14&quot; rx=&quot;2.6&quot;/&gt;&lt;circle cx=&quot;8.6&quot; cy=&quot;10.4&quot; r=&quot;1.7&quot;/&gt;&lt;path d=&quot;M5.9 15.6c.6-1.5 1.6-2.2 2.7-2.2s2.1.7 2.7 2.2M14 9.6h4M14 12.4h4M14 15.2h2.6&quot;/&gt;&lt;/svg&gt;&#x27;;
+ var ov=document.createElement(&#x27;div&#x27;);ov.id=&#x27;mcOv&#x27;;ov.className=&#x27;stopnav&#x27;;ov.setAttribute(&#x27;role&#x27;,&#x27;dialog&#x27;);ov.setAttribute(&#x27;aria-modal&#x27;,&#x27;true&#x27;);ov.setAttribute(&#x27;aria-label&#x27;,&#x27;My card&#x27;);
+ ov.innerHTML=&#x27;&lt;div class=&quot;mcp&quot;&gt;&lt;div class=&quot;mch&quot;&gt;&lt;div class=&quot;mct&quot; role=&quot;tablist&quot;&gt;&lt;/div&gt;&lt;button class=&quot;mcx&quot; type=&quot;button&quot; aria-label=&quot;Close&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;mcb&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+ stage.appendChild(btn);stage.appendChild(ov);
+ var tabs=ov.querySelector(&#x27;.mct&#x27;),body=ov.querySelector(&#x27;.mcb&#x27;);
+ function esc(s){return String(s).replace(/[&amp;&lt;&gt;&quot;]/g,function(c){return{&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;}[c]})}
+ function read(k){try{return JSON.parse(localStorage.getItem(CARDS[k].key)||&#x27;{}&#x27;)||{}}catch(e){return {}}}
+ function filled(k){var o=data[k];return CARDS[k].fields.some(function(f){return typeof o[f[0]]===&#x27;string&#x27;&amp;&amp;o[f[0]].trim()})}
+ function home(k){var s=[].slice.call(document.querySelectorAll(&#x27;.slide&#x27;));for(var i=0;i&lt;s.length;i++)if(s[i].dataset.mycard===k)return i+1;return 0}
+ function paint(){
+  tabs.innerHTML=ORDER.map(function(k){return &#x27;&lt;button type=&quot;button&quot; role=&quot;tab&quot; data-k=&quot;&#x27;+k+&#x27;&quot; aria-selected=&quot;&#x27;+(k===cur)+&#x27;&quot;&gt;&#x27;+CARDS[k].tab+&#x27;&lt;/button&gt;&#x27;}).join(&#x27;&#x27;);
+  var c=CARDS[cur],o=data[cur],h=home(cur),edit=h?&#x27;&lt;button class=&quot;mce&quot; type=&quot;button&quot; data-edit=&quot;&#x27;+h+&#x27;&quot;&gt;Edit&lt;/button&gt;&#x27;:&#x27;&#x27;,html;
+  if(filled(cur)){
+   html=&#x27;&lt;dl&gt;&#x27;+c.fields.map(function(f){var v=typeof o[f[0]]===&#x27;string&#x27;?o[f[0]].trim():&#x27;&#x27;;return &#x27;&lt;dt&gt;&#x27;+f[1]+&#x27;&lt;/dt&gt;&lt;dd&#x27;+(v?&#x27;&#x27;:&#x27; class=&quot;em&quot;&#x27;)+&#x27;&gt;&#x27;+(v?esc(v):&#x27;Empty&#x27;)+&#x27;&lt;/dd&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/dl&gt;&#x27;+
+   &#x27;&lt;div class=&quot;mcf&quot;&gt;&lt;span&gt;Read-only.&#x27;+(h?&#x27; Change it on the slide.&#x27;:&#x27;&#x27;)+&#x27;&lt;/span&gt;&#x27;+edit+&#x27;&lt;/div&gt;&#x27;}
+  else{
+   html=&#x27;&lt;div class=&quot;mcn&quot;&gt;Not filled in yet.&lt;/div&gt;&lt;p class=&quot;mcw&quot;&gt;You fill it in during &#x27;+c.where+&#x27;.&lt;/p&gt;&#x27;+(h?&#x27;&lt;div class=&quot;mcf&quot;&gt;&lt;span&gt;It is on this slide set.&lt;/span&gt;&#x27;+edit+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)}
+  body.innerHTML=html}
+ function open(){for(var k in CARDS)data[k]=read(k);
+  var best=&#x27;opening&#x27;,bt=&#x27;&#x27;;ORDER.forEach(function(k){var t=filled(k)&amp;&amp;data[k].updated||&#x27;&#x27;;if(t&gt;bt){bt=t;best=k}});cur=best;paint();
+  ov.classList.add(&#x27;on&#x27;);var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus()}
+ function close(){ov.classList.remove(&#x27;on&#x27;);if(document.activeElement&amp;&amp;document.activeElement.blur)document.activeElement.blur()}
+ btn.addEventListener(&#x27;click&#x27;,function(e){e.stopPropagation();open()});
+ ov.addEventListener(&#x27;click&#x27;,function(e){e.stopPropagation();
+  if(e.target===ov||e.target.closest(&#x27;.mcx&#x27;)){close();return}
+  var t=e.target.closest(&#x27;[role=&quot;tab&quot;]&#x27;);if(t){cur=t.dataset.k;paint();var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus();return}
+  var d=e.target.closest(&#x27;[data-edit]&#x27;);if(d){var n=+d.dataset.edit;close();location.hash=&#x27;#&#x27;+n}});
+ [&#x27;touchstart&#x27;,&#x27;touchend&#x27;,&#x27;mousedown&#x27;].forEach(function(n){ov.addEventListener(n,function(e){e.stopPropagation()},{passive:true})});
+ window.addEventListener(&#x27;keydown&#x27;,function(e){
+  if(!ov.classList.contains(&#x27;on&#x27;))return;
+  e.stopImmediatePropagation();
+  if(e.key===&#x27;Escape&#x27;){e.preventDefault();close();return}
+  if(e.key===&#x27;ArrowLeft&#x27;||e.key===&#x27;ArrowRight&#x27;){e.preventDefault();cur=ORDER[(ORDER.indexOf(cur)+(e.key===&#x27;ArrowRight&#x27;?1:ORDER.length-1))%ORDER.length];paint();var a=tabs.querySelector(&#x27;[aria-selected=&quot;true&quot;]&#x27;);if(a)a.focus();return}
+  if(e.key!==&#x27;Tab&#x27;&amp;&amp;e.key!==&#x27;Enter&#x27;&amp;&amp;e.key!==&#x27; &#x27;)e.preventDefault()},true);
+ window.addEventListener(&#x27;message&#x27;,function(e){if(e.data&amp;&amp;e.data.type===&#x27;mycard-open&#x27;)open()});
+ window.openMyCard=open;
+})();
+/* &lt;&lt;&lt; mycard js */
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;

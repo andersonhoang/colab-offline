@@ -39,7 +39,7 @@
   if (TRIAL) L = { id: TRIAL.id };
   var status = null, offline = false, fails = 0, since = '', timer = 0, pulseUntil = 0, pulseTo = 0;
   var answered = false, lastPollAt = 0, pollBusy = false;
-  var badge, dlg, inp, err;
+  var badge, dlg, inp, err, badgeMarkup = '';
 
   /* ---- transport (real or mock) ---- */
   function req(m, p, b) {
@@ -72,22 +72,64 @@
   }
 
   /* ---- badge ---- */
+  function learnerLabel() {
+    var name = '';
+    try { var card = JSON.parse(ld(FORMS[0][1]) || '{}'); if (card && typeof card.nm === 'string') name = card.nm.trim(); } catch (e) {}
+    return L.id + (name ? ' · ' + name : '');
+  }
+  function placeBadge() {
+    if (!badge || badge.style.display === 'none') return;
+    // Keep the compact badge above the card icon; at smaller scales or beside
+    // the convention clock, move left of whichever control it would cover.
+    badge.style.right = '12px'; badge.style.top = '12px'; badge.style.maxWidth = '';
+    var frame = document.querySelector('iframe.on');
+    if (!frame) return;
+    try {
+      var origin = frame.getBoundingClientRect();
+      ['#mcBtn', '.slide.active[data-role="conv"] .clk'].forEach(function (selector) {
+        var control = frame.contentDocument.querySelector(selector);
+        if (!control) return;
+        var c = control.getBoundingClientRect(), r = badge.getBoundingClientRect();
+        var left = origin.left + c.left, top = origin.top + c.top;
+        var right = origin.left + c.right, bottom = origin.top + c.bottom;
+        if (!c.width || !c.height || r.right + 8 <= left || r.left >= right + 8 || r.bottom + 8 <= top || r.top >= bottom + 8) return;
+        var inset = Math.ceil(window.innerWidth - left + 12);
+        if (window.innerWidth - inset - 12 >= 120) {
+          badge.style.right = inset + 'px';
+          badge.style.maxWidth = 'min(360px, calc(100vw - ' + (inset + 12) + 'px))';
+        } else {
+          badge.style.top = Math.ceil(bottom + 12) + 'px';
+        }
+      });
+    } catch (e) {} // The deck still works if an embedded frame is unavailable.
+  }
+  function openCard() {
+    var frame = document.querySelector('iframe.on');
+    if (frame && frame.contentWindow) { frame.contentWindow.postMessage({ type: 'mycard-open' }, '*'); return; }
+    if (typeof window.openMyCard === 'function') { window.openMyCard(); return; }
+    if (!TRIAL) openDlg('');
+  }
   function render() {
     if (!badge) return;
     if (!L || !answered) { badge.style.display = 'none'; return; }
     var pulsing = Date.now() < pulseUntil;
+    var label = learnerLabel(), description = '', markup = '';
     badge.style.display = 'flex';
     if (status && COL[status.color]) {
       var c = COL[status.color], cp = CP[status.cp];
       badge.className = status.color + (pulsing ? ' pulse' : '');
-      badge.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' + c.svg + '</svg><span class="t"><span class="w">' + c.word + ' sticker</span>' +
-        (cp && cp.back ? '<span class="s">Break until ' + cp.back + '</span>' : '') + (offline ? '<span class="o">offline</span>' : '') + '</span>';
-      badge.setAttribute('aria-label', c.word + ' sticker' + (cp && cp.back ? '. Break until ' + cp.back : ''));
+      description = c.word + ' sticker' + (cp && cp.back ? '. Break until ' + cp.back : '');
+      markup = '<svg viewBox="0 0 40 40" aria-hidden="true">' + c.svg + '</svg>';
     } else {
       badge.className = 'wait' + (offline ? ' off' : '');
-      badge.innerHTML = '<i></i><span>' + esc(L.id) + (offline ? ' · offline' : '') + '</span>';
-      badge.setAttribute('aria-label', 'Your ID is ' + L.id);
+      markup = '<i></i>';
     }
+    markup += '<span class="sg-identity">' + esc(label) + '</span>' + (offline ? '<span class="o">offline</span>' : '');
+    // Focusing the parent during a pointer click must keep its target alive.
+    if (markup !== badgeMarkup) { badge.innerHTML = markup; badgeMarkup = markup; }
+    var title = label + (description ? '. ' + description : '') + (offline ? '. Offline' : '') + '. Open My card';
+    badge.title = title; badge.setAttribute('aria-label', title);
+    placeBadge();
     clearTimeout(pulseTo);
     if (pulsing) pulseTo = setTimeout(render, pulseUntil - Date.now() + 50);
   }
@@ -183,8 +225,8 @@
 
   function init() {
     badge = document.createElement('button');
-    badge.id = 'sg-badge'; badge.type = 'button'; badge.title = 'Your ID and sticker';
-    badge.onclick = function () { if (!TRIAL) openDlg(''); };
+    badge.id = 'sg-badge'; badge.type = 'button'; badge.title = 'My card';
+    badge.onclick = openCard;
     document.body.appendChild(badge);
 
     dlg = document.createElement('div');
@@ -223,6 +265,13 @@
       document.body.appendChild(mp);
     }
 
+    window.addEventListener('storage', function (e) { if (e.key === FORMS[0][1] || e.key === null) render(); });
+    window.addEventListener('focus', render);
+    window.addEventListener('resize', placeBadge);
+    window.addEventListener('message', function (e) {
+      var frame = document.querySelector('iframe.on');
+      if (frame && e.source === frame.contentWindow) placeBadge();
+    });
     render();
     if (TRIAL) { startPoll(); return; }
     if (L) startPoll();
