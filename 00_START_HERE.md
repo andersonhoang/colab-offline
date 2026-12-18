@@ -28,7 +28,7 @@ Saved learner data (localStorage): `colab-day2::opening-card` (nm, who, a, b, c)
 |---|---|
 | `CURRENT_STATE_START_HERE.md` | **The backend AI's live status.** What's deployed, IDs, next steps. Read first for any backend task. |
 | `DEPLOY_PLAN_vercel_supabase.md` | The deploy plan (sections 0-9) and the owner's open decisions (section 7). |
-| `PLAN_realtime_jump_and_stickers.md` | **Next backend task:** "Bring everyone here" and instant stickers with Supabase Realtime. |
+| `PLAN_realtime_jump_and_stickers.md` | **Next backend work, in releases:** R0 verify what's live → R1 host role → R2 Realtime stickers → R3 "Bring everyone here" (plus the grid view) → R4 Auto follow. |
 | `Backend_facilitator_rules.md` | Fixed request and response shapes. Still in force. |
 | `Backend_implementation_plan_SUGGESTION.md` | Its section 6 holds the dry-run test list (deploy plan step 9), not yet run. |
 | `colab-day-2/` | The live app (`app/`), tests, database notes and dated release notes. |

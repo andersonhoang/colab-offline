@@ -1,7 +1,35 @@
-# Plan: live "Bring everyone here" and instant stickers (Supabase Realtime)
+# Plan: host mode, live "Bring everyone here" and instant stickers (Supabase Realtime)
 
 Written 18 Dec 2026 by Planner - Reviewer for the AI that maintains the CoLab Day 2 deployment.
-Read it together with `DEPLOY_PLAN_vercel_supabase.md` (sections 0–8) and your own notes in `colab-day-2/`.
+Read it together with `DEPLOY_PLAN_vercel_supabase.md` (sections 0–9) and your own `CURRENT_STATE_START_HERE.md`.
+
+## 0. Release order (incremental; the owner approved this order on 18 Dec 2026)
+
+Ship one release at a time. Don't start the next until the owner has accepted the previous one.
+
+```
+R0  Lock in what's live ──► R1  Host role ──► R2  Realtime stickers ──► R3  Bring everyone here ──► R4  Auto follow
+                                   │                                          ▲
+                                   └── Slide Editor builds the grid view ─────┘ (ships in the R3 deck rebuild)
+```
+
+Every release follows the same loop:
+
+```
+build ──► tests ──► owner OK ──► deploy ──► live check ──► owner commits + pushes
+  ▲                                              │
+  └───────────── fix if anything fails ◄─────────┘
+```
+
+| Release | Scope | Gate to pass before the next |
+|---|---|---|
+| **R0 Lock in what's live** | Finish verifying the 18 Dec release: authenticated round trip (Opening → mission prefill → edit → save → reload/second device → facilitator view → export) and the dry run in `Backend_implementation_plan_SUGGESTION.md` §6. No new features. | Owner accepts; owner commits and pushes the 18 Dec work. |
+| **R1 Host role** | Section 5 below: a facilitator ID opens the deck in host mode; lead-capable IDs marked; host excluded from roster/export; colab001 goes back to being a learner. No Realtime yet. | Host mode verified on the live site; learners unaffected. |
+| **R2 Realtime stickers** | Sections 3 and 4, stickers only: live connection, read-only tables, ping → `/status`, 5 s fallback, 60 s safety poll. | Sticker shows in < 1 s; security tests (section 6, test 3) pass; fallback tested. |
+| **R3 Bring everyone here** | The host button, clicker key, console button, learner jump and Go pill. The deck rebuild for R3 also brings in the Slide Editor's grid view. | Room test with 2+ laptops; jump < 1 s; Go pill works while typing. |
+| **R4 Auto follow** | The host's Auto switch (debounced, off by default). | Owner tries it in a rehearsal. |
+
+Each release keeps its own rollback point (the previous Vercel deployment and the previous commit).
 
 ## 1. Why
 
@@ -62,11 +90,22 @@ Today every learner request goes through the Vercel proxy `app/api/colab.js` to 
 - Keep clear of existing top-right items: badge (y 12–46), My card icon (x 1228–1264, y 64–100 at 1280x720), Sprint 3 clock. Put the Go pill bottom-centre above the footer, or propose a spot; it must not cover the counter (bottom right) or the footer text.
 - Badge click must keep opening the My card pop-up (`{type:"mycard-open"}` to the visible iframe), as in the previous prompt.
 
-## 5. Who is the lead
+## 5. Host mode and who is the lead (release R1)
 
-- Mark lead-capable IDs in the database (a `lead` flag on facilitator IDs is enough). Only those tokens can call `/live/jump`.
-- The lead's deck shows the "Bring everyone here" button and Auto switch only when its token is lead-capable.
-- One room per workshop. If two leads send, the newest `seq` wins; show the lead's code in the console.
+Today the owner presents from `colab001`, a learner ID. That puts the host in the roster and export, lets stickers land on the big screen, uses up a learner seat, and gives no safe place for the room-wide jump. Fix it with a role, not a third app:
+
+| Role | Signs in with | Uses |
+|---|---|---|
+| Learner | colab002… | Deck |
+| Host / presenter | Facilitator ID | Same deck, host mode |
+| Facilitator | Facilitator ID | Console (roster, stickers, export) |
+
+- **Sign-in:** a facilitator ID signing in on the learner entry page opens the deck in host mode (or add a separate host entry; propose which).
+- **In host mode:** no sticker badge (show a plain "Host" label instead), no learner form sync, and the host never appears in the roster or export. Demo answers typed on the host's deck stay in that browser only.
+- **Deck flag:** expose the role to the deck so deck-side host tools can show themselves, e.g. `window.colabRole = 'host'` (or a `host` class on `<html>`) in the parent page and in every section iframe. The Slide Editor's grid view reads this flag; document the exact name you choose in `CURRENT_STATE_START_HERE.md`.
+- **Lead-capable IDs:** mark them in the database (a `lead` flag on facilitator IDs is enough). Only those tokens can call `/live/jump` (R3). The host's deck shows "Bring everyone here" and the Auto switch only when its token is lead-capable. A facilitator who isn't a lead can watch the console but can't move the room.
+- **colab001:** after R1, the owner stops presenting from it; it is an ordinary learner seat again (any reset of its data needs the owner's approval).
+- **One room per workshop.** If two leads send, the newest `seq` wins; show the sending lead's code in the console.
 
 ## 6. Tests (must pass before asking to deploy)
 
