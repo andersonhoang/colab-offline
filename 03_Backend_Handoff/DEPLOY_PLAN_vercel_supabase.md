@@ -112,3 +112,7 @@ Today all of this lives in each browser's local storage, per device. That breaks
 - **Badge label (`01_Deck/build/signal.js`, `#sg-badge`).** Show the learner's code and name, e.g. "colab001 · Anna". The name comes from the Opening card (`colab-day2::opening-card`, field `nm`). If no name is set, show the code only, as today. Keep the badge clear of the Sprint 3 convention clock (top right), which it already overlaps by about 14px.
 - **Badge click.** The deck is adding a read-only "My card" pop-up (component `04_Design_Kit/components/mycard.html`, hook `window.openMyCard()`). When the badge is live, clicking it should call `window.openMyCard()` if that exists, instead of the ID dialog (in trial mode the click currently does nothing).
 - **Mission card fields change.** The Sprint 2 mission card gains `scope` ("Out of scope", prefilled from the Opening card field `c`) and the Opening card gains `who` ("Who is it for?"). Add both to the form sync and the facilitator export.
+
+## 9. Live "Bring everyone here" and instant stickers (18 Dec 2026)
+
+The owner approved moving the lead's slide jump and the stickers from polling to Supabase Realtime. Full plan: `03_Backend_Handoff/PLAN_realtime_jump_and_stickers.md`.
