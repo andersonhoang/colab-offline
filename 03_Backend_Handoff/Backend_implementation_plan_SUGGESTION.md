@@ -12,7 +12,7 @@
 | `CoLab_Day2_Deck.html` | Learner deck. When a learner joins with an ID it polls for their sticker, shows a badge top right, and sends their saved forms to the server when they change. Does nothing if no API address is set. |
 | `facilitator.html` | Facilitator console: login, list with count boxes and filters, learner page with all forms and sticker buttons, (i) help. Runs on sample data if no API address is set. |
 | `03_Backend_Handoff/Backend_facilitator_rules.md` | The rules and the exact calls both frontends use. **Read this first.** |
-| `03_Backend_Handoff/Backend_prompt_sticker_signal.md` | Earlier brief. Still right about polling, CORS and the badge; its ID format is superseded. |
+| `06_Archive/03_Backend_Handoff/Backend_prompt_sticker_signal.md` (archived) | Earlier brief. Still right about polling, CORS and the badge; its ID format is superseded. |
 
 Not built: the server, the database, the login check, seeding, deployment.
 

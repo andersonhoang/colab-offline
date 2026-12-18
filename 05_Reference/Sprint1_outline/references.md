@@ -15,7 +15,7 @@
 ## Sprint 1 (slides 10–18)
 | Slide content | Source |
 |---|---|
-| Goal, nine actions, labels, conditional framing, interaction question | Material/Sprint_1_Slide_Building_Brief.md (now also in Final material/) |
+| Goal, nine actions, labels, conditional framing, interaction question | Material/Sprint_1_Slide_Building_Brief.md (now in 06_Archive/02_Plan/Final material/) |
 | 09:45–10:45 build, 10:45–11:00 check-in, Green/Yellow/Red | Timeline blocks 02–03 |
 | "Change one thing → test → observe → repeat"; "Ask early" | CoLab BUILD Master Deck v4.pptx slides 136, 134 |
 

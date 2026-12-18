@@ -1,6 +1,6 @@
 # Backend rules for the CoLab facilitator console and sticker signal
 
-For the backend AI. This replaces the ID format and the table/name fields in `Backend_prompt_sticker_signal.md`
+For the backend AI. This replaces the ID format and the table/name fields in `Backend_prompt_sticker_signal.md` (archived in `06_Archive/03_Backend_Handoff/`)
 (that file is still right about the sticker badge, polling and CORS). Both frontends are built:
 
 - `facilitator.html`: the facilitator console. One file. Config line near the top: `window.COLAB_FACIL={api:""};`

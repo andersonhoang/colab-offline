@@ -178,6 +178,6 @@ The pair challenge practises peer critique; it does not by itself replace the ag
 ## Related material
 
 - `../CoLab_Day2_Detailed_Timeline.md` — agreed surrounding schedule and opening outcomes.
-- `Sprint_1_Slide_Building_Brief.md` — implementation actions and the unresolved pre-sprint briefing allocation.
+- `Sprint_1_Slide_Building_Brief.md` (archived in `06_Archive/02_Plan/Final material/`) — implementation actions and the unresolved pre-sprint briefing allocation.
 
 Prepared from the workshop brainstorming conversation on 28 October 2026. No external factual research was required for this fictional exercise.

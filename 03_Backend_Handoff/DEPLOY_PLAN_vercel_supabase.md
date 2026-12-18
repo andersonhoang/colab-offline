@@ -5,7 +5,7 @@ Written 2026-12-17 by the Planner - Reviewer chat, for the AI that will do the b
 
 ## 0. Ground rules for the implementing AI
 
-- Read in this order: this file → `HANDOFF_START_HERE.md` → `Backend_facilitator_rules.md` → the trial code in `colab-day-2/`.
+- Read in this order: this file → `CURRENT_STATE_START_HERE.md` (the backend AI's live status) → `Backend_facilitator_rules.md` → the trial code in `colab-day-2/`.
 - **Nothing goes live without the product owner's yes.** That covers deploying to Vercel, changing the live Supabase project, and sharing any URL.
 - **Never type passwords, tokens or the workshop code.** The product owner signs in to Vercel and Supabase, and sets the secrets and environment variables themselves. Ask, then wait.
 - Deck content is edited only in `01_Deck/sections/*_part_review.html`. Never hand-edit `01_Deck/CoLab_Day2_Deck.html`; it is built by `python 01_Deck/build/build_deck.py`. Deck edits go through the Slide Editor chat (see `AGENTS.md`).
